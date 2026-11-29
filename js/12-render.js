@@ -539,12 +539,25 @@ function openList(title,cards,note,f='전체'){
   bindStatic(m);$('#mClose').onclick=closeModal;$('#mClose').focus();
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>openList(title,cards,note,b.dataset.cf));
 }
-function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';m.classList.remove('scn','scn-sky','scn-dark','scn-lite','side');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));S.modalLock=false}
+function closeModal(){const m=$('#modal'),fz=$('#fczoom');if(fz){fz.hidden=true;fz.innerHTML=''}m.hidden=true;m.innerHTML='';m.classList.remove('scn','scn-sky','scn-dark','scn-lite','side');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));S.modalLock=false}
 
 /* 적 상태창 (V2.31.55.14) — 적을 누르면 림버스처럼 적이 옆으로 비켜서고 상태창이 열림 */
 function foeOrbs(f){if(f.noAct)return'';const pip=(n,m,cls)=>`<div class="or ${cls}">${[...Array(Math.max(0,m||0))].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}<b>${Math.max(0,n||0)} / ${m||0}</b></div>`;return`<div class="forbs">${pip(f.c,f.cMax,'c')}${pip(f.ap,f.apMax,'a')}</div>`}
 const FK_COL={atk:'#a8473b',def:'#3c6a96',sup:'#4c8442'};
-/* 적 상태창 (V2.39.83.23) — [카드] [패시브] 탭, 패의 카드를 꾹 누르면 설명 */
+/* 적 상태창 (V2.39.84.23) — [카드] [패시브] 탭, 패의 카드를 누르면 가운데에 크게 */
+/* 적 카드 크게 보기 — 내 카드와 같은 틀, 앞면 = 짧은 효과와 기본 위력 범위, 뒷면 = 기믹과 조건, 궁극기는 금빛 테두리 */
+function foeCardZoom(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='sup'?'skill':t,ult=!!a.ult,o=L[S.orient],g=a.gim&&GIM[a.gim];
+  const pw=(a.d||[]).map(x=>`<div>${DIE_NAME[x.t]} 위력 <span class="rng">${x.a===x.b?x.a:`${x.a}~${x.b}`}</span></div>`).join('');
+  const sh=[];if(g)sh.push(g.n);if(a.vuln)sh.push(`적중 시 취약 ${a.vuln}`);if(a.strip)sh.push('방어도 제거');if(a.mercy)sh.push('남은 체력만큼');
+  const det=[];if(g)det.push(`<b>${g.n}</b><br>${g.t}`);if(a.vuln)det.push(`적중 시 취약 ${a.vuln}`);if(a.strip)det.push('방어도와 지속 효과 제거');if(a.tag)det.push(a.tag);if(a.desc&&a.desc!=='궁극기')det.push(a.desc);if(a.mercy)det.push('남은 체력만큼 공격');
+  const tl=(ult?'궁극기 · ':'')+TYPE_LABEL[ty],fs=S.orient==='land'?26:28;
+  let z=$('#fczoom');if(!z){z=document.createElement('div');z.id='fczoom';stage.appendChild(z)}
+  z.innerHTML=`<div class="scard fcz${ult?' fult':''}" style="font-size:${fs}px;--fk:${FK_COL[t]}"><div class="lift"><div class="inner">
+    <div class="face front r-${ult?'ult':'none'} t-${ty}"><div class="cost"><b>${actCost(n)}</b></div><div class="cname"><span>${n}</span></div><div class="art"></div><div class="ctext hasv"><div>${sh.length?`<div class="cfx">${sh.join(' · ')}</div>`:''}<div class="cvals">${pw||'—'}</div></div></div><div class="ctype">${tl}</div></div>
+    <div class="face back r-${ult?'ult':'none'} t-${ty}"><div class="bname">${n}</div><div class="btext"><div>${det.length?det.join('<br><br>'):'추가 효과 없음'}</div></div></div>
+  </div></div></div>`;z.hidden=false;
+  const cd=z.firstChild;cd.onclick=e=>{e.stopPropagation();cd.classList.toggle('flipped')};z.onclick=e=>{e.stopPropagation();z.hidden=true;z.innerHTML=''};
+  cd.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1)'});tbEv('foeZoom')}
 function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key];if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
@@ -562,11 +575,9 @@ function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const
     <div class="fp-tabs"><button class="${tab==='card'?'on':''}" data-tab="card">카드</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>
     ${tab==='card'?cardTab:`<div class="plist">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>`}</div>`;
   m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();openFoePanel(f,b.dataset.tab)});
-  /* 꾹 누르기 — 0.4초 누르고 있으면 그 카드의 설명 */
-  m.querySelectorAll('.fh').forEach(b=>{let T=0;const show=()=>{const n=b.dataset.n;stSheet([[n,FOE_SEEN[n]||f.hand.includes(n)?actText(n)||'효과 없음':'아직 보지 못한 카드']],b)};
-    b.addEventListener('pointerdown',e=>{e.stopPropagation();clearTimeout(T);T=setTimeout(show,400)});
-    for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearTimeout(T));
-    b.addEventListener('contextmenu',e=>e.preventDefault())});
+  /* 패의 카드를 누르면 그 카드가 가운데에 크게 — 한 번 더 누르면 뒷면, 바깥을 누르면 닫힘 */
+  m.querySelectorAll('.fh').forEach(b=>b.onclick=e=>{e.stopPropagation();foeCardZoom(b.dataset.n)});
+  const up=m.querySelector('.ult-prev');if(up)up.onclick=e=>{e.stopPropagation();foeCardZoom(f.ultArmed)};
   $('#mClose').onclick=closeModal;tbEv('foePanel')}
 /* 내 상태창 — 내 캐릭터(왼쪽 아래)를 누르면 열림, 공격레벨·방어레벨·명중률·회피는 여기서 봄 */
 function openMePanel(){const C=S.C,r=S.run;if(!C||drag)return;

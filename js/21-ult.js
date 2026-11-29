@@ -178,7 +178,37 @@ async function spYeon(hit){const res=spRes('f_yeon'),C=S.C,Y=C.yeonFast;if(REDUC
   const deg=Y.n%2?-35:35,a=deg*Math.PI/180,dx=Math.cos(a)*o.W,dy=Math.sin(a)*o.W,x1=Y.n%2?cx-dx:cx+dx,y1=Y.n%2?cy-dy:cy+dy;
   try{sfx('rise')}catch(e){}await wait(120);uSlash(x1,y1,2*cx-x1,2*cy-y1,20,70,'#ffffff','#ffd27a',800);try{sfx('cleave')}catch(e){}await wait(70);uFlash(.9,120);
   if(hit)shatterBG([[cx-dx,cy-dy,cx+dx,cy+dy]],cx,cy,26,320);else dodgeAnim();await wait(100);return res}
+/* 합성 카드 컷인 — 위아래 흰 선이 가로지르고, 비스듬한 띠가 왼쪽에서 열리며 카드 그림이 지나감 → 띠가 한 줄로 접히며 사라짐 */
+const CUT_ART={f_ryeo:'img/card/f_ryeo.webp',f_dae:'img/card/f_dae.webp',f_shin:'img/card/f_shin.webp',f_yeon:'img/card/f_yeon.webp'};
+async function fusionCut(id){if(REDUCED||!CUT_ART[id])return;const o=L[S.orient],bh=Math.round(Math.min(o.W/2.2,o.H*.5)),aw=Math.round(bh*2.2),top=Math.round(o.H*.42-bh/2);
+  const dm=uLayer('ucdim','position:absolute;inset:0;z-index:7;pointer-events:none;background:#000;opacity:0');
+  const bd=uLayer('ucut',`position:absolute;left:0;right:0;top:${top}px;height:${bh}px;z-index:8;pointer-events:none;opacity:0`);
+  bd.innerHTML=`<div class="ucbg"></div><div class="ucart" style="width:${aw}px;margin-left:${-aw/2}px"><i style="background-image:url(${CUT_ART[id]})"></i><b style="font-size:${Math.round(bh*.075)}px">합성</b><em style="font-size:${Math.round(bh*.16)}px">${cardName(id)}</em></div>`;
+  const art=bd.querySelector('.ucart'),im=art.querySelector('i'),nm=art.querySelector('em'),lb=art.querySelector('b');
+  const eg=[0,1].map(i=>uLayer('ucutE'+i,`position:absolute;left:0;right:0;top:${i?top+bh-3:top}px;height:3px;z-index:8;pointer-events:none;background:#fff;box-shadow:0 0 12px #fff,0 0 26px #ffd98f;opacity:0`));
+  dm.animate([{opacity:0},{opacity:.65}],{duration:90,fill:'forwards'});try{sfx('rise')}catch(e){}
+  eg.forEach((e,i)=>e.animate([{opacity:1,transform:`translateX(${i?'':'-'}100%)`},{opacity:1,transform:'none'}],{duration:110,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}));
+  await wait(70);const full='polygon(0 9%,100% 0,100% 91%,0 100%)',line='polygon(0 52%,100% 48%,100% 50%,0 54%)';
+  bd.animate([{opacity:1,clipPath:'polygon(0 9%,0 9%,0 100%,0 100%)'},{opacity:1,clipPath:full}],{duration:130,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
+  im.animate([{transform:'translateX(4%) scale(1.06)'},{transform:'translateX(-3%) scale(1)'}],{duration:760,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'});
+  nm.animate([{opacity:0,transform:'translateX(-30px)'},{opacity:1,transform:'none'}],{duration:160,delay:90,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'});
+  lb.animate([{opacity:0},{opacity:1}],{duration:160,delay:60,fill:'both'});
+  await wait(560);const ez={duration:110,easing:'cubic-bezier(.7,0,1,.6)',fill:'forwards'};
+  bd.animate([{opacity:1,clipPath:full},{opacity:1,clipPath:line}],ez);
+  eg[0].animate([{opacity:1,transform:'none'},{opacity:1,transform:`translateY(${bh/2-3}px)`}],ez);eg[1].animate([{opacity:1,transform:'none'},{opacity:1,transform:`translateY(${-bh/2+3}px)`}],ez);
+  await wait(110);for(const e of[bd,...eg])e.animate([{opacity:1},{opacity:0}],{duration:90,fill:'forwards'});dm.animate([{opacity:.65},{opacity:0}],{duration:140,fill:'forwards'});
+  await wait(60);setTimeout(()=>{bd.innerHTML=''},120)}
 const SPX={f_ryeo:spRyeo,f_dae:spDae,f_shin:spShin,f_yeon:spYeon};
-/* 몰아치는 격류 — 터지면 가로 · 세로로 십자 가르기, ×2 */
-function stormCross(){if(REDUCED)return;const{o,cx,cy}=ectr();uSlash(-40,cy,o.W+40,cy,16,60,'#ffffff','#9fdcff',800);uSlash(cx,-40,cx,o.H+40,16,60,'#ffffff','#9fdcff',800);try{sfx('cleave')}catch(e){}
-  setTimeout(()=>{uFlash(.8,120);shatterBG([[-40,cy,o.W+40,cy],[cx,-40,cx,o.H+40]],cx,cy,26,380);fxAt('enemy','×2','t3')},70)}
+/* 몰아치는 격류 — 적 몸을 중심으로 곡선 베기 세 줄기가 나선으로 돌아 들어가 한 점에 모였다가 터짐(빛 고리 · 원형 불꽃 · 짧은 흔들림 · ×2), 배경은 갈라지지 않음, 연속절단 중에는 그 속도에 맞춤 */
+async function stormWhirl(){if(REDUCED)return;const{cx,cy,k}=ectr(),C=S.C,f=C&&C.yeonFast?Math.max(.25,Math.min(1,C.yeonFast.dt/120)):1,s=usvg();
+  for(let j=0;j<3;j++){const a0=j*2*Math.PI/3+rnd()*.3,pts=[];for(let q=0;q<=28;q++){const u=q/28,r=(170*(1-u)+4)*k,a=a0+u*Math.PI*1.35;pts.push(`${(cx+Math.cos(a)*r).toFixed(1)} ${(cy+Math.sin(a)*r*.85).toFixed(1)}`)}
+    const d='M'+pts.join(' L'),g=usv('g',{},s);usv('path',{d,fill:'none',stroke:'#9fdcff','stroke-width':16*k,opacity:.55,filter:'url(#ugl)','stroke-linecap':'round'},g);usv('path',{d,fill:'none',stroke:'#ffffff','stroke-width':7*k,'stroke-linecap':'round'},g);
+    const Ln=g.lastChild.getTotalLength();for(const q of g.children){q.style.strokeDasharray=Ln;q.style.strokeDashoffset=Ln;q.animate([{strokeDashoffset:Ln},{strokeDashoffset:0}],{duration:220*f,delay:j*55*f,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'})}
+    g.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:420*f,delay:j*55*f,fill:'forwards'});setTimeout(()=>g.remove(),(460+j*55)*f)}
+  try{sfx('rise')}catch(e){}await wait(330*f);
+  const pt=usv('circle',{cx,cy,r:6*k,fill:'#fff',filter:'url(#ugl)'},s);await wait(80*f);pt.remove();
+  for(const[w,col,R,du]of[[12,'#dff4ff',190,380],[3,'#ffffff',160,300]]){const c=usv('circle',{cx,cy,r:10,fill:'none',stroke:col,'stroke-width':w*k},s);if(w>5)c.setAttribute('filter','url(#ugl)');
+    c.animate([{r:10,opacity:1},{r:R*k,opacity:0}],{duration:du,easing:'cubic-bezier(.1,.8,.3,1)',fill:'forwards'});setTimeout(()=>c.remove(),du+20)}
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2,d=(120+rnd()*60)*k,l=usv('line',{x1:cx,y1:cy,x2:cx+Math.cos(a)*14*k,y2:cy+Math.sin(a)*14*k,stroke:i%2?'#9fdcff':'#ffffff','stroke-width':3*k,'stroke-linecap':'round'},s);
+    l.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],{duration:380,easing:'cubic-bezier(.1,.8,.3,1)',fill:'forwards'});setTimeout(()=>l.remove(),400)}
+  uFlash(.5,120);shake(.7);try{sfx('cleave')}catch(e){}fxAt('enemy','×2','t3')}

@@ -149,3 +149,10 @@
 .fp-tabs button{flex:1;padding:8px 0;border-radius:8px;border:1px solid #3b434d;background:#0d1014;color:#b8ad9a;font-size:16px;font-weight:700;cursor:pointer}
 .fp-tabs button.on{background:#2a2418;border-color:#b8925a;color:#f3e3c0}
 .fp-hand .fh{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#fczoom{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:#05070acc}
+#fczoom[hidden]{display:none}
+#fczoom .fcz{box-shadow:none;cursor:pointer}
+#fczoom .fcz .face{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em var(--fk)}
+#fczoom .fcz.fult .face{box-shadow:0 1.6em 4em #000d,inset 0 0 0 .4em #0d0f12,inset 0 0 0 .5em #e3b75a,0 0 0 .12em #e3b75a,0 0 1.2em #e3b75aaa}
+#fczoom .fcz .art{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--fk) 45%,transparent),#0d0f12 80%)}
+#fczoom .fcz .cvals{font-weight:700}

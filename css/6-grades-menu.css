@@ -244,3 +244,8 @@
 @keyframes uvig{0%,100%{opacity:.35}50%{opacity:.75}}
 .ushin{position:absolute;z-index:13;pointer-events:none;font-weight:900;font-size:34px;color:#cfe0f0;text-shadow:0 0 10px #6fa0d0,0 2px 0 #000}
 .ushinb{position:absolute;z-index:12;height:0;border-radius:99px;background:#eaf4ff;box-shadow:0 0 18px 6px #9cc8ff;pointer-events:none}
+#ucut .ucbg{position:absolute;inset:0;background:linear-gradient(90deg,#000d,#0a0908f2 30%,#0a0908f2 70%,#000d)}
+#ucut .ucart{position:absolute;left:50%;top:0;bottom:0;overflow:hidden}
+#ucut .ucart i{position:absolute;inset:-6% -8%;background-size:cover;background-position:50% 50%}
+#ucut .ucart b{position:absolute;left:3.5%;bottom:24%;font-weight:800;letter-spacing:.3em;color:#e7c46a;text-shadow:0 2px 4px #000}
+#ucut .ucart em{position:absolute;left:3.2%;bottom:9%;font-style:normal;font-family:var(--f-serif);font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 0 14px #000,0 3px 0 #000;white-space:nowrap}
