@@ -79,7 +79,7 @@ const ENEMY={
   inquisitor:{name:'이단심문관',sub:'에인헤랴르',tier:'elite',lv:[20,30],hp1:200,st:{hp:[150,250],atk:[40,65],def:[40,65]},acc:100,eva:0,ap:[7,9],art:'inquisitor',
     deck:{'명령 이행-베기':3,'명령 이행-내려찍기':2,'명령 이행-처단':1},
     passives:[['새겨진 본능-단죄','이단을 심문할 때만 발동 — 이단 표식이 있는 대상에게 데미지 +25%, 명중률 +10%'],['새겨진 본능-보호','순수유물주의자를 보호할 때만 발동']]},
-  bishop:{name:'순수유물주의자',sub:'주교',tier:'boss',lv:45,hp1:160,hpMul:1.5,acc:80,eva:45,art:'bishop',
+  bishop:{name:'순수유물주의자',sub:'주교',tier:'boss',lv:45,hp1:160,acc:80,eva:45,art:'bishop',
     deck1:{'뼈와 살의 해체학':1,'으스러트리기':2,'박 살':2,'뜯어지는 강타':3,'망치 돌리기':2},
     deck2:{'명령-베기':3,'명령-내려찍기':2,'명령-방패 세우기':2,'명령-빈틈 노리기':2,'명령-전열 정리':1},
     passives:[['페이즈 1 · 정화','망치로 직접 공격. 상대의 패를 읽지 않고 정해진 순서로 냄 — 망치 돌리기 → 대상이 골절이면 박 살 → 해체학을 낼 코스트가 있으면 해체학 → 골절이 아니면 으스러트리기 → 남은 코스트로 뜯어지는 강타'],
@@ -134,10 +134,10 @@ function knightCheck(){return;
 }
 
 /* 적 그림 — 에셋이 생기면 ENEMY_IMG에 이미지 주소(또는 data: URI)를 넣으면 그 그림으로 바뀜 */
-const ENEMY_IMG={priest:'img/foe/priest.webp',cultist:'img/foe/cultist.webp',nordJudge:'img/foe/cultist.webp',inquisitor:'img/foe/knight.webp',einherjar:'img/foe/knight.webp',bishop:'img/foe/bishop.webp',
+const ENEMY_IMG={priest:'img/foe/priest.webp',cultist:'img/foe/cultist.webp',nordJudge:'img/foe/executor_body.webp',inquisitor:'img/foe/knight.webp',einherjar:'img/foe/knight.webp',bishop:'img/foe/bishop.webp',
   mech:'img/foe/mech.webp',porter:'img/foe/porter.webp',server:'img/foe/server.webp',appr:'img/foe/appr.webp',poor:'img/foe/poor.webp',craftsman:'img/foe/craftsman.webp',collab:'img/foe/collab.webp',clerk:'img/foe/clerk.webp'};
 /* 그림 적의 궁극기 눈 위치 — [그림 폭, 높이, [[눈 x,y]…], 색] */
-const IMG_EYES={cultist:[512,768,[[251,140],[269,140]],'#a8564e'],nordJudge:[512,768,[[251,140],[269,140]],'#a8564e'],inquisitor:[512,768,[[227,78],[257,78]],'#d6c9a4'],einherjar:[512,768,[[227,78],[257,78]],'#d6c9a4']};
+const IMG_EYES={cultist:[512,768,[[251,140],[269,140]],'#a8564e'],nordJudge:[512,768,[[251,125],[271,125]],'#ffe6dc'],inquisitor:[512,768,[[227,78],[257,78]],'#d6c9a4'],einherjar:[512,768,[[227,78],[257,78]],'#d6c9a4']};
 /* 순수유물주의자 에셋 (사용자 제공 시트) — 몸은 그대로, 얼굴(표정 모음 8종)만 바뀜 */
 const BISHOP_BODY='';
 /* 표정 패치: 몸 그림 얼굴 위치(146,64)~(222,128)에 겹침 */
@@ -194,3 +194,9 @@ bishop:`<svg viewBox="0 0 260 400" preserveAspectRatio="xMidYMax meet"><defs>
 <g class="pt pt-body" style="transform-origin:130px 390px"><g class="pt pt-head" style="transform-origin:130px 126px"><path d="M130 0l-26 44 2 40h48l2-40z" fill="url(#biR)"/><path d="M130 0v84" stroke="url(#biG)" stroke-width="6"/><path d="M106 70h48" stroke="url(#biG)" stroke-width="5"/><ellipse cx="130" cy="104" rx="22" ry="26" fill="#2a2c30"/><path d="M114 100q16 10 32 0" stroke="#0e0f11" stroke-width="2" fill="none"/></g><path d="M84 128c-30 40-52 140-66 262h224c-14-122-36-222-66-262-14-6-26-8-46-8s-32 2-46 8z" fill="url(#biR)"/><path d="M84 128c-30 40-52 140-66 262h224c-14-122-36-222-66-262-14-6-26-8-46-8s-32 2-46 8z" fill="url(#biSh)"/><path d="M112 124l-8 266h20l6-240 6 240h20l-8-266z" fill="url(#biG)" opacity=".9"/><g class="pt pt-armL" style="transform-origin:92px 136px"><path d="M84 132c-18 20-30 44-34 66l20 8c6-22 16-42 30-58z" fill="#d6d8db"/><ellipse cx="52" cy="214" rx="11" ry="10" fill="#cfc6b6"/><g class="pt pt-fx" style="transform-origin:50px 176px"><circle cx="50" cy="176" r="46" fill="url(#biF)"/><path d="M50 140c-14 18-18 30-10 46 4 8 16 8 20 0 6-14 2-30-10-46z" fill="#fff"/></g></g><path d="M176 132c10 30 12 70 8 110" stroke="#9aa0a7" stroke-width="2" fill="none" opacity=".6"/><g class="pt pt-armR" style="transform-origin:176px 136px"><g class="pt pt-wpn" style="transform-origin:200px 240px"><g class="hammer"><path class="hm-blade" d="M195.5 336h7l-3.5 54z" fill="#e4eaef" stroke="#8d969e" stroke-width="1"/><rect class="hm-l" x="195" y="148" width="4.5" height="190" fill="#5a4630"/><rect class="hm-r" x="199.5" y="148" width="4.5" height="190" fill="#463622"/><rect x="176" y="122" width="48" height="30" rx="4" fill="#8f9297" stroke="#55585d" stroke-width="2"/><path d="M180 128h40" stroke="#c9ccd1" stroke-width="2"/><ellipse cx="200" cy="240" rx="10" ry="9" fill="#cfc6b6"/></g></g></g></g></svg>`,
 };
 
+
+const BISHOP_HP=3000;
+/* 부위별 그림 — 몸 + 두 팔(검)을 겹쳐 그림, 팔은 어깨를 축으로 돎 (노르드교 이행자) */
+const ENEMY_LAYER={nordJudge:{armL:'img/foe/executor_arm_l.webp',armR:'img/foe/executor_arm_r.webp',pivL:'63.87% 30.73%',pivR:'37.7% 30.86%'}};
+function imgArt(key,name){const L=ENEMY_LAYER[key];if(!L)return `<img alt="${name}" src="${ENEMY_IMG[key]}">`;
+  return `<div class="lay"><img alt="${name}" src="${ENEMY_IMG[key]}"><img class="ly-r" alt="" src="${L.armR}" style="transform-origin:${L.pivR}"><img class="ly-l" alt="" src="${L.armL}" style="transform-origin:${L.pivL}"></div>`}

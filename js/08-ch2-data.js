@@ -460,7 +460,7 @@ function runFx(list,done,notes=[]){
   }
   next();
 }
-function showEventKey(k){
+function showEventKey(k){setTimeout(()=>sitTry('1-2'),600);
   const r=S.run;if(!GEV[k]){k=pickEvent();if(!k)return showMap();r.at={kind:'event',ev:k};save()}
   S.screen='event';renderTop();viewFor('map');const ev=GEV[k];ev._rr=0;setTimeout(()=>palEv('event'),350);
   const sc=openScreen('',{dim:true});

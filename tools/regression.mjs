@@ -197,6 +197,7 @@ async function scenarios() {
   };
 
   await test('Training UI, deck, attack, end turn, isolated slots', async () => {
+    click('#mOut');
     click('#mTrain');
     click('#trStart8');
     click('#trFxGo');

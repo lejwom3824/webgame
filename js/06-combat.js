@@ -6,7 +6,6 @@ function makeEnemy(key){
   if(!d.hpR&&HPR2[key])d.hpR=HPR2[key];
   /* 문서에 체력 범위가 따로 적힌 적은 그 범위를 레벨에 맞춰 나눔 (이단심문관 308~422) */
   let maxHp=HPF2[key]||(d.hpR?Math.round(d.hpR[0]+(d.hpR[1]-d.hpR[0])*(lv-d.lv[0])/(d.lv[1]-d.lv[0])):hpAt(d.st?ri(d.st.hp[0],d.st.hp[1]):d.hp1,lv));
-  if(d.hpMul)maxHp=Math.round(maxHp*d.hpMul);
   const E={key,name:d.names?pick(d.names):d.name,sub:d.sub||'',tier:d.tier,lv,maxHp,hp:0,atk:d.st?ri(d.st.atk[0],d.st.atk[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),def:d.st?ri(d.st.def[0],d.st.def[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),acc:d.acc,eva:d.eva,nord:!!d.nord,block:0,evaB:0,weak:0,vuln:0,el:0,burn:0,traits:[],
     frost:false,revenge:0,firstAtk:true,turn:0,prosth:false,coward:false,fled:false,intent:null,idx:0,last:[],boss:key==='bishop',steam:0,heat:0,cool:0,crack:0,food:0};
   const nT=d.tier==='normal'?ri(0,1):d.tier==='elite'?ri(1,2):0;
@@ -23,6 +22,7 @@ function makeEnemy(key){
   {const tb=TUNE.cb,a=(S.run&&S.run.act)||1,t=E.tier||'normal',fl=(S.run&&S.run.floor)||0,rp=a===1&&tb.ramp?Math.min(1,Math.max(0,fl-1)/tb.ramp):1,mk=v=>1+((v||1)-1)*rp;
     E.maxHp=Math.round(E.maxHp*mk((tb.hp[a]||{})[t]));E.dmgMul=Math.round(((a===1?(tb.dmg[a]||{})[t]:mk((tb.dmg[a]||{})[t]))||1)*1000)/1000}
   /* 기입관: 페이즈당 체력은 난이도별 고정값 (V2.29.49.12) */
+  if(key==='bishop')E.maxHp=Math.round(BISHOP_HP*diffEm());/* 순수유물주의자: 페이즈당 3000 */
   if(key==='clerk')E.maxHp=CLERK_HP[(S.run&&S.run.diff)||'easy']||CLERK_HP.easy;
   E.hp=E.maxHp;
   if(E.boss){Object.assign(E,{phase:1,anger:0,human:0,p2turns:0,mercyCD:-1,wfSkip:false,said:{},baseAcc:E.acc,kn:null,pendPhase:0});
@@ -86,7 +86,7 @@ const WEAPON={n_dagger:{n:'노르드교 조잡한 단검',t:'검 계열 · 모�
 /* 카드마다 쓸 수 있는 무기: 물리적으로 불가능한 동작인 카드만 그 무기에서 막음, 목록에 없는 카드는 검·창·둔기 모두 */
 const WCLS={n_dagger:'검'},NORD_W=new Set(['n_dagger']);
 const CARD_WPN={slash:['검','창'],ms_slash:['검','창'],double:['검','창'],parry:['검','창'],f_pi:['검','창'],stab:['검','창'],n_tear:['검','창']};
-const MS_IDS=new Set(['ms_slash','ms_split','ms_flash','ms_kendo','ms_kendo2','f_pi','f_ryeo','f_dae']),NORD_IDS=new Set(['n_weak','n_tear','n_force','u_exec']);
+const MS_IDS=new Set(['ms_slash','ms_split','ms_flash','ms_kendo','ms_kendo2','f_pi','f_ryeo','f_dae','f_shin','f_yeon']),NORD_IDS=new Set(['n_weak','n_tear','n_force','u_exec']);
 function wpnOk(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||!CARDS[id])return true;const w=r.weapon,cls=WCLS[w];if(!cls)return true;
   if(MS_IDS.has(id)&&w!=='n_dagger')return false;if(NORD_IDS.has(id)&&!NORD_W.has(w))return false;const a=CARD_WPN[id];return!a||a.includes(cls)}
 const dagger=()=>!!(S.run&&S.run.mode==='human'&&S.run.weapon==='n_dagger');
@@ -170,14 +170,15 @@ async function startPlayerTurn(){
   if(pt('elBack')&&r.mode!=='thor'){C.pEl+=3;clog(`${PTRAIT.elBack.n}: 자신에게 전격 3`)}
   if(r.mode==='dain'){const loss=Math.floor(r.hp*.1);if(loss>0){r.hp-=loss;fxAt('player',`허기 -${loss}`,'self');clog(`허기: 체력 10% 소모 -${loss}`)}}
   if(C.yu){C.yuT++;if(C.yuT>=2){C.yuT=0;C.yu--}}
-  {const gb=gs('blockTurn')+(C.turn===1?gs('block0')+gs('blockFirst'):0);if(gb>0){C.block+=gb;clog(`장비 방어도 +${gb} (현재 ${C.block})`);fxAt('player',`+${gb} 방어도`,'block')}}
+  {const gb=gs('blockTurn')+(C.turn===1?gs('block0')+gs('blockFirst'):0);if(gb>0&&!noBlk()){C.block+=gb;clog(`장비 방어도 +${gb} (현재 ${C.block})`);fxAt('player',`+${gb} 방어도`,'block')}}
   if(C.lockDisc&&C.lockDisc.length){C.disc.push(...C.lockDisc.filter(x=>x.t<=C.turn).map(x=>x.c));C.lockDisc=C.lockDisc.filter(x=>x.t>C.turn)}
   C.energy=Math.max(0,C.maxE+C.nextEnergy+(C.costMod||0)+(C.turn===1?(C.cost1||0)+gs('cost1'):0)+a2EnergyMod());C.nextEnergy=0;
+  {const lg=legendLv();if(lg){C.energy+=lg;C.legendDraw=lg;fxAt('player',`전설 · 코스트 +${lg}`,'info');clog(`전설 ${lg}단계: 코스트 +${lg}, 드로우 +${lg}`)}}
   if(C.turn>C.fracS&&C.turn<=C.fracEnd&&C.energy>0){C.energy--;fxAt('player','골절 · 코스트 -1','info');clog('골절: 턴 시작 코스트 -1')}
   if(C.flaskDebt){const p=Math.min(C.energy,C.flaskDebt);C.energy-=p;clog(`미미르의 물병: 코스트 ${C.flaskDebt} 지불${p<C.flaskDebt?` (남은 코스트가 모자라 ${p}만 지불)`:''}`);C.flaskDebt=0}
   if(C.flaskHp){r.hp=Math.max(1,r.hp-C.flaskHp);fxAt('player',`물병 -${C.flaskHp}`,'self');clog(`미미르의 물병: 체력 ${C.flaskHp} 지불`);C.flaskHp=0}
   if(C.steinBlock){gainBlock(C.steinBlock,0,'스타인러 공방');C.steinBlock=0}
-  if(C.drawN0&&C.turn===1)C.drawN+=C.drawN0;drawTurn();if(C.nextDraw){drawN(C.nextDraw);C.nextDraw=0}a2AfterDraw();if(C.turn>1)setTimeout(()=>palEv('turn'),300);
+  if(C.drawN0&&C.turn===1)C.drawN+=C.drawN0;drawTurn();if(C.nextDraw){drawN(C.nextDraw);C.nextDraw=0}if(C.legendDraw){drawN(C.legendDraw);C.legendDraw=0}a2AfterDraw();if(C.turn>1)setTimeout(()=>palEv('turn'),300);
   /* 튜토리얼 둘째 턴: 합성·소멸·버림을 해 볼 수 있게 패를 정해 줌 (이 전투에만 있는 카드, 덱에는 들어가지 않음) */
   tbTurn();tbEv('turn');
   if(pt('penDraw')&&C.turn>1&&C.hand.length){const c=pick(C.hand);C.hand.splice(C.hand.indexOf(c),1);C.disc.push(c);toast('패널티 드로우',`「${CARDS[c.id].name}」을(를) 버렸다`)}
@@ -232,7 +233,7 @@ function costOf(c){
     if(r.hp<=r.maxHp*.05&&pct>0)pct=1;
     return{hp:Math.ceil(r.maxHp*pct/100),pct,down:C&&C.discount};
   }
-  let e=Math.max(0,(d.cost||0)-lt)+up;if(C&&C.discount)e=Math.max(0,e-1);if(C&&C.talkDisc)e=Math.max(0,e-1);if(c.free)e=0;
+  let e=Math.max(0,(c.id==='f_yeon'&&C?1+C.hand.filter(x=>x!==c).length:(d.cost||0))-lt)+up;if(C&&C.discount)e=Math.max(0,e-1);if(C&&C.talkDisc)e=Math.max(0,e-1);if(c.free)e=0;
   return{e,down:(C&&C.discount&&d.cost>0)||lt>0};
 }
 function canPlay(c){
@@ -301,6 +302,9 @@ async function playCardRaw(uid,o={}){
   const nul=nulled(c);if(nul){C.nullCount=(C.nullCount||0)+1;clog('기록: 무효로 정의된 카드 — 주사위 값 0','e')}
   if(c.id==='c_whirl'){const n=await pickToss(3,'잿빛 회오리');const x=dice[0];for(let i=0;i<n;i++)dice.push({...x,lb:'재사용'})}
   let hadAtk=false,hitAny=false,gained=0;C.cardDmg=0;
+  let shinAcc=0;if(U&&c.id==='f_shin'&&!nul){shinAcc=C.block||0;C.block=0;fxAt('player',`방어도 ${shinAcc} 소모`,'info');clog(`신검합일: 방어도 ${shinAcc} 소모 → 명중률 +${shinAcc}%`)}
+  if(U&&c.id==='f_yeon'&&!nul){const rest=C.hand.slice(),n=rest.length;tossCards(rest);tutEvent('toss');const v=50+10*n;dice=[];for(let i=0;i<=n;i++)dice.push({...A(v,v),lb:i?'재사용':'공격'});clog(`연속절단: 패 ${n}장 버림 · 공격 ${v} · 재사용 ${n}번`)}
+  const storm=U&&!nul&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))&&pasOn('storm')&&rnd()<.25;C.lastStorm=storm;if(storm){fxAt('player','몰아치는 격류','info');clog('몰아치는 격류: 행동 포인트 소모 2배, 데미지 2배')}
   const ultFx=U&&d.rar==='ult'&&!nul;if(ultFx)await ultDash(c.id);
   /* 일섬 치명타: 명중 확률의 50% — 미리 굴려 두고, 적중했을 때만 발동(데미지 +50%, 드로우 +1) */
   const crit=c.id==='ms_flash'&&!nul&&rnd()<.5;
@@ -309,7 +313,7 @@ async function playCardRaw(uid,o={}){
     if(C.over)break;
     if(x.t==='atk'){hadAtk=true;const W=weightTargets(c);for(const f of W.tg){if(C.over)break;if(!alive(f))continue;const prev=C.E;C.E=f;
         const oh=l=>{if(onHit)onHit(l);if(r.mode==='thor'&&c.id!=='t_recall'&&alive(f))f.el+=c.id==='t_throw'?2:1;if(c.id==='o_mark'&&alive(f)){f.mark=Math.min(10,(f.mark||0)+1);fxAt('enemy',`궁니르-명중 ${f.mark}`,'info')}};
-        if(await pStrike(x,{...so,scale:(so.scale||1)*(x.sc||1)*(crit?1.5:1),label:x.lb,onHit:oh,wb:W.wb,nul,sure:!!d.sure||!!(d.sureFn&&d.sureFn(C,f)),accAdd:d.acc||0}))hitAny=true;
+        if(await pStrike(x,{...so,scale:(so.scale||1)*(x.sc||1)*(crit?1.5:1)*(storm?2:1),label:x.lb,onHit:oh,wb:W.wb,nul,sure:!!d.sure||!!(d.sureFn&&d.sureFn(C,f)),accAdd:(d.acc||0)+shinAcc}))hitAny=true;
         if(f.dead||f.hp<=0){ctx.killed=true;if(gs('killEat')&&!C.over)foodGain(null,gs('killEat'),true);if(r.mode==='thor'){C.yu=Math.min(5,C.yu+1);toast('전투 중독','유희 +1')}}
         if(!C.over&&alive(prev))C.E=prev}}
     else if(x.t==='def')gained+=gainBlock((nul?0:(d.defFn?d.defFn(C,rollDie(x)):rollDie(x)))*(dblOn?2:1),0,'방어 주사위');
@@ -327,8 +331,9 @@ async function playCardRaw(uid,o={}){
     if(c.id==='k2_break'&&hitAny&&!C.over){const T=C.E;if(T.frozen||T.frozeSkip||T.crack){T.crack=Math.min(3,(T.crack||0)+2);T.crackT=C.turn}}
     if(!(o.reuse>2)){if(d.draw)drawN(Math.max(0,d.draw-(pt('drawDown')?1:0)));if(d.gainE)C.energy+=d.gainE}
     if(crit&&hitAny){drawN(1);fxAt('enemy','치명타','info');clog('치명타: 데미지 +50%, 드로우 +1')}
-    if(c.id==='f_ryeo'&&C.cardDmg>=300){C.energy+=2;fxAt('player','코스트 +2','info');clog(`도려내기: 데미지 ${C.cardDmg} — 코스트 +2`)}
-    if(c.id==='f_dae'){const n=Math.min(2,Math.floor(C.cardDmg/1000));if(n){C.nextEnergy+=n;C.nextDraw=(C.nextDraw||0)+n;clog(`대절단: 데미지 ${C.cardDmg} — 다음 턴 코스트 +${n}, 드로우 +${n}`)}}
+    if(U){C.pas=C.pas||{};const PS={f_ryeo:['storm','몰아치는 격류'],f_dae:['legend','전설'],f_shin:['trance','무아지경']}[c.id];
+      if(PS&&C.pas[PS[0]]==null){C.pas[PS[0]]=PS[0]==='legend'?{t:C.turn,dmg:0}:C.turn;clog(`${PS[1]}: 다음 턴부터 적용`)}
+      if(c.id==='f_shin'){C.noBlkT=C.turn+2;clog('신검합일: 2턴간 방어도 획득 불가')}}
     if(U)switch(c.id){
       case'steam':C.nextEnergy+=2;break;
       case'mimic':if(!hitAny)gainBlock(100,0,'어딘가의 무구');break;
@@ -374,7 +379,7 @@ async function playCardRaw(uid,o={}){
   if(c.id==='ms_kendo2'&&!o.reuse){for(let n=1;;n++){if(C.over||C.dead||r.hp<=0)break;const dup=C.hand.find(x=>x.id==='ms_kendo2'&&!canPlay(x));if(!dup)break;clog('발도술 재사용','h');await playCardRaw(dup.uid,{noTick:true,reuse:n})}}
   if(!o.reuse)tutEvent('play');
   if(U&&!C.over)jcAfter();
-  if(!o.noTick&&!C.over&&!C.dead&&r.hp>0){if(C.freeAP>0&&c.id!=='quick'){C.freeAP--;clog('속사: 행동 포인트 소모 없음')}else await apTick(1)}
+  if(!o.noTick&&!C.over&&!C.dead&&r.hp>0){if(C.freeAP>0&&c.id!=='quick'){C.freeAP--;clog('속사: 행동 포인트 소모 없음')}else await apTick(storm?2:1)}
   if(U&&!C.over&&!C.dead&&r.hp>0&&C.E&&C.E.pendPhase&&C.phase==='player'){S.busy=false;await endTurn()}/* 순수유물주의자: 체력 0이면 즉시 턴 종료 후 회복 */
 }
 /* 숙련도: 레벨 1일 때만, 검 계열 사용 횟수를 합쳐서 셈 — 단계마다 별도의 공방렙 +1, 체력 값 +1% (히든 보너스, 알림 없음) */
@@ -383,7 +388,7 @@ const STANCE=[{id:'ms_kendo2',k:'발도술',q:'목덜미를 세워 턱을 아래
 const msOf=r=>r.ms||(r.ms={uses:0,step:0,got:[],stance:null});
 async function masteryUse(){const r=S.run;if(r.mode!=='human'||r.lvl!==1)return;if(r.tutB||r.train)return;const m=msOf(r);m.uses++;
   while(m.step<5&&m.uses>=MS_STEP[m.step]){m.step++;r.atk++;r.def++;const a=Math.round(r.base1*.01);r.maxHp+=a;r.hp+=a;save();
-    if(m.step<=4)await stanceWindow(m.step);else await fuseOpenWindow();if(S.C&&!S.C.over)renderCombat()}}
+    if(m.step<=4){await sitTry('1-7');await stanceWindow(m.step)}else{await sitTry('1-8');await fuseOpenWindow()}if(S.C&&!S.C.over)renderCombat()}}
 /* V2.32.64.15: 자세를 고르면 그 자세 카드 3장이 덱에 새로 추가되고, 이전 자세 카드는 덱에 그대로 남음 */
 function swapStance(id){const r=S.run,m=msOf(r),C=S.C;
   for(let i=0;i<3;i++){const c={uid:UID++,id};r.deck.push(c);if(C&&!C.over)C.disc.push({uid:c.uid,id})}
@@ -395,7 +400,7 @@ function stanceWindow(step){const r=S.run,m=msOf(r),box=$('#modal');return new P
     <div class="st-cross">${STANCE.map(o=>{const t=tag(o),c=CARDS[o.id];return`<button class="st-opt" data-st="${o.id}" ${t?'disabled':''}><b>${o.k}</b><span class="st-q">${o.q}</span><span class="st-c">코스트 ${c.cost} · ${c.text.replace('\n',', ')}</span>${t?`<em>${t}</em>`:''}</button>`}).join('')}<div class="st-hub">${step}단계</div></div></div>`;
   box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{swapStance(b.dataset.st);done()})})}
 function fuseOpenWindow(){const box=$('#modal');return new Promise(res=>{box.hidden=false;S.modalLock=true;
-  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">숙련도 5단계</div><div class="ptitle">합성</div></div><div class="ptext">같은 카드 3장이 패에 모이면 합성할 수 있어요. 갈라내기×3은 도려내기, 일섬×3은 대절단이 돼요.<br>합성 카드는 패에서 1장으로 쳐요. 패 자리는 아끼고 한 방은 커져요. 합성에 쓴 3장은 함께 사라지지만 슬퍼하지 마세요. 카드는 울지 않아요.</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="fzOk">확인</button></div></div>`;
+  box.innerHTML=`<div class="panel stance"><div class="st-h"><div class="psub">숙련도 5단계</div><div class="ptitle">합성</div></div><div class="ptext">같은 카드 3장이 패에 모이면 합성 카드 1장이 됩니다. 갈라내기×3은 해체 검식, 일섬×3은 대절단, 검도×3은 신검합일, 발도술×3은 연속절단입니다.<br>쓴 뒤 합성 카드와 재료 3장은 2턴 동안 패에서 빠지고, 합성 카드의 패시브는 다음 턴부터 그 전투 동안 붙습니다.</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="fzOk">확인</button></div></div>`;
   $('#fzOk').onclick=()=>{S.modalLock=false;closeModal();res()}})}
 /* 일반 몹이 쓰는 같은 카드를 10번 보면 그 카드를 훔침 — 정예·보스 제외, 공격·방어 행동만 */
 
@@ -454,6 +459,8 @@ async function pStrike(die,o={}){
   if(o.leech&&loss>0)heal(loss*.2);
   if(dagger()){if(loss>0)heal(loss*.05);pMarkHit(E)}
   if(loss>0)C.pPurge=(C.pPurge||0)+1;
+  if(loss>0&&pasOn('legend'))C.pas.legend.dmg+=loss;
+  if(loss>0&&pasOn('trance')){const tb=Math.round(loss*.1);if(tb>0)gainBlock(tb,0,'무아지경')}
   if(lz&&loss>0){const ex=Math.round(f.fin-f.fin/1.1),h=Math.min(ex,loss);if(h>0){heal(h);clog(`${PTRAIT.leech.n}: 추가 피해 ${h} 회복`)}}
   if(gs('leech10')&&loss>0)heal(loss*.1);
   if(gs('coolHit'))a2Hit('cool',1);
@@ -470,8 +477,12 @@ async function pStrike(die,o={}){
   if(checkEnemy())return true;
   await wait(150);return true;
 }
+/* 신검합일 뒤 방어도 획득 불가 · 합성 고유 카드 패시브 (사용 다음 턴부터 그 전투 동안, 중복 없음) */
+const noBlk=()=>{const C=S.C;return !!(C&&C.noBlkT&&C.turn<=C.noBlkT)};
+const pasOn=k=>{const C=S.C,p=C&&C.pas&&C.pas[k];return p!=null&&C.turn>(typeof p==='object'?p.t:p)};
+const legendLv=()=>{const C=S.C;return pasOn('legend')?Math.min(2,Math.floor((C.pas.legend.dmg||0)/1000)):0};
 function gainBlock(v,add,label){
-  const C=S.C;let b=v;if(pt('defUp'))b=Math.round(b*1.25);if(pt('defDown'))b=Math.round(b*.75);if(gs('blockPct'))b=Math.round(b*(1+gs('blockPct')/100));b+=add||0;
+  const C=S.C;if(noBlk()){clog(`${label}: 방어도 획득 불가 (신검합일)`);return 0}let b=v;if(pt('defUp'))b=Math.round(b*1.25);if(pt('defDown'))b=Math.round(b*.75);if(gs('blockPct'))b=Math.round(b*(1+gs('blockPct')/100));b+=add||0;
   let debt='';if(C.blockDebt>0){const k=Math.min(C.blockDebt,b);C.blockDebt-=k;b-=k;debt=` (방어도 감소 -${k})`}
   C.block+=b;if(b>0)C.blockGot=true;clog(`${label} ${v}${b!==v?` → ${b}`:''}${debt} · 방어도 +${b} (현재 ${C.block})`);
   if(b>0)fxAt('player',`+${b} 방어도`,'block');renderCombat();return b;
@@ -523,6 +534,7 @@ async function endTurn(){
   if(await a2EndTurn()){S.busy=false;return}
   if(fleeResolve())return;
   await wait(380);
+  if(r.tutB&&S.tb)await tbPauseBox('이제 적의 차례입니다');
   for(const f of liveFoes()){if(C.over||r.hp<=0)break;if(f.noAct)continue;await withFoe(f,()=>enemyTurn())}
   C.fleeX=0;
   S.busy=false;
@@ -549,7 +561,7 @@ function ultCond(E){const C=S.C;if(!C||!E||!alive(E)||!E.hand)return null;const 
   return null}
 function ultCheck(){const C=S.C;if(!C||C.over)return;let any=false;
   for(const E of liveFoes()){const u=ultCond(E);
-    if(u&&!E.ultArmed&&C.phase==='player'){E.ultArmed=u;C.ultDark=C.turn;clog(`${E.name}: 궁극기 「${u}」 준비`,'e');try{sfx('ult')}catch(e){}}
+    if(u&&!E.ultArmed&&C.phase==='player'){E.ultArmed=u;C.ultDark=C.turn;clog(`${E.name}: 궁극기 「${u}」 준비`,'e');try{sfx('ult')}catch(e){}setTimeout(()=>sitTry('1-6'),900);}
     else if(!u&&E.ultArmed)E.ultArmed=null;if(E.ultArmed)any=true}
   const E=C.E,el=$('#enemy'),dark=any&&C.ultDark===C.turn;
   $('#ultShade').classList.toggle('on',dark);el.classList.toggle('ult',!!(E&&(E.ultArmed||E.ulting)));el.classList.toggle('ultdark',dark&&!!(E&&E.ultArmed));$('#hand').classList.toggle('ult-burn',any);
@@ -600,10 +612,11 @@ async function foeBurst(){const C=S.C,E=C.E,r=S.run;if(!E.hand)foeRefill(E);
     let k=foePick(E);if(k<0)break;const name=E.hand.splice(k,1)[0];
     if(name==='견해 묻기'&&E.asked){E.fdisc.push(name);continue}
     E.c=Math.max(0,E.c-actCost(name));E.fdisc.push(name);E.intent=name;n++;foeSee(name);E.used.push({t:C.turn,n:name});renderCombat();
+    if(r.tutB&&S.tb)await tbPauseBox(`${E.name}이(가) 「${name}」을(를) 냅니다`,actText(name));
     if(E.stun){E.stun=false;toast('…!',`${E.name}이(가) 말문이 막혀 「${name}」 취소`);clog(`말문이 막힘: 「${name}」 취소`,'e');continue}
     const isUlt=!!(ACT[name]&&ACT[name].ult);if(isUlt){E.ulting=true;try{await foeUltFx(E,name)}catch(e){console.error(e)}E.ultArmed=null;E._burstArmed=false;ultCheck()}
     if(name==='뼈와 살의 해체학'&&!REDUCED){const en=$('#enemy');en.classList.add('hmopen');setTimeout(()=>en.classList.remove('hmopen'),1900);await wait(650)}
-    try{await execAct(name)}finally{if(isUlt)await foeUltEnd(E,name)}if(isUlt&&name==='명령 이행-처단')E.purgeHits=0;if(C.over||r.hp<=0)return;if(isUlt)ultGain(name);if(r.tutB)await wait(1100)}
+    try{await execAct(name)}finally{if(isUlt)await foeUltEnd(E,name)}if(isUlt&&name==='명령 이행-처단')E.purgeHits=0;if(C.over||r.hp<=0)return;if(isUlt)ultGain(name);if(r.tutB)await wait(500)}
   if(!n)clog(`${E.name}: 남은 코스트로 낼 수 있는 카드가 없다`,'e');
   renderCombat()}
 
@@ -864,7 +877,7 @@ function winCombatGo(res){
 }
 function rewardCards(){const pool=Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});return shuffle(pool).slice(0,3)}
 function sparCards(ws,elite){const W=WS2[ws];if(!W)return[];let pool=W.cards.slice();if(elite){pool.sort((a,b)=>(CARD_PRICE2[b]||0)-(CARD_PRICE2[a]||0));pool=pool.slice(0,6)}return shuffle(pool).slice(0,3)}
-function showReward(gold,lines,loot){
+function showReward(gold,lines,loot){setTimeout(()=>sitTry('1-3'),700);
   S.screen='reward';renderTop();viewFor('map');
   const loots=(Array.isArray(loot)?loot:[loot]).filter(k=>typeof k==='string'&&GEAR[k]);/* V15 저장(카드 보상)은 무시 */
   const lt=loots.length>0,at=S.run.at||{};

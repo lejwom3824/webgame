@@ -23,8 +23,7 @@ function showTitle(o={}){setTimeout(guideShow,0);
       ${slotCount()?`<button class="mbtn" id="mCont">이어하기<small>세계선 ${slotCount()} / ${SLOT_MAX}</small></button>`:''}
       ${false&&cs?`<button class="mbtn" id="mContC">이어하기 · 세계수 등반<small>${(CDIFF[cs.diff]||CDIFF.easy).n} · ${cs.act===2?`2장 니다벨리르 · ${cs.floor||0}막`:`${cs.floor} / ${ROWS}막`} · ${cs.mode==='dain'?'다인모드':`Lv ${cs.lvl}`}</small></button>`:''}
       <button class="mbtn" id="mClimb">세계수 등반<small>일반인으로 시작해 세계수를 오른다</small></button>
-      <button class="mbtn" id="mTrain">훈련장<small>모든 카드를 써 볼 수 있다 · 본 게임과 별개</small></button>
-      <button class="mbtn" id="mVault">보관함<small>${memoSeen().length?`${memoSeen().length}장`:'아직 모은 것이 없다...'}</small></button>
+      <button class="mbtn" id="mOut">게임 외<small>튜토리얼 · 훈련장 · 보관함</small></button>
       <button class="mbtn" id="mSet">설정<small>${PATCH[0][0]} · 패치 내역은 설정에서</small></button></div>`:`<div class="ttl-tap" id="ttlTap">게임 시작</div>`}</div>`,{full:true});
   if(!menu){
     const el=$('#ttl');el.focus({preventScroll:true});
@@ -32,7 +31,7 @@ function showTitle(o={}){setTimeout(guideShow,0);
     el.addEventListener('click',go);
     el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
   }else{
-    $('#mClimb').onclick=()=>{endTitleScene();tbAsk()};$('#mTrain').onclick=()=>{endTitleScene();openTrain()};$('#mSet').onclick=openSettings;$('#mVault').onclick=()=>openVault();
+    $('#mClimb').onclick=()=>{endTitleScene();climbStart()};$('#mOut').onclick=openOutMenu;$('#mSet').onclick=openSettings;
     if($('#mCont'))$('#mCont').onclick=()=>{endTitleScene();openSlots('load')};
     if(false)$('#mContC').onclick=()=>{S.run=migrateRun(cs);syncUID();transition(resumeAt)};
   }

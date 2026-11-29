@@ -116,7 +116,7 @@ function genOpts(r,row){
   return out;
 }
 function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.map=m;m.opts=genOpts(r,1);return m}
-function showMap(){if(S.run&&S.run.act===2)return showA1End();
+function showMap(){if(S.run&&S.run.act===2)return showA1End();setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   if(S.run&&storyMap())return;
   S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);

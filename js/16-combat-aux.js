@@ -8,7 +8,7 @@ function pAdj(v,o,hi){const C=S.C,E=C.E;if(o&&o.nul)return 0;const base=masterOn
 function eAdj(v){const C=S.C,E=C.E;return Math.round((v+(E.heat||0)+gapP(E.atk,pDef()))*(E.done?3:1)*(C.fleeX||1)*(E.actX||1))}
 /* 적이 여럿일 때 — 위쪽에 적 목록, 누르거나 카드를 끌어 놓으면 대상이 바뀜 */
 /* 여러 적 — 대상은 가운데 큰 그림(#enemy)이 그 자리로 가고, 나머지는 옆자리에 따로 섬 (V26) */
-function foeArt(f){return ENEMY_IMG[f.key]?`<img alt="${f.name}" src="${ENEMY_IMG[f.key]}">`:(ENEMY_SVG[ENEMY[f.key].art]||a2SVG(ENEMY[f.key].art))}
+function foeArt(f){return ENEMY_IMG[f.key]?imgArt(f.key,f.name):(ENEMY_SVG[ENEMY[f.key].art]||a2SVG(ENEMY[f.key].art))}
 /* 적 순서 — 쓰러진 적은 빠지고 뒤의 적이 한 칸씩 당겨짐 */
 const figFoes=()=>{const C=S.C;return foes().filter(f=>alive(f)||(C&&f===C.E))};
 function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;const o=L[S.orient];if(o.ex0==null){o.ex0=o.ex;o.ew0=o.ew;o.eh0=o.eh}

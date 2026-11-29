@@ -28,12 +28,17 @@ function tbRect(el){const o=stage.getBoundingClientRect(),a=el.getBoundingClient
 const tbEls=st=>{if(!st||!st.hl)return[];let v=st.hl();if(!Array.isArray(v))v=[v];return v.filter(Boolean)};
 /* 누를 곳은 황금빛 파문 — 누르기는 그 자리에서 퍼지고, 끌기는 카드에서 적으로 금빛 점이 건너가 다시 퍼짐, 지시는 글로 쓰지 않음 */
 let tbRpKey='',tbRpHtml='';
+const TB_FINGER='<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M14 4c0-2 1.5-3.5 3.5-3.5S21 2 21 4v18l2-1.5c1.6-1 3.6-.6 4.6 1l.4.6 1.6-1c1.6-.9 3.6-.4 4.5 1.2l.4.7 1-.4c1.8-.6 3.6.4 4.1 2.2.2.6.2 1.2.2 1.8v9c0 8-6 14-14 14h-2c-5 0-9-2.6-11.6-6.6L4 33c-1-1.6-.6-3.7 1-4.8 1.5-1 3.5-.7 4.6.7L14 34z" fill="#fff6e4" stroke="#3a2a18" stroke-width="2" stroke-linejoin="round"/></svg>';
 function tbRipple(st,rs,pad){const R=r=>({x:r.x-pad,y:r.y-pad,w:r.w+pad*2,h:r.h+pad*2}),box=r=>`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
   const drag=stage.classList.contains('tbdrag'),act=['click','flip','play','end'].includes(st.m);let h='';
   if(!act)h=rs.map(r=>`<i class="tbmark" style="${box(R(r))}"></i>`).join('');
   else if(st.m==='play'&&rs.length>1&&!drag){const a=R(rs[0]),b=R(rs[1]),ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
     h=`<i class="tbmark" style="${box(a)}"></i><b class="tbrp d0" style="${box(a)}"></b><s class="tbdot" style="left:${ax}px;top:${ay}px;--dx:${bx-ax}px;--dy:${by-ay}px"></s><b class="tbrp d1" style="${box(b)}"></b><em class="tbtap d1" style="left:${bx}px;top:${by}px"></em>`}
   else{const list=st.m==='play'&&drag?rs.slice(1):rs;h=list.map(r0=>{const r=R(r0);return`<i class="tbmark" style="${box(r)}"></i><b class="tbrp" style="${box(r)}"></b><b class="tbrp late" style="${box(r)}"></b><em class="tbtap" style="left:${r.x+r.w/2}px;top:${r.y+r.h/2}px"></em>`}).join('')}
+  if(act&&rs.length){const a=R(rs[0]),lb=st.m==='play'?(rs.length>1?'끌어서 적에게 놓기':'끌어서 놓기'):'누르기';
+    if(st.m==='play'&&rs.length>1&&!drag){const b=R(rs[1]);h+=`<s class="tbfing drag" style="left:${a.x+a.w/2}px;top:${a.y+a.h/2}px;--dx:${b.x+b.w/2-a.x-a.w/2}px;--dy:${b.y+b.h/2-a.y-a.h/2}px">${TB_FINGER}</s>`}
+    else if(!drag)h+=`<s class="tbfing tap" style="left:${a.x+a.w/2}px;top:${a.y+a.h/2}px">${TB_FINGER}</s>`;
+    const ly=a.y>L[S.orient].H*.5?a.y-34:a.y+a.h+10;h+=`<span class="tbact" style="left:${a.x+a.w/2}px;top:${ly}px">${lb}</span>`}
   const key=st.m+(drag?1:0)+h.replace(/\d+(\.\d+)?px/g,m=>Math.round(parseFloat(m)/6)+'');if(key===tbRpKey)return tbRpHtml;tbRpKey=key;tbRpHtml=h;return h}
 function tbDraw(){
   let ov=$('#tbov');let st=tbStep();const T=S.tb;
@@ -45,7 +50,7 @@ function tbDraw(){
   svg.querySelector('path').setAttribute('d',`M0 0H${W}V${H}H0Z`+rs.map(r=>`M${r.x-pad} ${r.y-pad}h${r.w+pad*2}v${r.h+pad*2}h${-(r.w+pad*2)}Z`).join(''));
   const rg=ov.querySelector('.tbrings'),rh=tbRipple(st,rs,pad);if(rg._h!==rh){rg._h=rh;rg.innerHTML=rh}
   const tx=ov.querySelector('.tbtx');
-  const rdy=st.m==='say'&&Date.now()-T.at>=TB_MIN;tx.classList.toggle('ready',rdy);tx.classList.toggle('empty',st.m==='say'&&!st.t);
+  const rdy=st.m==='say'&&Date.now()-T.at>=TB_MIN;tx.classList.toggle('ready',rdy);tx.classList.toggle('stage',!!st.stage);tx.classList.toggle('empty',st.m==='say'&&!st.t);
   if(st.m==='say'&&!st.t&&rs.length){tx.hidden=false;tx.dataset.t='';tx.textContent='';const r=rs[0];tx.style.width='48px';tx.style.left=clamp(r.x+r.w+12,10,W-60)+'px';tx.style.top=clamp(r.y+r.h/2-20,64,H-60)+'px'}
   else if(st.t&&rs.length){tx.hidden=false;if(tx.dataset.t!==st.t){tx.dataset.t=st.t;tx.textContent=st.t}
     const host=els[0].closest&&(els[0].closest('.card.zoom')||els[0].closest('#modal .fpanel'));
@@ -67,6 +72,7 @@ async function tbNext(){const T=S.tb;if(!T)return;const cur=T.list[T.i];
   if(!st){S.tb=null;tbDraw();if(T.end)T.end();return}
   if(st.pre)try{await st.pre()}catch(e){console.error(e)}
   if(S.tb!==T||T.list[T.i]!==st)return;
+  if(st.tf)st.t=st.tf();if(st.stage){const g=TB_STAGES.find(x=>x[0]===st.stage);st.t=`${st.stage}  ${g?g[1]:''}`}
   T.armed=true;T.at=Date.now();tbDraw();
   if(st.m==='auto')setTimeout(()=>{if(tbStep()===st&&S.tb.armed)tbNext()},st.ms||1800);
   const fv=T.fired&&T.fired[st.w];if(st.w&&fv&&(!st.id||fv===1||fv===st.id)){T.fired={};T.armed=false;setTimeout(()=>{if(tbStep()===st)tbNext()},st.delay||TB_DELAY[st.w]||400)}}
@@ -166,12 +172,13 @@ function tbBattle(n){const r=S.run;r.hp=r.maxHp;S.tbN=n;r.at={kind:'combat',enem
   transition(()=>{resumeAt();setTimeout(()=>tbStart(n===1?TB1:TB2,{kind:'basic'}),700)})}
 /* 내 턴 시작 — 패를 정해진 대로 */
 function tbTurn(){const C=S.C;if(!S.run||!S.run.tutB||!S.tbHands)return;const h=S.tbHands[C.turn];if(!h)return;C.draw.push(...C.hand);C.hand=h.map(id=>({uid:UID++,id,mods:[]}));C.maxE=C.energy=5}
-function tbAfterWin(){const n=S.tbN;S.tb=null;tbDraw();if(n===1)return tbBattle(2);
-  setTutDone(true);S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;const f=S.tbDone;S.tbDone=null;f?f():transition(showClimbPrep)}
+function tbAfterWin(){if(!S.run||!S.run.tutB)return;if(S.tbMenu){const c=S.tbMenu;S.tb=null;tbDraw();tbLMark(c);return tbMenuBack()}const n=S.tbN;S.tb=null;tbDraw();if(n===1)return tbBattle(2);
+  setTutDone(true);TB_STAGES.forEach(x=>tbLMark(x[0]));S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;const f=S.tbDone;S.tbDone=null;f?f():transition(showClimbPrep)}
 /* ================= 훈련장 (V2.35.71.19) — 본 게임과 별개, 모든 카드를 골라 쓰고 쓰러지지 않음 ================= */
 const TR_KEY='ash-midgard-train-v1';
-const TR_FOES=[['dummy','허수아비'],['priest','노른교 성직자'],['cultist','노르드교 단원'],['inquisitor','이단심문관'],['bishop','순수유물주의자']];
-function trState(){if(!S.trS){let o=null;try{o=JSON.parse(localStorage.getItem(TR_KEY)||'null')}catch(e){}S.trS=Object.assign({deck:{},foe:'dummy',inf:true,free:true,f:'전체'},o||{});for(const k in S.trS.deck)if(!CARDS[k])delete S.trS.deck[k]}return S.trS}
+/* 훈련장 상대는 정예 이상만 (허수아비 제외) */
+const TR_FOES=[['dummy','허수아비'],['inquisitor','이단심문관'],['nordJudge','노르드교 이행자'],['bishop','순수유물주의자']];
+function trState(){if(!S.trS){let o=null;try{o=JSON.parse(localStorage.getItem(TR_KEY)||'null')}catch(e){}S.trS=Object.assign({deck:{},foe:'dummy',inf:true,free:true,f:'전체'},o||{});if(!TR_FOES.some(x=>x[0]===S.trS.foe))S.trS.foe='dummy';for(const k in S.trS.deck)if(!CARDS[k])delete S.trS.deck[k]}return S.trS}
 const trSave=()=>{try{const T=trState();localStorage.setItem(TR_KEY,JSON.stringify({deck:T.deck,foe:T.foe,inf:T.inf,free:T.free}))}catch(e){}};
 const trIds=()=>Object.keys(CARDS).filter(id=>{const d=CARDS[id];return d&&d.name&&!d.unplayable});
 const trN=()=>Object.values(trState().deck).reduce((a,b)=>a+b,0);
@@ -212,7 +219,7 @@ function trFxPanel(){if(!(S.run&&S.run.train&&S.C))return;const m=$('#modal');m.
   m.innerHTML=`<div class="panel" style="width:min(620px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">연출 보기</div></div><button class="btn-ghost" id="trFxX">닫기</button></div><div class="trfxg">${TR_FX.map(([k,v])=>`<button class="cfb" data-fx="${k}">${v}</button>`).join('')}</div></div>`;
   $('#trFxX').onclick=closeModal;m.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{closeModal();trFxPlay(b.dataset.fx)})}
 async function trFxPlay(k){const C=S.C;if(!C||S.busy||C.phase!=='player')return toast('연출','지금은 볼 수 없다');
-  const need=k==='e_purge'?'inquisitor':k.startsWith('e_exec')?'cultist':null;
+  const need=k==='e_purge'?'inquisitor':k.startsWith('e_exec')?'nordJudge':null;
   if(need&&C.E.key!==need){C.over=true;hideCombatUI();return trStart(need,()=>trFxPlay(k))}
   S.busy=true;const E=C.E;
   try{
@@ -224,11 +231,15 @@ async function trFxPlay(k){const C=S.C;if(!C||S.busy||C.phase!=='player')return 
   }finally{S.busy=false;renderCombat()}}
 /* 세계수 등반을 누를 때마다 — 튜토리얼을 진행할지 물음 */
 function tbAsk(){const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(480px,100%)"><div class="ptitle" style="text-align:center">튜토리얼을 진행하시겠습니까?</div><div class="choices" style="flex-direction:row;justify-content:center;gap:18px;margin-top:10px"><button class="plate-btn tbyn" id="tbYes">네</button><button class="plate-btn tbyn" id="tbNo">아니오</button></div></div>`;
-  $('#tbYes').onclick=()=>{closeModal();sitReset();S.sitOn=true;tbBasic(()=>transition(showClimbPrep))};$('#tbNo').onclick=()=>{closeModal();S.sitOn=false;transition(showClimbPrep)}}
+  m.innerHTML=`<div class="panel" style="width:min(480px,100%)"><div class="ptitle" style="text-align:center">튜토리얼로 넘어갈까요?</div><div class="choices" style="flex-direction:row;justify-content:center;gap:18px;margin-top:10px"><button class="plate-btn tbyn" id="tbYes">네</button><button class="plate-btn tbyn" id="tbNo">아니오</button></div></div>`;
+  $('#tbYes').onclick=()=>{closeModal();sitReset();SET.sitTut=true;saveSet();S.sitOn=true;S.tutRun=true;tbBasic(()=>transition(showClimbPrep))};$('#tbNo').onclick=()=>{closeModal();try{localStorage.setItem(TBASK_KEY,'no')}catch(e){}SET.sitTut=false;saveSet();S.sitOn=false;S.tutRun=false;transition(showClimbPrep)}}
 /* 상황 튜토리얼 — 적의 패시브 (처음 노르드교 단원과 싸울 때) */
-function sitCheck(){const r=S.run,C=S.C;if(!r||!r.sit||!C||S.tb)return;
-  if(!sitSeen('passive')&&liveFoes().some(f=>f.key==='cultist')){sitMark('passive');const f=liveFoes().find(x=>x.key==='cultist');
+function sitCheck(){const r=S.run,C=S.C;if(!r||!r.sit||!C||S.tb||!sitTutOn())return;
+  setTimeout(async()=>{if(S.C!==C||C.over||S.tb)return;
+    if(liveFoes().length>1)await sitTry('1-4');
+    if(liveFoes().some(f=>f.key==='inquisitor'&&f.tier==='elite'&&!f.rwNormal))await sitTry('1-9');
+    if(liveFoes().some(f=>f.key==='nordJudge'))await sitTry('1-10')},600);
+  if(!sitSeen('passive')&&liveFoes().some(f=>f.key==='cultist')){sitMark('passive');sitMark('1-5');tbLMark('1-5');const f=liveFoes().find(x=>x.key==='cultist');
     setTimeout(()=>{if(S.C!==C||C.over||S.tb)return;tbStart([
       {m:'click',hl:()=>f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${foes().indexOf(f)}"]`),w:'foePanel'},
       {m:'say',pre:()=>wait(300),hl:()=>TH.pas('점조직'),t:'이건 패시브입니다. 적마다 가진 능력입니다.',post:tbClose}],{kind:'sit'})},900)}}
@@ -297,7 +308,7 @@ function showClimbPrep(){
   sc.querySelectorAll('[data-fate]').forEach(b=>b.onclick=()=>{const k=b.dataset.fate;if(k===h.fate)return;try{localStorage.setItem(FATE_KEY,k)}catch(e){}S.hero=rollHero(h.diff);showClimbPrep()});
   sc.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{const k=b.dataset.diff;if(k===h.diff)return;try{localStorage.setItem(DIFF_KEY,k)}catch(e){}S.hero=rollHero(k);showClimbPrep()});
   $('#pBack').onclick=()=>{S.hero=null;transition(()=>showTitle({menu:true}))};
-  const go=sit=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.hero=null;transition(showMap)};
+  const go=sit=>{sc.style.top='';h.deck=START_DECK.map(x=>x.slice());S.run=newRun(h);S.run.sit=!!sit;S.run.tutRun=!!S.tutRun;S.hero=null;transition(showMap)};
   setTimeout(guideShow,0);
   $('#pClimb').onclick=()=>{if(heroTalentLeft(h)<0&&!FR)return;slotStart(()=>go(S.sitOn))};
 }

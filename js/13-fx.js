@@ -54,7 +54,7 @@ function sfx(kind,amt=1){
 /* ================= 카드로 베기 · 카드별 모션과 소리 (V2.30.52.14) =================
    공격 카드는 눕혀져 칼날처럼 적을 베고 지나감. 검 카드는 한 장씩, 공방 카드는 공방별 움직임 × 타격 순서·위력.
    소리는 휘두르는 소리 + 맞는 소리 두 박자, 전부 합성음. 한 타격의 연출은 0.4초 안, AUTO 중에는 눕는 동작 생략. */
-const CUT_SWORD={slash:'clumsy',ms_slash:'cut',f_pi:'pi',ms_split:'split',f_ryeo:'ryeo',ms_flash:'flash',f_dae:'dae',ms_kendo:'kendo',ms_kendo2:'kendo2'};
+const CUT_SWORD={slash:'clumsy',ms_slash:'cut',f_pi:'pi',ms_split:'split',f_ryeo:'ryeo',ms_flash:'flash',f_dae:'dae',ms_kendo:'kendo',ms_kendo2:'kendo2',f_shin:'kendo',f_yeon:'kendo2'};
 const CUT={
   clumsy:{p:[[-150,90],[130,-60]],dur:150,w:.7,col:'#f1e6d0',wob:1},
   cut:{p:[[-190,140],[190,-140]],dur:110,w:.8,col:'#fff3d6'},
@@ -212,6 +212,10 @@ function bladeArc(x,y,len,th,ang,bend,dur,kind=''){const d=document.createElemen
   $('#fx').appendChild(d);requestAnimationFrame(()=>d.classList.add('go'));setTimeout(()=>d.classList.add('rest'),dur+60);setTimeout(()=>d.remove(),6000);return d}
 function sparks(x,y,ang,n,spread=0,kind=''){const a0=ang*Math.PI/180;for(let i=0;i<n;i++){const t=(rnd()-.5)*2,px=x+Math.cos(a0)*t*(spread||120),py=y+Math.sin(a0)*t*(spread||120),side=rnd()<.5?1:-1,dir=a0+side*(Math.PI/2)+(rnd()-.5)*.9,dist=40+rnd()*120;
   fxEl('fuspark '+kind,px,py,{'--x':(Math.cos(dir)*dist).toFixed(0)+'px','--y':(Math.sin(dir)*dist).toFixed(0)+'px','--r':(dir*180/Math.PI).toFixed(0)+'deg','--t':(260+rnd()*260|0)+'ms'},700)}}
+/* 부위별 그림의 팔 움직임 — r·l은 어깨 축 회전 각도 */
+function layArms(r,l,ms,ease='cubic-bezier(.3,.7,.2,1)'){const a=document.querySelector('#eart .lay');if(!a)return false;const R=a.querySelector('.ly-r'),Lf=a.querySelector('.ly-l');
+  for(const[el,v]of[[R,r],[Lf,l]])if(v!=null){el.style.transition=`transform ${ms}ms ${ease}`;el.style.transform=`rotate(${v}deg)`;el.dataset.a=v}return true}
+const layArm=s=>{const el=document.querySelector('#eart .lay .ly-'+s);return el?+(el.dataset.a||0):0};
 async function foeUltFx(E,name){const C=S.C;if(REDUCED||!C)return;const o=L[S.orient],W=o.W,H=o.H,ex=o.ex,ey=o.efeet-o.eh*.6;let fast=false;const sk=()=>{fast=true};stage.addEventListener('pointerdown',sk);
   const w2=ms=>wait(fast?ms*.3:ms);const done=()=>stage.removeEventListener('pointerdown',sk);
   const fx=C.ultFx={name,hitDone:false,impact:async()=>{}};
@@ -224,15 +228,18 @@ async function foeUltFx(E,name){const C=S.C;if(REDUCED||!C)return;const o=L[S.or
   cd.animate([{opacity:1},{opacity:0,transform:`translate(${W/2-ex}px,${H*.4-ey}px) scale(1.25)`,filter:'blur(6px)'}],{duration:260,fill:'forwards'});setTimeout(()=>cd.remove(),300);await w2(200);
   if(name==='행동-처형 집행'){const n=Math.max(1,Math.min(5,(C.mk&&C.mk.lv)||1)),cx=W/2,cy=H*.44,R=Math.min(W,H);
     const pp=$('#ppanel'),pc=pp?stXY(pp):{x:W*.2,y:H*.8},scars=[];fx.scars=scars;
-    /* 표식 수만큼 베기 — 매번 각도가 달라지고, 갈수록 빨라짐 */
-    let prev=rnd()<.5?1:-1;
-    for(let i=0;i<n;i++){prev=-prev;const ang=prev*(18+rnd()*52)+(rnd()<.25?90:0),ox=(rnd()-.5)*R*.22,oy=(rnd()-.5)*R*.18;
+    /* 표식 수만큼 베기 — 매번 각도가 달라지고, 갈수록 빨라짐 · 부위별 그림이면 두 검을 머리 위로 엇갈려 든 뒤 번갈아 내려 벰 */
+    let prev=rnd()<.5?1:-1;const lay=layArms(-150,150,fast?150:420);if(lay)await w2(440);
+    for(let i=0;i<n;i++){
+      if(lay){const s=i%2?'l':'r',up=s==='r'?-150:150;if(layArm(s)!==up){layArms(s==='r'?up:null,s==='l'?up:null,fast?60:130);await w2(130)}layArms(s==='r'?12:null,s==='l'?-12:null,fast?50:95,'cubic-bezier(.6,0,.9,.6)');await w2(60)}prev=-prev;const ang=prev*(18+rnd()*52)+(rnd()<.25?90:0),ox=(rnd()-.5)*R*.22,oy=(rnd()-.5)*R*.18;
       const sl=bladeArc(cx+ox,cy+oy,R*(.62+rnd()*.25),R*(.035+i*.004),ang,prev,fast?60:120);scars.push(sl);
       sparks(cx+ox,cy+oy,ang,7+i*2);try{sfx('slashEx',i)}catch(e){}shake(.55+i*.14);fxEl('cutflash',0,0,{},240);
       const g=fxEl('mkbreak',pc.x+(i-(n-1)/2)*30,pc.y-60,{},900);g.textContent=ROMAN[i+1];
       await w2(Math.max(90,250-i*38))}
     await w2(240);
+    if(lay){layArms(95,-95,fast?100:260);await w2(280)}
     fx.impact=async()=>{stage.classList.add('fuhush');await wait(fast?60:240);stage.classList.remove('fuhush');
+      if(lay)layArms(-95,95,fast?60:120,'cubic-bezier(.6,0,.9,.6)');
       const y=cy+R*.04*(rnd()-.5);scars.push(bladeArc(cx,y,W*1.25,R*.075,(rnd()-.5)*4,1,fast?70:150,'big'));try{sfx('cleave')}catch(e){}
       const seam=fxEl('fuseam',0,y,{},1100);sparks(cx,y,0,26,W*.5);await wait(80);stage.classList.add('usplit');shake(2);await wait(fast?140:320);stage.classList.remove('usplit');
       for(const sc of scars)sc.classList.add('burst')}}
@@ -244,6 +251,7 @@ async function foeUltFx(E,name){const C=S.C;if(REDUCED||!C)return;const o=L[S.or
   done()}
 async function foeUltEnd(E,name){const C=S.C;if(!C)return;const fx=C.ultFx;C.ultFx=null;E.ulting=false;const en=$('#enemy');
   if(name==='명령 이행-처단'&&en&&en.classList.contains('inq-cut')){await wait(250);en.classList.remove('inq-cut');setTimeout(()=>{try{sfx('clank')}catch(e){}},420);await wait(650)}
+  layArms(0,0,600,'ease-in-out');
   if(en)en.classList.remove('inq-raise','inq-cut');if(fx&&fx.scars)for(const sc of fx.scars){sc.classList.add('gone');setTimeout(()=>sc.remove(),900)}ultCheck()}
 async function hitStop(tier,ex=0){if((tier<2&&!ex)||REDUCED)return;const en=$('#enemy');en.classList.add('hstop');await wait((tier>=3?60:tier>=2?30:0)+ex);en.classList.remove('hstop')}
 function toast(title,msg){

@@ -1,6 +1,6 @@
 "use strict";
 /* ================= rest / shop / event ================= */
-function showRest(){
+function showRest(){setTimeout(()=>sitTry('1-2'),600);
   S.screen='rest';renderTop();viewFor('rest');
   /* 휴식 (웹게임 문서): 최대 체력의 25% 회복 */
   const r=S.run;
@@ -100,7 +100,7 @@ function genShop(){
   r.shopN=(r.shopN||0)+1;const type=pick(SHOP_BY_PLACE[curPlace()]);
   r.shop={at:r.floor,type,...shopStock(type),rer:0};
 }
-function showShop(){
+function showShop(){setTimeout(()=>sitTry('1-2'),600);
   S.screen='shop';viewFor('shop');setTimeout(()=>palEv('shop'),350);
   const r=S.run;genShop();renderTop();
   const sh=r.shop,T=SHOPS[sh.type],dain=myth(),rerCost=30*(sh.rer+1);

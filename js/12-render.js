@@ -143,7 +143,7 @@ function knightHitAnim(i){const a=$(`#knightFig${i?'2':''} .kn-art`);if(!a||REDU
 function renderEnemy(){
   const C=S.C,E=C.E;renderKnight();
   const art=$('#eart');
-  if(art.dataset.k!==E.key){art.dataset.k=E.key;art.classList.toggle('still',false);art.innerHTML=false?`<div class="bwrap"><img class="bbody" alt="${E.name}" src="${BISHOP_BODY}"><img class="bface" alt="" src="${BISHOP_FACE.neutral}" data-f="neutral"></div>`:ENEMY_IMG[E.key]?`<img alt="${E.name}" src="${ENEMY_IMG[E.key]}">`:(ENEMY_SVG[ENEMY[E.key].art]||a2SVG(ENEMY[E.key].art))}
+  if(art.dataset.k!==E.key){art.dataset.k=E.key;art.classList.toggle('still',false);art.innerHTML=false?`<div class="bwrap"><img class="bbody" alt="${E.name}" src="${BISHOP_BODY}"><img class="bface" alt="" src="${BISHOP_FACE.neutral}" data-f="neutral"></div>`:ENEMY_IMG[E.key]?imgArt(E.key,E.name):(ENEMY_SVG[ENEMY[E.key].art]||a2SVG(ENEMY[E.key].art))}
   bishopFace();
   $('#intent').innerHTML='';
   const chips=[];
@@ -205,7 +205,9 @@ function renderPlayer(){
   if(C.recoil)chips.push(`<span class="chip good">반동 ${C.recoil}</span>`);
   if(C.hold)chips.push(`<span class="chip good">버팀</span>`);
   if(C.ashBonus)chips.push(`<span class="chip good">재의 흔적 · 다음 카드 +${C.ashBonus}</span>`);
-  if(C.nextEnergy)chips.push(`<span class="chip good">다음 턴 코스트 +${C.nextEnergy}</span>`);if(C.nextDraw)chips.push(`<span class="chip good">다음 턴 드로우 +${C.nextDraw}</span>`);if(C.lockDisc&&C.lockDisc.length)chips.push(`<span class="chip">대절단 재료 ${C.lockDisc[0].t-C.turn}턴 뒤 복귀</span>`);
+  if(C.nextEnergy)chips.push(`<span class="chip good">다음 턴 코스트 +${C.nextEnergy}</span>`);if(C.nextDraw)chips.push(`<span class="chip good">다음 턴 드로우 +${C.nextDraw}</span>`);if(C.lockDisc&&C.lockDisc.length)chips.push(`<span class="chip">합성 재료 ${Math.min(...C.lockDisc.map(x=>x.t))-C.turn}턴 뒤 복귀</span>`);
+  if(C.pas){if(C.pas.storm!=null)chips.push(`<span class="chip good">몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}</span>`);if(C.pas.legend)chips.push(`<span class="chip good">전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}</span>`);if(C.pas.trance!=null)chips.push(`<span class="chip good">무아지경${pasOn('trance')?'':' · 다음 턴부터'}</span>`)}
+  if(noBlk())chips.push(`<span class="chip bad">방어도 획득 불가 ${C.noBlkT-C.turn+1}턴</span>`);
   if(C.discount)chips.push(`<span class="chip good">파편 장식 · 다음 카드 -1</span>`);
   if(C.blockDebt)chips.push(`<span class="chip bad">방어도 감소 -${C.blockDebt}</span>`);
   if(C.pSteam)chips.push(kwChip('steam',C.pSteam,`증기 ${C.pSteam}`));if(C.heat)chips.push(kwChip('heat',C.heat,`열기 ${C.heat}`));
@@ -357,20 +359,22 @@ function bindStatic(root){fitFront(root);root.querySelectorAll('.scard').forEach
 /* 같은 카드는 한 뭉치로 묶음 (찌르기 ×2) — 뭉치는 한 번에 모두 사용, 행동 포인트도 장수만큼 줄어듦 */
 function stackKey(c){const C=S.C;return[c.id,(c.mods||[]).join(','),c.temp?'t':'',C.seal&&C.seal[c.uid]?'s'+C.seal[c.uid]:'',C.brand&&C.brand.includes(c.uid)?'b':'',c.w||''].join('|')}
 /* 뭉치 합성 (임시) — 같은 카드 3장이 패에 모이면 합성 카드로 바뀜 */
-const FUSE={ms_split:{n:3,into:'f_ryeo'},ms_flash:{n:3,into:'f_dae'}};
-const fusionOpen=()=>!!(S.run&&S.run.ms&&S.run.ms.step>=5);
+const FUSE={ms_split:{n:3,into:'f_ryeo'},ms_flash:{n:3,into:'f_dae'},ms_kendo:{n:3,into:'f_shin'},ms_kendo2:{n:3,into:'f_yeon'}};
+/* 연속절단: 코스트 1 + 합성 뒤 패에 남는 다른 카드 수 */
+const fuseCost=into=>into==='f_yeon'?1+Math.max(0,S.C.hand.length-3):(CARDS[into].cost||0);
+const fusionOpen=()=>!!(S.run&&(S.run.train||(S.run.ms&&S.run.ms.step>=5)));
 function handStacks(){const C=S.C,m=new Map();for(const c of C.hand){const k=stackKey(c);if(!m.has(k))m.set(k,[]);m.get(k).push(c)}
   const out=[];for(const[key,cards]of m){const f=S.screen==='combat'&&fusionOpen()&&FUSE[cards[0].id];
     if(f&&cards.length>=f.n&&!(cards[0].mods||[]).length&&!cards[0].temp){out.push({key:key+'|F',cards:cards.slice(0,f.n),fuse:f.into});if(cards.length>f.n)out.push({key,cards:cards.slice(f.n)})}
     else out.push({key,cards})}
   return out}
-const fuseCanPlay=into=>{const C=S.C;return C.phase==='player'&&!C.over&&C.energy>=(CARDS[into].cost||0)};
+const fuseCanPlay=into=>{const C=S.C;return C.phase==='player'&&!C.over&&C.energy>=fuseCost(into)};
 const stackOf=uid=>{for(const[k,el]of handEls){if(el._uids&&el._uids.includes(uid))return el}return null};
 function renderHand(){
   const C=S.C,hand=$('#hand'),st=handStacks(),keys=new Set(st.map(x=>x.key));
   for(const[k,el]of handEls)if(!keys.has(k)){el.remove();handEls.delete(k)}
   st.forEach(({key,cards,fuse})=>{
-    const c=cards[0],n=cards.length,html=fuse?facesHTML(fuse,`<div class="cost"><b>${CARDS[fuse].cost}</b></div>`,null,1):facesHTML(c.id,costHTML(c),c,n),sig=html;
+    const c=cards[0],n=cards.length,html=fuse?facesHTML(fuse,`<div class="cost"><b>${fuseCost(fuse)}</b></div>`,null,1):facesHTML(c.id,costHTML(c),c,n),sig=html;
     let el=handEls.get(key);
     if(!el){el=document.createElement('div');el.className='card';el.dataset.key=key;el._sig='';
       const o=L[S.orient];el.style.transform=`translate(${o.W-120}px,${o.H+40}px) rotate(10deg)`;
@@ -415,14 +419,14 @@ async function playStack(uids){return playCard(uids[0])}
 async function playFused(uids,into){
   const C=S.C;if(!fuseCanPlay(into)||S.busy)return;
   const cards=uids.map(u=>C.hand.find(x=>x.uid===u)).filter(Boolean);if(cards.length<uids.length)return;
-  /* 대절단: 합성에 쓴 카드는 3턴 뒤에 버린 패로 돌아옴 */
-  for(const c of cards){C.hand.splice(C.hand.indexOf(c),1);if(into==='f_dae')(C.lockDisc=C.lockDisc||[]).push({c,t:C.turn+3});else C.disc.push(c)}
+  /* 합성 고유 카드: 재료 3장은 2턴 동안 패에서 제외, 그 뒤 버린 패로 돌아옴 */
+  for(const c of cards){C.hand.splice(C.hand.indexOf(c),1);(C.lockDisc=C.lockDisc||[]).push({c,t:C.turn+3})}
   const f={uid:UID++,id:into,mods:[],fusedTmp:true};C.hand.push(f);
   clog(`합성: ${CARDS[cards[0].id].name} ${cards.length}장 → 「${CARDS[into].name}」`,'h');toast('합성',`「${CARDS[into].name}」`);
   try{await playCardRaw(f.uid,{noTick:true})}catch(e){console.error(e);clog('오류: '+e.message,'e')}finally{S.busy=false}
   for(const a of[C.disc,C.exh,C.hand]){const i=a.indexOf(f);if(i>=0)a.splice(i,1)}
   tutEvent('fuse');
-  if(S.C===C&&!C.over&&!C.dead&&S.run.hp>0)await apTick(CARDS[into].ap||1);
+  if(S.C===C&&!C.over&&!C.dead&&S.run.hp>0)await apTick((CARDS[into].ap||1)*(C.lastStorm?2:1));
   if(S.C&&!S.C.over)renderCombat();
 }
 let drag=null;
