@@ -1,0 +1,68 @@
+/* ================= 시작 화면 · 버튼 시안 (V2.39.83.23, 디자인 캔버스 '시작 화면과 버튼') =================
+   주 버튼(턴 종료 · 오른다 · 걸어간다) · 보조 버튼(취소 · 닫기 · 뒤로) · 위험 버튼(세계선 삭제) · 메뉴 항목 · 아이콘 버튼 · 정보 칩
+   깎은 모서리 = 바깥 테 색(background) + 안쪽 판(::before) */
+:root{--cut:polygon(var(--c,10px) 0,calc(100% - var(--c,10px)) 0,100% var(--c,10px),100% calc(100% - var(--c,10px)),calc(100% - var(--c,10px)) 100%,var(--c,10px) 100%,0 calc(100% - var(--c,10px)),0 var(--c,10px))}
+.btn-main,#endTurn,.btn-ghost,.plate-btn.danger{position:relative;isolation:isolate;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:var(--cut);text-shadow:none}
+.btn-main::before,#endTurn::before,.btn-ghost::before,.plate-btn.danger::before{content:'';position:absolute;inset:var(--bw,1.5px);z-index:-1;clip-path:var(--cut);background:var(--in)}
+/* 주 버튼 */
+.btn-main,#endTurn{--c:10px;--bw:1.5px;background:#e4c48e!important;--in:linear-gradient(#3a2e1c,#241b10);color:#f6e8c8!important;font-family:var(--f-display);letter-spacing:.12em}
+.btn-main:hover,#endTurn:hover{filter:brightness(1.12)}
+.btn-main:active,#endTurn:active{background:#b8925a!important;--in:linear-gradient(#1c150c,#2a2016);color:#e4c48e!important}
+.btn-main:disabled,#endTurn:disabled{background:#3b434d!important;--in:#1a1f25;color:#6b7582!important;filter:none!important;cursor:default}
+/* 보조 버튼 */
+.btn-ghost{--c:8px;--bw:1px;background:#a9a194!important;--in:#14181d;color:#e7e0d2!important;font-weight:700;letter-spacing:.06em;padding:12px 28px}
+.btn-ghost:hover,.btn-ghost:focus-visible{background:#e7e0d2!important;--in:#232a32;color:#fff!important}
+.btn-ghost:disabled{background:#3b434d!important;--in:#14181d;color:#59616b!important}
+/* 위험 버튼 */
+.plate-btn.danger{--c:8px;--bw:1px;background:#b0473b!important;--in:#1a1416;color:#e8a097!important;font-weight:700;letter-spacing:.06em}
+.plate-btn.danger:hover,.plate-btn.danger:active{background:#e8a097!important;--in:#2a1614;color:#ffd0c8!important}
+/* 정보 칩 — 위 띠 */
+#topbar .tb-chip{clip-path:none!important;border-radius:15px!important;background:#0e1114cc!important;border:1px solid #3b434d!important;height:30px}
+#topbar .tb-chip::before{display:none}
+#topbar .tb-chip:hover{border-color:#e4c48e!important}
+/* 아이콘 버튼 (닫기 · 뒤로) */
+.ibtn{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid #59616b;background:none;display:grid;place-items:center;cursor:pointer}
+.ibtn svg{width:16px;height:16px;fill:none;stroke:#e7e0d2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ibtn:hover,.ibtn:focus-visible{border-color:#e4c48e;background:#2a2318}.ibtn:hover svg{stroke:#e4c48e}
+/* ---------- 시작 화면 ---------- */
+.ttl::after{content:'';position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(#0b080600,#0b0806e6);pointer-events:none;z-index:-1}
+.ttl.menu{background:none!important}.ttl.menu::after{height:560px;background:linear-gradient(#0b080600,#0b0806d9 45%,#0b0806f2)}
+.ttl-tap{display:flex!important;align-items:center;justify-content:center;gap:22px;bottom:118px!important;font-family:var(--f-display)!important;font-size:34px!important;letter-spacing:.32em!important;color:#f1e6cc!important}
+.ttl-tap i{width:120px;height:1px;background:linear-gradient(90deg,#e4c48e00,#e4c48e)}.ttl-tap i:last-child{background:linear-gradient(90deg,#e4c48e,#e4c48e00)}
+.ttl-tap em,.mbtn em{width:10px;height:10px;flex:none;background:#e4c48e;transform:rotate(45deg) scale(.72)}
+.ttl-tap b{font-weight:400;padding-left:.32em}
+.port .ttl-tap{bottom:240px!important;font-size:40px!important}
+/* 시작 메뉴 — 글자만, 고른 항목에 양옆 선과 마름모 */
+.ttl-menu{width:600px!important;gap:10px!important;bottom:64px!important}
+.ttl-menu .mbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;min-height:58px;padding:6px 0!important;border:none!important;background:none!important;box-shadow:none!important;border-radius:0;
+  font-family:var(--f-display)!important;font-size:28px!important;letter-spacing:.16em!important;color:#cfc6b4!important;transform:none!important}
+.ttl-menu .mbtn>span{min-width:220px;text-align:center}
+.ttl-menu .mbtn small{display:block;margin-top:4px;font-family:var(--f-ui)!important;font-size:13px!important;letter-spacing:.04em;color:#a9a194aa!important}
+.ttl-menu .mbtn i{width:90px;height:1px;background:linear-gradient(90deg,#e4c48e00,#e4c48e);opacity:0;transition:opacity .15s}.ttl-menu .mbtn i:last-child{background:linear-gradient(90deg,#e4c48e,#e4c48e00)}
+.ttl-menu .mbtn em{opacity:0;transition:opacity .15s}
+.ttl-menu .mbtn.pri{font-size:32px!important}
+.ttl-menu .mbtn.pri,.ttl-menu .mbtn:hover,.ttl-menu .mbtn:focus-visible{color:#f1e6cc!important}
+.ttl-menu .mbtn.pri i,.ttl-menu .mbtn.pri em,.ttl-menu .mbtn:hover i,.ttl-menu .mbtn:hover em,.ttl-menu .mbtn:focus-visible i,.ttl-menu .mbtn:focus-visible em{opacity:1}
+.ttl-menu:hover .mbtn.pri:not(:hover) i,.ttl-menu:hover .mbtn.pri:not(:hover) em{opacity:0}.ttl-menu:hover .mbtn.pri:not(:hover){color:#cfc6b4!important}
+.port .ttl-menu{width:720px!important;bottom:110px!important}.port .ttl-menu .mbtn{font-size:38px!important;min-height:76px}.port .ttl-menu .mbtn.pri{font-size:44px!important}.port .ttl-menu .mbtn small{font-size:18px!important}
+/* ---------- 설정 — 깎은 모서리 판 ---------- */
+#modal>.spanel{position:relative;isolation:isolate;--c:14px;width:min(560px,94%);background:#b8925a;clip-path:var(--cut);padding:30px;color:#e7e0d2}
+#modal>.spanel::before{content:'';position:absolute;inset:1px;z-index:-1;clip-path:var(--cut);background:linear-gradient(#171b21,#101317)}
+#modal>.spanel::after{content:'';position:absolute;inset:8px;z-index:-1;border:1px solid #b8925a40;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.spanel .shead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.spanel .shead h2{margin:0;flex:1;font-family:var(--f-display);font-weight:400;font-size:34px;color:#e4c48e;letter-spacing:.1em}
+.spanel .slist{list-style:none;margin:0;padding:0;border-top:1px solid #2b323b}
+.spanel .srow{width:100%;display:flex;align-items:center;gap:14px;padding:18px 22px;border:none;border-bottom:1px solid #2b323b;background:none;color:#e7e0d2;text-align:left;cursor:pointer}
+.spanel .srow:hover{background:#ffffff08}
+.spanel .srow b{flex:1;font-family:var(--f-display);font-weight:400;font-size:24px}.spanel .srow b small{display:block;margin-top:4px;font-family:var(--f-ui);font-size:13px;color:#a9a194}
+.spanel .srow svg{width:16px;height:16px;fill:none;stroke:#b8925a;stroke-width:1.6}
+.spanel .sopt{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid #2b323b}
+.spanel .sopt>span{flex:1;font-size:17px}.spanel .sopt>span small{display:block;font-size:13px;color:#a9a194;margin-top:2px}
+.seg{display:flex;border:1px solid #59616b;border-radius:8px;overflow:hidden}
+.seg button{height:40px;padding:0 16px;border:none;background:#1a1f25;color:#e7e0d2;font-size:14px;cursor:pointer}.seg button+button{border-left:1px solid #59616b}
+.seg button[aria-checked="true"]{background:#e4c48e;color:#0e1114;font-weight:700}
+.sw{position:relative;width:64px;height:32px;flex:none;border-radius:16px;border:1px solid #59616b;background:#1a1f25;padding:0;cursor:pointer}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#6b7582;transition:left .15s}
+.sw[aria-checked="true"]{border-color:#e4c48e;background:#3a2e1c}.sw[aria-checked="true"]::after{left:35px;background:#e4c48e}
+.sw+i{width:28px;font-style:normal;font-size:14px;color:#a9a194}.sw[aria-checked="true"]+i{color:#e4c48e}
+.port #modal>.spanel{width:94%}.port .spanel .srow b{font-size:30px}.port .spanel .sopt>span{font-size:22px}

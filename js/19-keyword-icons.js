@@ -60,3 +60,34 @@ function kwMarkReset(){for(const k in KW_MARK_SEEN)delete KW_MARK_SEEN[k]}
 const KW_RE=new RegExp('(^|[^가-힣])('+Object.values(KW_NAME).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[-]/g,'\\-')).join('|')+')','g');
 function kwDeco(html){return String(html).split(/(<[^>]*>)/).map(p=>p.startsWith('<')?p:p.replace(KW_RE,(m,a,n)=>`${a}<span class="kwt">${kwIcon(KW_KEY[n])}</span>${n}`)).join('')}
 const chipText=c=>c.dataset.full||c.textContent.trim();
+/* ================= 상태 아이콘 (V2.39.83.23) — 키워드가 아닌 내 상태(특성 중첩 · 고유 패시브 · 단련 등)를 글 대신 그림 + 숫자로
+   이름과 설명은 칩을 누르면 뜨는 설명창 (data-full) */
+const ST_SVG={
+ eva:'<path d="M5 19c3-1 5-4 6-8s3-6 6-6"/><path d="M14 5h4v4"/><path d="M3 12h3M4 16h3"/>',
+ fresh:'<rect x="3" y="5" width="9" height="13" rx="1.5"/><rect x="12" y="6" width="9" height="13" rx="1.5" transform="rotate(10 16.5 12.5)"/><path d="M7.5 9.5v4M5.5 11.5h4"/>',
+ same:'<rect x="4" y="4" width="10" height="14" rx="1.5"/><rect x="9" y="7" width="10" height="14" rx="1.5"/><path d="M12 12h4M12 15h4"/>',
+ noHurt:'<path d="M12 20.5S4 15.5 4 9.6A4 4 0 0 1 12 7.5a4 4 0 0 1 8 2.1c0 5.9-8 10.9-8 10.9z"/><path d="M9 12l2 2 4-4"/>',
+ focus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle class="f" cx="12" cy="12" r="1.4"/>',
+ bash:'<path d="M10 3l6 2.2V10c0 3.6-2.4 6.4-6 7.8C6.4 16.4 4 13.6 4 10V5.2z"/><path d="M14 13h7M18 10l3 3-3 3"/>',
+ leech:'<path d="M5 4h14l-2.5 7L12 14l-4.5-3z"/><path d="M12 16c1.5 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .5-2 2-4z"/>',
+ parry:'<path d="M4 20 16 8M20 20 8 8"/><path d="M16 4l4 4M8 4 4 8"/>',
+ purge:'<path d="M6 3v12M12 3v14M18 3v12"/><path d="M4 15h4M10 17h4M16 15h4"/>',
+ heresy:'<path d="M12 3l9 16H3z"/><path d="M8 14q4-4 8 0q-4 4-8 0z"/><circle class="f" cx="12" cy="14" r="1.2"/>',
+ temper:'<path d="M3.5 12h11c0 2-2 3.2-4.2 3.2V18H14v2H5v-2h3.3v-2.8C5.6 15.2 3.5 14 3.5 12z"/><path d="M14.5 12h6c-1 1.6-3 2.2-6 2.2"/><path d="M12.5 2.5l6 6"/><path d="M16.5 3.5l-3.5 3.5 3.5 3.5"/>',
+ recoil:'<path d="M4 12h10"/><path d="M11 8l-4 4 4 4"/><path d="M18 5v14"/>',
+ hold:'<circle cx="12" cy="5" r="2"/><path d="M12 7v13M5 13c0 4 3 7 7 7s7-3 7-7M3 13h4M17 13h4"/>',
+ ash:'<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-5 .5 1.5 1 2 2 2-.5-2 0-4 1-7z"/>',
+ nextE:'<path d="M12 3l7 9-7 9-7-9z"/><path d="M12 8.5v7M8.5 12h7"/>',
+ nextD:'<rect x="4" y="4" width="10" height="14" rx="1.5"/><path d="M18 9v8M14.5 13h7"/>',
+ fuse:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+ storm:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>',
+ legend:'<path d="M4 19h16M5 19 4 8l5 4 3-7 3 7 5-4-1 11"/>',
+ trance:'<path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 1 1 15 9a4.5 4.5 0 1 1-6 6A6 6 0 1 1 18 7"/>',
+ noBlk:'<path d="M12 2.5l8 3V11c0 5-3.4 8.6-8 10.5C7.4 19.6 4 16 4 11V5.5z"/><path d="M4 20 20 4"/>',
+ discount:'<path d="M12 3l6 7-4 11-8-6z"/><path d="M12 3 10 15"/>',
+ blockDebt:'<path d="M12 2.5l8 3V11c0 5-3.4 8.6-8 10.5C7.4 19.6 4 16 4 11V5.5z"/><path d="M12 8v7M9 12l3 3 3-3"/>'};
+const ST_COL={good:'#8fd0c0',bad:'#e2736b',brass:'#e6c36a',steel:'#b7c4cf'};
+function stChip(k,num,full,tone='good',dim=false){return`<span class="chip kw${dim?' dim':''}" data-full="${kwEsc(full)}" title="${kwEsc(full)}">${kwSvg(k,ST_SVG[k]||'',ST_COL[tone]||tone)}${num!=null&&num!==''?`<b>${num}</b>`:''}</span>`}
+STATUS_INFO.push([/^단련/,'공격 카드 데미지 +25 · 이번 전투 동안 유지 · 여러 번 쓰면 겹침'],[/^이단 표식/,'노른교가 이단으로 보는 표식'],[/^회피 \+/,'이번 턴 회피 증가'],[/^반동/,'공격받으면 그만큼 반사'],[/^버팀/,'방어도가 다음 턴에도 전부 유지'],
+  [/^재의 흔적/,'다음 카드 위력 증가'],[/^다음 턴 코스트/,'다음 턴 시작 코스트 증가'],[/^다음 턴 드로우/,'다음 턴 시작 드로우 증가'],[/^파편 장식/,'다음 카드 코스트 -1'],
+  ...['fresh','same','noHurt','focus','bash','leech'].map(k=>[new RegExp('^'+PTRAIT[k].n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),PTRAIT[k].t]));

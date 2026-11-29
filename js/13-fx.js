@@ -118,6 +118,7 @@ function cutHitSfx(kind,tier,n,id){const C=S.C,re=(C&&C.fxRe)||0;const k=sndKit(
 /* 카드가 눕혀져 적을 베고 지나감 — 적을 지나는 순간에 돌아와 타격이 들어감 */
 async function cardCut(hit){
   const C=S.C;if(!C||!C.fxCard||S.screen!=='combat')return null;
+  if(SPX[C.fxCard])return SPX[C.fxCard](hit);/* 고유 카드 연출 (21-ult.js) */
   const id=C.fxCard,kind=cutKind(id),K=CUT[kind],n=C.fxN||0;C.fxN=n+1;
   const o=L[S.orient],cx=o.ex,cy=o.efeet-o.eh*.55,sc=S.orient==='port'?.82:1;
   let P=K.p.map(q=>[q[0]*sc,q[1]*sc]);
@@ -201,8 +202,7 @@ async function bossFinish(){if(REDUCED)return;const o=L[S.orient],x=o.ex,y=o.efe
   await w2(900);sh.classList.add('mend');stage.classList.remove('fincrack');
   const t=document.createElement('div');t.className='finword';t.textContent=((S.run&&S.run.act)||1)===1?'제압':'처치';stage.appendChild(t);try{sfx('chord')}catch(e){}
   await w2(1500);[fl,sh,t].forEach(e=>e.remove());en.classList.add('dead');en.classList.remove('kneel');stage.classList.remove('fincrack','finning');stage.removeEventListener('pointerdown',sk)}
-/* ===== 적 궁극기 연출 (V2.35.74.20) — 카드가 떠올라 뒤집힌 뒤, 처형 집행은 표식 수만큼 베고 가로로 베기, 처단은 상단 자세 → 내려 베기 → 검을 꽂은 자세 ===== */
-const EXEC_CUTS=[[[-1,.8],[.3,.5],[.6,-1]],[[.7,-.8],null,[-.7,.9]],[[0,-1],null,[0,1]],[[-1,.06],null,[1,-.06]],[[-.9,-.5],null,[.9,.55]]];
+/* ===== 적 궁극기 연출 도구 — 칼날 궤적 · 불꽃 (연출 본체는 21-ult.js) ===== */
 function stXY(el){const o=stage.getBoundingClientRect(),a=el.getBoundingClientRect(),sc=S.scale||1;return{x:(a.left-o.left+a.width/2)/sc,y:(a.top-o.top+a.height/2)/sc}}
 /* 칼날 궤적 — 가운데가 두껍고 양 끝이 가는 초승달, 휘두르는 방향으로 훑고 지나간 뒤 상처로 남음 */
 function bladeArc(x,y,len,th,ang,bend,dur,kind=''){const d=document.createElement('div');d.className='fublade '+kind;const L=len,k=th*2.4*bend,h=Math.abs(k)+th*2;
@@ -210,49 +210,8 @@ function bladeArc(x,y,len,th,ang,bend,dur,kind=''){const d=document.createElemen
   const m=h/2+k/2,id='fb'+(UID++);
   d.innerHTML=`<svg viewBox="0 0 ${L} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-opacity="0"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-opacity="0"/></linearGradient></defs><path class="glow" d="M0 ${m} Q${L/2} ${m-k} ${L} ${m} Q${L/2} ${m-k+th*bend*2} 0 ${m}Z"/><path class="core" fill="url(#${id})" d="M0 ${m} Q${L/2} ${m-k} ${L} ${m} Q${L/2} ${m-k+th*bend*.9} 0 ${m}Z"/><path class="scar" d="M${L*.06} ${m} Q${L/2} ${m-k+th*bend*.35} ${L*.94} ${m}"/></svg>`;
   $('#fx').appendChild(d);requestAnimationFrame(()=>d.classList.add('go'));setTimeout(()=>d.classList.add('rest'),dur+60);setTimeout(()=>d.remove(),6000);return d}
-function sparks(x,y,ang,n,spread=0,kind=''){const a0=ang*Math.PI/180;for(let i=0;i<n;i++){const t=(rnd()-.5)*2,px=x+Math.cos(a0)*t*(spread||120),py=y+Math.sin(a0)*t*(spread||120),side=rnd()<.5?1:-1,dir=a0+side*(Math.PI/2)+(rnd()-.5)*.9,dist=40+rnd()*120;
+function lineSparks(x,y,ang,n,spread=0,kind=''){const a0=ang*Math.PI/180;for(let i=0;i<n;i++){const t=(rnd()-.5)*2,px=x+Math.cos(a0)*t*(spread||120),py=y+Math.sin(a0)*t*(spread||120),side=rnd()<.5?1:-1,dir=a0+side*(Math.PI/2)+(rnd()-.5)*.9,dist=40+rnd()*120;
   fxEl('fuspark '+kind,px,py,{'--x':(Math.cos(dir)*dist).toFixed(0)+'px','--y':(Math.sin(dir)*dist).toFixed(0)+'px','--r':(dir*180/Math.PI).toFixed(0)+'deg','--t':(260+rnd()*260|0)+'ms'},700)}}
-/* 부위별 그림의 팔 움직임 — r·l은 어깨 축 회전 각도 */
-function layArms(r,l,ms,ease='cubic-bezier(.3,.7,.2,1)'){const a=document.querySelector('#eart .lay');if(!a)return false;const R=a.querySelector('.ly-r'),Lf=a.querySelector('.ly-l');
-  for(const[el,v]of[[R,r],[Lf,l]])if(v!=null){el.style.transition=`transform ${ms}ms ${ease}`;el.style.transform=`rotate(${v}deg)`;el.dataset.a=v}return true}
-const layArm=s=>{const el=document.querySelector('#eart .lay .ly-'+s);return el?+(el.dataset.a||0):0};
-async function foeUltFx(E,name){const C=S.C;if(REDUCED||!C)return;const o=L[S.orient],W=o.W,H=o.H,ex=o.ex,ey=o.efeet-o.eh*.6;let fast=false;const sk=()=>{fast=true};stage.addEventListener('pointerdown',sk);
-  const w2=ms=>wait(fast?ms*.3:ms);const done=()=>stage.removeEventListener('pointerdown',sk);
-  const fx=C.ultFx={name,hitDone:false,impact:async()=>{}};
-  /* 카드가 떠올라 가운데로 와서 뒤집힘 */
-  const cd=document.createElement('div');cd.className='fucard';cd.style.left=ex+'px';cd.style.top=ey+'px';
-  cd.innerHTML=`<div class="fu-in"><div class="fu-f fu-back"></div><div class="fu-f fu-front">${name.includes('-')?`<small>${name.split('-')[0]}</small><b>${name.split('-').slice(1).join('-')}</b>`:`<b>${name}</b>`}<em>궁극기</em><i>${actText(name).replace(' · 궁극기','')}</i></div></div>`;$('#fx').appendChild(cd);
-  try{sfx('ult')}catch(e){}
-  cd.animate([{transform:'translate(0,0) scale(.25)',opacity:0},{transform:'translate(0,-20px) scale(.45)',opacity:1,offset:.25},{transform:`translate(${W/2-ex}px,${H*.4-ey}px) scale(1)`,opacity:1}],{duration:fast?200:620,easing:'cubic-bezier(.3,.8,.3,1)',fill:'forwards'});
-  await w2(560);cd.classList.add('flip');try{sfx('lock')}catch(e){}await w2(820);
-  cd.animate([{opacity:1},{opacity:0,transform:`translate(${W/2-ex}px,${H*.4-ey}px) scale(1.25)`,filter:'blur(6px)'}],{duration:260,fill:'forwards'});setTimeout(()=>cd.remove(),300);await w2(200);
-  if(name==='행동-처형 집행'){const n=Math.max(1,Math.min(5,(C.mk&&C.mk.lv)||1)),cx=W/2,cy=H*.44,R=Math.min(W,H);
-    const pp=$('#ppanel'),pc=pp?stXY(pp):{x:W*.2,y:H*.8},scars=[];fx.scars=scars;
-    /* 표식 수만큼 베기 — 매번 각도가 달라지고, 갈수록 빨라짐 · 부위별 그림이면 두 검을 머리 위로 엇갈려 든 뒤 번갈아 내려 벰 */
-    let prev=rnd()<.5?1:-1;const lay=layArms(-150,150,fast?150:420);if(lay)await w2(440);
-    for(let i=0;i<n;i++){
-      if(lay){const s=i%2?'l':'r',up=s==='r'?-150:150;if(layArm(s)!==up){layArms(s==='r'?up:null,s==='l'?up:null,fast?60:130);await w2(130)}layArms(s==='r'?12:null,s==='l'?-12:null,fast?50:95,'cubic-bezier(.6,0,.9,.6)');await w2(60)}prev=-prev;const ang=prev*(18+rnd()*52)+(rnd()<.25?90:0),ox=(rnd()-.5)*R*.22,oy=(rnd()-.5)*R*.18;
-      const sl=bladeArc(cx+ox,cy+oy,R*(.62+rnd()*.25),R*(.035+i*.004),ang,prev,fast?60:120);scars.push(sl);
-      sparks(cx+ox,cy+oy,ang,7+i*2);try{sfx('slashEx',i)}catch(e){}shake(.55+i*.14);fxEl('cutflash',0,0,{},240);
-      const g=fxEl('mkbreak',pc.x+(i-(n-1)/2)*30,pc.y-60,{},900);g.textContent=ROMAN[i+1];
-      await w2(Math.max(90,250-i*38))}
-    await w2(240);
-    if(lay){layArms(95,-95,fast?100:260);await w2(280)}
-    fx.impact=async()=>{stage.classList.add('fuhush');await wait(fast?60:240);stage.classList.remove('fuhush');
-      if(lay)layArms(-95,95,fast?60:120,'cubic-bezier(.6,0,.9,.6)');
-      const y=cy+R*.04*(rnd()-.5);scars.push(bladeArc(cx,y,W*1.25,R*.075,(rnd()-.5)*4,1,fast?70:150,'big'));try{sfx('cleave')}catch(e){}
-      const seam=fxEl('fuseam',0,y,{},1100);sparks(cx,y,0,26,W*.5);await wait(80);stage.classList.add('usplit');shake(2);await wait(fast?140:320);stage.classList.remove('usplit');
-      for(const sc of scars)sc.classList.add('burst')}}
-  else if(name==='명령 이행-처단'){const en=$('#enemy'),scars=fx.scars=[];en.classList.add('inq-raise');try{sfx('rise')}catch(e){}await w2(720);
-    fx.impact=async()=>{en.classList.remove('inq-raise');en.classList.add('inq-cut');await wait(70);
-      /* 머리 위에서 발밑까지 한 번에 내려 베는 궤적, 땅을 치는 충격 */
-      const R=Math.min(W,H),x0=o.ex-R*.05;scars.push(bladeArc(x0,H*.47,H*.95,R*.09,86,-1,fast?70:130,'gold'));try{sfx('ultHit')}catch(e){}
-      await wait(90);fxEl('fuquake',W/2,H*.86,{},900);sparks(W/2,H*.86,0,22,W*.35,'gold');stage.classList.add('udrop');shake(1.9);await wait(fast?120:300);stage.classList.remove('udrop')}}
-  done()}
-async function foeUltEnd(E,name){const C=S.C;if(!C)return;const fx=C.ultFx;C.ultFx=null;E.ulting=false;const en=$('#enemy');
-  if(name==='명령 이행-처단'&&en&&en.classList.contains('inq-cut')){await wait(250);en.classList.remove('inq-cut');setTimeout(()=>{try{sfx('clank')}catch(e){}},420);await wait(650)}
-  layArms(0,0,600,'ease-in-out');
-  if(en)en.classList.remove('inq-raise','inq-cut');if(fx&&fx.scars)for(const sc of fx.scars){sc.classList.add('gone');setTimeout(()=>sc.remove(),900)}ultCheck()}
 async function hitStop(tier,ex=0){if((tier<2&&!ex)||REDUCED)return;const en=$('#enemy');en.classList.add('hstop');await wait((tier>=3?60:tier>=2?30:0)+ex);en.classList.remove('hstop')}
 function toast(title,msg){
   const t=$('#toast');const el=document.createElement('div');el.className='tmsg';el.innerHTML=(title?`<b>${title}</b>`:'')+(msg||'');

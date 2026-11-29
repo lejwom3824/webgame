@@ -180,36 +180,35 @@ function renderEnemy(){
 function renderPlayer(){
   const C=S.C,r=S.run,dain=r.mode==='dain';
   const chips=[];
-  if(C.evaB)chips.push(`<span class="chip good">회피 +${C.evaB}</span>`);
+  if(C.evaB)chips.push(stChip('eva',`+${C.evaB}`,`회피 +${C.evaB}`));
   if(C.pWeak)chips.push(kwChip('frail',C.pWeak,`허약 ${C.pWeak}`));
   if(C.pWkF)chips.push(kwChip('weak',C.pWkF,`약화 ${C.pWkF} · 위력 -${C.pWkF}`));
   if(C.pStr)chips.push(kwChip('str',C.pStr,`힘 ${C.pStr} · 위력 +${C.pStr}`));
-  if(C.freshN)chips.push(`<span class="chip good">${PTRAIT.fresh.n} ${C.freshN} · 위력 +${C.freshN*2}</span>`);
-  if(C.sameN)chips.push(`<span class="chip good">${PTRAIT.same.n} ${C.sameN} · 위력 +${C.sameN*2}</span>`);
-  if(C.noHurtN)chips.push(`<span class="chip good">${PTRAIT.noHurt.n} ${C.noHurtN} · 위력 +${C.noHurtN*2}</span>`);
-  if(C.focusT===C.turn&&C.focusP)chips.push(`<span class="chip good">${PTRAIT.focus.n} · 위력 +${C.focusP}</span>`);
-  if(C.bashPend)chips.push(`<span class="chip good">${PTRAIT.bash.n} · 첫 공격 위력 +${C.bashPend}</span>`);
-  if(leechOn())chips.push(`<span class="chip good">${PTRAIT.leech.n}</span>`);
-  if(C.parryN)chips.push(`<span class="chip good">흘려 베기 · 반격 ${C.parryN}</span>`);
-  if(r.ults&&r.ults.includes('u_purge')&&C.pPurge)chips.push(`<span class="chip brass">처단 ${Math.min(3,C.pPurge)}/3</span>`);
-  if(dagger())chips.push(`<span class="chip brass">노르드교 조잡한 단검</span>`);
+  if(C.freshN)chips.push(stChip('fresh',C.freshN,`${PTRAIT.fresh.n} ${C.freshN} · 위력 +${C.freshN*2}`));
+  if(C.sameN)chips.push(stChip('same',C.sameN,`${PTRAIT.same.n} ${C.sameN} · 위력 +${C.sameN*2}`));
+  if(C.noHurtN)chips.push(stChip('noHurt',C.noHurtN,`${PTRAIT.noHurt.n} ${C.noHurtN} · 위력 +${C.noHurtN*2}`));
+  if(C.focusT===C.turn&&C.focusP)chips.push(stChip('focus',`+${C.focusP}`,`${PTRAIT.focus.n} · 위력 +${C.focusP}`));
+  if(C.bashPend)chips.push(stChip('bash',`+${C.bashPend}`,`${PTRAIT.bash.n} · 첫 공격 위력 +${C.bashPend}`));
+  if(leechOn())chips.push(stChip('leech','',PTRAIT.leech.n,'bad'));
+  if(C.parryN)chips.push(stChip('parry',C.parryN,`흘려 베기 · 반격 ${C.parryN}`));
+  if(r.ults&&r.ults.includes('u_purge')&&C.pPurge)chips.push(stChip('purge',`${Math.min(3,C.pPurge)}/3`,`처단 ${Math.min(3,C.pPurge)}/3`,'brass'));
   if(C.mk&&C.mk.lv)chips.push(kwMark('me',C.mk.lv,`표식${ROMAN[C.mk.lv]} · 받는 데미지 +${C.mk.lv*10}%${C.mk.lock>=C.turn?' · 유지':''}`));
   if(expoOn())chips.push(kwChip('expose','','약점 노출'));
   if(fracOn())chips.push(kwChip('fracture',C.fracEnd-C.turn+(C.turn>C.fracS?1:0),`골절 · 턴 시작 코스트 -1 (${C.fracEnd-C.turn+(C.turn>C.fracS?1:0)}턴)`));
-  if(S.run.flags&&S.run.flags.heresy&&(S.run.act||1)===1)chips.push(`<span class="chip bad">이단 표식</span>`);
+  if(S.run.flags&&S.run.flags.heresy&&(S.run.act||1)===1)chips.push(stChip('heresy','','이단 표식','bad'));
   if(C.pVuln)chips.push(kwChip('vuln',C.pVuln,`취약 ${C.pVuln}`));
   if(C.pEl)chips.push(kwChip('shock',C.pEl,`전격 ${C.pEl}`));
   if(C.pBurn)chips.push(kwChip('burn',C.pBurn,`소각 ${C.pBurn}`));
   if(C.yu)chips.push(kwChip('play',C.yu,`유희 ${C.yu} · +${C.yu*20}%`));
-  if(C.temper)chips.push(`<span class="chip good">단련 +${C.temper*25}</span>`);
-  if(C.recoil)chips.push(`<span class="chip good">반동 ${C.recoil}</span>`);
-  if(C.hold)chips.push(`<span class="chip good">버팀</span>`);
-  if(C.ashBonus)chips.push(`<span class="chip good">재의 흔적 · 다음 카드 +${C.ashBonus}</span>`);
-  if(C.nextEnergy)chips.push(`<span class="chip good">다음 턴 코스트 +${C.nextEnergy}</span>`);if(C.nextDraw)chips.push(`<span class="chip good">다음 턴 드로우 +${C.nextDraw}</span>`);if(C.lockDisc&&C.lockDisc.length)chips.push(`<span class="chip">합성 재료 ${Math.min(...C.lockDisc.map(x=>x.t))-C.turn}턴 뒤 복귀</span>`);
-  if(C.pas){if(C.pas.storm!=null)chips.push(`<span class="chip good">몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}</span>`);if(C.pas.legend)chips.push(`<span class="chip good">전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}</span>`);if(C.pas.trance!=null)chips.push(`<span class="chip good">무아지경${pasOn('trance')?'':' · 다음 턴부터'}</span>`)}
-  if(noBlk())chips.push(`<span class="chip bad">방어도 획득 불가 ${C.noBlkT-C.turn+1}턴</span>`);
-  if(C.discount)chips.push(`<span class="chip good">파편 장식 · 다음 카드 -1</span>`);
-  if(C.blockDebt)chips.push(`<span class="chip bad">방어도 감소 -${C.blockDebt}</span>`);
+  if(C.temper)chips.push(stChip('temper',C.temper*25,`단련 +${C.temper*25}`,'steel'));
+  if(C.recoil)chips.push(stChip('recoil',C.recoil,`반동 ${C.recoil}`));
+  if(C.hold)chips.push(stChip('hold','','버팀'));
+  if(C.ashBonus)chips.push(stChip('ash',`+${C.ashBonus}`,`재의 흔적 · 다음 카드 +${C.ashBonus}`));
+  if(C.nextEnergy)chips.push(stChip('nextE',`+${C.nextEnergy}`,`다음 턴 코스트 +${C.nextEnergy}`));if(C.nextDraw)chips.push(stChip('nextD',`+${C.nextDraw}`,`다음 턴 드로우 +${C.nextDraw}`));if(C.lockDisc&&C.lockDisc.length){const t=Math.min(...C.lockDisc.map(x=>x.t))-C.turn;chips.push(stChip('fuse',t,`합성 재료 ${t}턴 뒤 복귀`,'steel'))}
+  if(C.pas){if(C.pas.storm!=null)chips.push(stChip('storm','',`몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}`,'#9fdcff',!pasOn('storm')));if(C.pas.legend)chips.push(stChip('legend',legendLv(),`전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}`,'brass',!pasOn('legend')));if(C.pas.trance!=null)chips.push(stChip('trance','',`무아지경${pasOn('trance')?'':' · 다음 턴부터'}`,'#cfe0f0',!pasOn('trance')))}
+  if(noBlk())chips.push(stChip('noBlk',C.noBlkT-C.turn+1,`방어도 획득 불가 ${C.noBlkT-C.turn+1}턴`,'bad'));
+  if(C.discount)chips.push(stChip('discount','','파편 장식 · 다음 카드 -1'));
+  if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
   if(C.pSteam)chips.push(kwChip('steam',C.pSteam,`증기 ${C.pSteam}`));if(C.heat)chips.push(kwChip('heat',C.heat,`열기 ${C.heat}`));
   if(C.pCool)chips.push(kwChip('cool',C.pCool,`냉매 ${C.pCool} · 코스트 -${C.pCool}`));if(C.pFrozen)chips.push(kwChip('freeze','','냉동'));if(C.pCrack)chips.push(kwChip('crack',C.pCrack,`깨짐 ${C.pCrack}단계`));
   if(C.art)chips.push(kwChip('art',C.art,`예술적 감각 ${C.art}`));if(masterOn())chips.push(kwChip('work','','작품-완성'));
@@ -545,35 +544,38 @@ function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';m.classLi
 /* 적 상태창 (V2.31.55.14) — 적을 누르면 림버스처럼 적이 옆으로 비켜서고 상태창이 열림 */
 function foeOrbs(f){if(f.noAct)return'';const pip=(n,m,cls)=>`<div class="or ${cls}">${[...Array(Math.max(0,m||0))].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}<b>${Math.max(0,n||0)} / ${m||0}</b></div>`;return`<div class="forbs">${pip(f.c,f.cMax,'c')}${pip(f.ap,f.apMax,'a')}</div>`}
 const FK_COL={atk:'#a8473b',def:'#3c6a96',sup:'#4c8442'};
-function openFoePanel(f){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key];if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
+/* 적 상태창 (V2.39.83.23) — [카드] [패시브] 탭, 패의 카드를 꾹 누르면 설명 */
+function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key];if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
-  if(!f.kinds){f.kinds=[...new Set(foeActs(f))]}
-  const deckAll=[...(f.fdeck||[]),...(f.fdisc||[]),...(f.hand||[])],cnt=n=>deckAll.filter(x=>x===n).length;
+  tab=tab||C.foeTab||'card';C.foeTab=tab;
   const m=$('#modal');m.hidden=false;m.classList.add('side');
-  const used=(f.used||[]).slice(-8).reverse();
-  m.innerHTML=`<div class="panel fpanel"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||''} · Lv ${f.lv}</div><div class="ptitle">${f.name}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    <div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,f.hp)} / ${f.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${f.block||0}</b></div>
+  const pas=[...(d.passives||[]).map(([n,t])=>`<div data-pas="${n}"><b>${n}</b>${t}</div>`),...(f.traits||[]).map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t]?TRAITS[t].text:''}</div>`)];
+  const cardTab=`<div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,f.hp)} / ${f.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${f.block||0}</b></div>
       ${f.noAct?'':`<div data-st="c"><span>코스트</span><b>${f.c??0} / ${f.cMax??0}</b></div><div data-st="ap"><span>행동 포인트</span><b>${f.ap??0} / ${f.apMax??0}</b></div>`}
       <div data-st="atk"><span>공격레벨</span><b>${f.atk}</b></div><div data-st="def"><span>방어레벨</span><b>${f.def}</b></div>
       <div data-st="acc"><span>명중률</span><b>${f.acc}%</b></div><div data-st="eva"><span>회피</span><b>${f.eva+(f.evaB||0)}%</b></div>
       <div data-st="hit" class="wide"><span>내 적중률</span><b>${hitChance(pAcc(),f.eva+(f.evaB||0))}%</b></div></div>
     ${f.noAct?'':`<div class="fp-hand" data-st="hand"><span>패</span><div>${(f.hand||[]).map(n=>`<button class="fh" data-n="${n}" style="--fk:${FK_COL[actType(n)]}"><i data-c="${actCost(n)}">${actCost(n)}</i>${n}</button>`).join('')||'<em>없음</em>'}</div></div>`}
-    ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>코스트 ${actCost(f.ultArmed)} · ${actText(f.ultArmed)}</span></div>`:''}
-    <div class="plist">${(d.passives||[]).map(([n,t])=>`<div data-pas="${n}"><b>${n}</b>${t}</div>`).join('')}${(f.traits||[]).map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t]?TRAITS[t].text:''}</div>`).join('')}</div>
-    <div class="fks">${f.kinds.map(n=>{const sn=!!FOE_SEEN[n];return`<button class="fk${sn?' on':''}${ACT[n]&&ACT[n].ult?' ult':''}" data-n="${n}" style="${sn?`background:${FK_COL[actType(n)]}`:''}" aria-label="${sn?n:'아직 보지 못한 카드'}">${sn?'':'?'}<span class="fl">×${sn?cnt(n):'?'}</span><span class="fr">${sn?actCost(n):'?'}</span><small>${sn?n:'?'}</small></button>`}).join('')}</div>
-    <div class="fp-eff" id="fpEff"></div>
-    <div class="fp-log">${used.length?used.map(u=>`<div>${u.t}턴 · ${u.n}</div>`).join(''):'<div class="hint">아직 쓴 카드가 없다</div>'}</div></div>`;
-  m.querySelectorAll('.fk,.fh').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=b.dataset.n;$('#fpEff').textContent=FOE_SEEN[n]?`${n} — ${actText(n)}`:'아직 보지 못한 카드'});
+    ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>코스트 ${actCost(f.ultArmed)} · ${actText(f.ultArmed)}</span></div>`:''}`;
+  m.innerHTML=`<div class="panel fpanel"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||''} · Lv ${f.lv}</div><div class="ptitle">${f.name}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+    <div class="fp-tabs"><button class="${tab==='card'?'on':''}" data-tab="card">카드</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>
+    ${tab==='card'?cardTab:`<div class="plist">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>`}</div>`;
+  m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();openFoePanel(f,b.dataset.tab)});
+  /* 꾹 누르기 — 0.4초 누르고 있으면 그 카드의 설명 */
+  m.querySelectorAll('.fh').forEach(b=>{let T=0;const show=()=>{const n=b.dataset.n;stSheet([[n,FOE_SEEN[n]||f.hand.includes(n)?actText(n)||'효과 없음':'아직 보지 못한 카드']],b)};
+    b.addEventListener('pointerdown',e=>{e.stopPropagation();clearTimeout(T);T=setTimeout(show,400)});
+    for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearTimeout(T));
+    b.addEventListener('contextmenu',e=>e.preventDefault())});
   $('#mClose').onclick=closeModal;tbEv('foePanel')}
 /* 내 상태창 — 내 캐릭터(왼쪽 아래)를 누르면 열림, 공격레벨·방어레벨·명중률·회피는 여기서 봄 */
 function openMePanel(){const C=S.C,r=S.run;if(!C||drag)return;
-  const m=$('#modal');m.hidden=false;m.classList.add('side');const W=r.mode==='human'&&WEAPON[r.weapon];
+  const m=$('#modal');m.hidden=false;m.classList.add('side');
   m.innerHTML=`<div class="panel fpanel mepanel"><div class="maphead"><div><div class="psub">${r.mode==='dain'?'Lv 1 고정':`Lv ${r.lvl}`}</div><div class="ptitle">${r.mode==='dain'?'다인슬레이프':r.mode==='thor'?'묠니르 (토르)':r.mode==='odin'?'궁니르 (오딘)':'일반인'}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,r.hp)} / ${r.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${C.block||0}</b></div>
       <div data-st="atk"><span>공격레벨</span><b>${pAtk()}</b></div><div data-st="def"><span>방어레벨</span><b>${pDef()}</b></div>
       <div data-st="acc"><span>명중률</span><b>${pAcc()}%</b></div><div data-st="eva"><span>회피</span><b>${pEva()+(C.evaB||0)}%</b></div></div>
-    ${W?`<div class="plist"><div data-pas="weapon"><b>${W.n}</b>${W.t}</div></div>`:''}</div>`;
+    </div>`;
   $('#mClose').onclick=closeModal;tbEv('mePanel')}
 
 function openEnemyInfo(){

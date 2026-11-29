@@ -1,6 +1,7 @@
 "use strict";
 /* ================= 패치 내역 (v1부터 통산 번호) ================= */
 const PATCH=[
+  ['V2.39.83.23','11/29','적 궁극기 연출 새로 — 예고: 자세가 바뀌고 화면 가장자리가 적의 색으로 맥박치며 5초마다 퍼스널 컬러 십자 눈빛(+에서 X로 돌며 반짝) / 발동: 화면이 멈추고 위아래 검은 띠 · 큰 눈빛 · 반으로 베인 궁극기 이름이 합쳐짐 · 처단: 이단심문관이 검을 세운 준비 자세 → 세워 들기 → 상단 → 양손 내려치기, 배경이 세로로 갈라짐 · 처형 집행: 노르드교 이행자 새 그림(한 손에 검, 허리에 검집) · 예고 때 검집에 손 · 표식 수만큼 역수 발도 · 역수 반대 · 정수로 고쳐 쥠 · 정수 반대(두 벌의 자세를 번갈아, 잔상) · 벨 때마다 화면에 금 → 스스로 안기 → 양옆으로 베기, 금을 따라 배경이 조각남 · 화면이 갈라질 때 캐릭터는 그대로, 틈의 빛이 캐릭터 앞을 가림 / 고유 카드 연출 — 해체 검식: 몸 한가운데서 바깥으로 세 번 찢어 냄 · 대절단: 가로로 배경을 가름 · 신검합일: 방어도가 칼날로 빨려 들어간 뒤 세로로 가름 · 연속절단: 버린 장수와 상관없이 0.5초 안에 몰아치고 마지막은 대각선(버린 장수 홀수 오른쪽 위 · 짝수 왼쪽 위) · 몰아치는 격류가 터지면 십자로 가름 / 적 상태창: 카드 · 패시브 탭, 아래 구슬과 쓴 카드 기록 삭제, 패의 카드를 꾹 누르면 설명 / 내 상태 칸: 글자 대신 아이콘과 숫자(단련은 모루와 망치), 무기 칩과 내 상태창의 무기 줄 삭제 / 시작 화면 · 시작 메뉴 · 설정 · 버튼을 시안대로(주 버튼 · 보조 버튼 · 위험 버튼 · 아이콘 버튼 · 정보 칩, 환경 설정은 UI 크기 세 칸과 켬/끔 스위치) / 버그 수정 — 적을 맞혔을 때 불꽃이 나오지 않던 문제'],
   ['V2.39.82.22','11/29','합성 고유 카드 — 검도 ×3 → 신검합일(코스트 5, 공격 300~450, 방어도를 전부 소모해 1당 명중률 +1%, 2턴간 방어도 획득 불가), 발도술 ×3 → 연속절단(코스트 1 + 패의 다른 카드 수, 패를 전부 버리고 공격 50 + 버린 장수×10으로 버린 장수만큼 재사용), 도려내기 → 해체 검식 / 합성 카드를 쓰면 재료 3장은 2턴 동안 패에서 제외 / 패시브는 사용 다음 턴부터 그 전투 동안, 중복 없음: 몰아치는 격류(공격 시 25% 확률로 행동 포인트 소모 2배·데미지 2배), 전설(준 데미지 누적 1000당 1단계, 최대 2, 매 턴 단계만큼 코스트·드로우 +1), 무아지경(준 데미지 10% 방어도) / 순수유물주의자 체력 페이즈당 3000 / 튜토리얼 개편 — 기초 0-1~0-5 단계, 단계 제목·진행 표시, 누르기·끌어서 적에게 놓기 표시와 손가락, 카드 뒤집기 직접, 내 공격 결과와 적의 카드마다 멈춤 / 상황 튜토리얼 1-1~1-10(환경 설정에서 켬·끔, 정예 소개는 튜토리얼 판에서만) / 타이틀 메뉴 게임 외(튜토리얼·훈련장·보관함), 튜토리얼 목록에서 골라 진행, 세계수 등반은 처음일 때만 튜토리얼 물음 / 노르드교 이행자 새 그림과 처형 집행 모션 / 훈련장 상대는 정예 이상'],
   ['V2.38.81.22','11/29','1장 12~15막 — 한 길로 고정: 12막 전투 · 13막 휴식 · 14막 전투 · 15막 보스 (다인모드 제외) / 12·14막 적은 셋 중 하나: 노른교 성직자 셋(말뿐인 저주 대신 내려찍기 3장) · 성직자와 에인헤랴르 · 에인헤랴르 둘, 보상은 일반 전투 / 새 적 카드 내려찍기(코스트 2, 공격 위력 130~190) / 순수유물주의자 체력 1.5배 / 막별 배경: 1~11막 마을 길 · 12~13막 탑 입구 앞 광장 · 14막 탑 꼭대기 테라스 · 15막 탑 안 회랑 / 적 그림 새로 — 성직자·노르드교 단원·이단심문관·에인헤랴르·순수유물주의자·정비공·운반부·배식꾼·크리밀라 견습생·빈곤 시민·스타인러 장인·크리뷔스 협업 책임자·기록하는 공무원 / 아랫지형 송출관 삭제 / 전투 화면 새 디자인 — 깎은 모서리 판, 코스트 보석, 행동 포인트 눈금, 방패 방어도, 키워드 캡슐, 막 눈금, 적 상태창의 내 적중률 강조와 패 미니 카드'],
   ['V2.37.80.22','11/28','키워드 아이콘 — 체력 밑 키워드 칸은 아이콘 + 숫자로 보이고 이름과 세부는 누르면 뜨는 설명창에서 봄, 키워드마다 색 하나 / 표식은 단계만큼 검이 늘어나고(Ⅰ 한 자루 → Ⅴ 다섯 자루) 단계가 오르면 검이 옆으로 밀려나며 한 자루가 더 생김, Ⅴ는 빨강 / 카드 글의 키워드 앞에 같은 아이콘을 붙임 / 키워드가 아닌 표시는 글자 그대로'],
@@ -133,34 +134,27 @@ function openPatch(back){
   $('#mClose').onclick=back||closeModal;
 }
 /* 설정 */
+/* 설정 (V2.39.83.23 시안) — 깎은 모서리 판, 목록 줄 · 아이콘 닫기 · 뒤로 */
+const I_X='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg>',I_BACK='<svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>',I_GO='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
 function openSettings(){
   const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">설정</div><button class="btn-ghost" id="mClose">${S.setBack?'메뉴로':'닫기'}</button></div>
-    <div class="choices">
-      <button class="choice" id="sEnv"><b>환경 설정</b><span>UI 크기 · 효과음 · 화면 흔들림 · 주사위 연출 · 전환 팁 · 튜토리얼 다시 보기</span></button>
-      <button class="choice" id="sPatch"><b>패치 내역 · ${PATCH[0][0]}</b><span>버전별로 바뀐 점</span></button>
-      ${S.setBack?'':`<button class="choice" id="sSlots"><b>저장 기록 · 세계선 ${slotCount()} / ${SLOT_MAX}</b><span>세계선을 보고 이어하거나 세계선 삭제</span></button>`}
-    </div></div>`;
+  const row=(id,n,sub)=>`<li><button class="srow" id="${id}"><b>${n}${sub?`<small>${sub}</small>`:''}</b>${I_GO}</button></li>`;
+  m.innerHTML=`<div class="spanel"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
+    <ul class="slist">${row('sEnv','환경 설정')}${row('sPatch','패치 내역',PATCH[0][0])}${S.setBack?'':row('sSlots','저장 기록',`세계선 ${slotCount()} / ${SLOT_MAX}`)}</ul></div>`;
   $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   $('#sEnv').onclick=openEnvSettings;
   $('#sPatch').onclick=()=>openPatch(openSettings);
-
   if($('#sSlots'))$('#sSlots').onclick=()=>openSlots('manage',openSettings);
 }
-/* 환경 설정 (V2.28.46) — 설정 안의 설정창 */
+/* 환경 설정 — UI 크기는 세 칸 중 고르기, 나머지는 켬/끔 스위치 */
 function openEnvSettings(){
   const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">환경 설정</div><button class="btn-ghost" id="mClose">설정으로</button></div>
-    <div class="choices">
-      <button class="choice" id="sUi"><b>UI 크기 · ${(UI_SIZE[SET.ui]||UI_SIZE.s).n}</b><span>누를 때마다 작게 → 크게 → 매우 크게로 바뀜</span></button>
-      <button class="choice" id="sSound"><b>효과음 · ${SET.sound?'켬':'끔'}</b><span>타격음 · 피격음 · 막기 소리</span></button>
-      <button class="choice" id="sShake"><b>화면 흔들림 · ${SET.shake?'켬':'끔'}</b><span>큰 피해를 주고받을 때 화면이 흔들림</span></button>
-      <button class="choice" id="sDfocus"><b>주사위 연출 · ${SET.dfocus===false?'끔':'켬'}</b><span>공격 전에 주사위 · 위력 · 피해를 가운데에 보여 줌</span></button>
-      <button class="choice" id="sSit"><b>상황 튜토리얼 · ${SET.sitTut!==false?'켬':'끔'}</b><span>세계수 등반에서 처음 겪는 상황마다 짧은 설명 · 아직 안 본 것만</span></button>
-      <button class="choice" id="sTips"><b>전환 팁 · ${SET.tips?'켬':'끔'}</b><span>화면이 바뀔 때 게임 팁과 세계관 한 줄을 보여줌</span></button>
-    </div></div>`;
+  const sw=(id,n,on,sub)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button><i>${on?'켬':'끔'}</i></div>`;
+  m.innerHTML=`<div class="spanel"><div class="shead"><button class="ibtn" id="mClose" aria-label="설정으로">${I_BACK}</button><h2>환경 설정</h2></div>
+    <div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>
+    ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
   $('#mClose').onclick=openSettings;
-  $('#sUi').onclick=()=>{SET.ui=UI_NEXT[SET.ui]||'l';saveSet();applyUI();openEnvSettings()};
+  m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
   $('#sSound').onclick=()=>{SET.sound=!SET.sound;saveSet();if(SET.sound)sfx('hit');openEnvSettings()};
   $('#sShake').onclick=()=>{SET.shake=!SET.shake;saveSet();openEnvSettings()};

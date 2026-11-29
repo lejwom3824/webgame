@@ -159,7 +159,7 @@ const TB2=[
   {m:'say',pre:()=>wait(200),hl:()=>$('#eplate .forbs .or.a'),t:'행동 포인트가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다. 행동 포인트가 1 이상일 때 턴을 종료하는 것을 추천합니다.'},
   {m:'click',hl:()=>$('#enemy'),w:'foePanel'},
   {m:'say',pre:()=>wait(300),hl:()=>TH.mp('hand'),t:'이건 적이 낼 카드입니다.'},
-  {m:'say',pre:()=>{const b=document.querySelector('#modal .fh[data-n="말뿐인 저주"]'),e=$('#fpEff');if(b)b.classList.add('sel');if(e)e.textContent=`말뿐인 저주 — ${actText('말뿐인 저주')}`;return wait(150)},hl:()=>$('#fpEff'),t:'이건 적의 공격 위력입니다.',post:tbClose},
+  {m:'say',pre:()=>{const b=document.querySelector('#modal .fh[data-n="말뿐인 저주"]');if(b){b.classList.add('sel');stSheet([['말뿐인 저주',actText('말뿐인 저주')]],b)}return wait(150)},hl:()=>$('#stsheet'),t:'적의 카드를 꾹 누르면 설명이 나옵니다. 이건 적의 공격 위력입니다.',post:()=>{stSheet(null);tbClose()}},
   {m:'say',pre:()=>wait(250),hl:()=>$('#ppanel .shield'),t:'이건 방어도입니다. 데미지를 먼저 막아 줍니다.'},
   {m:'say',pre:async()=>{openMePanel();await wait(300)},hl:()=>TH.mp('eva'),t:'이건 회피입니다. 높을수록 적의 공격이 빗나갑니다.',post:tbClose},
   {m:'end',pre:()=>wait(250),hl:()=>$('#endTurn'),t:'이건 턴 종료입니다. 누르면 적의 턴이 됩니다.',w:'end'},

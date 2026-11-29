@@ -134,10 +134,10 @@ function knightCheck(){return;
 }
 
 /* 적 그림 — 에셋이 생기면 ENEMY_IMG에 이미지 주소(또는 data: URI)를 넣으면 그 그림으로 바뀜 */
-const ENEMY_IMG={priest:'img/foe/priest.webp',cultist:'img/foe/cultist.webp',nordJudge:'img/foe/executor_body.webp',inquisitor:'img/foe/knight.webp',einherjar:'img/foe/knight.webp',bishop:'img/foe/bishop.webp',
+const ENEMY_IMG={priest:'img/foe/priest.webp',cultist:'img/foe/cultist.webp',nordJudge:'img/foe/executor_idle.webp',inquisitor:'img/foe/knight.webp',einherjar:'img/foe/knight.webp',bishop:'img/foe/bishop.webp',
   mech:'img/foe/mech.webp',porter:'img/foe/porter.webp',server:'img/foe/server.webp',appr:'img/foe/appr.webp',poor:'img/foe/poor.webp',craftsman:'img/foe/craftsman.webp',collab:'img/foe/collab.webp',clerk:'img/foe/clerk.webp'};
 /* 그림 적의 궁극기 눈 위치 — [그림 폭, 높이, [[눈 x,y]…], 색] */
-const IMG_EYES={cultist:[512,768,[[251,140],[269,140]],'#a8564e'],nordJudge:[512,768,[[251,125],[271,125]],'#ffe6dc'],inquisitor:[512,768,[[227,78],[257,78]],'#d6c9a4'],einherjar:[512,768,[[227,78],[257,78]],'#d6c9a4']};
+const IMG_EYES={cultist:[512,768,[[251,140],[269,140]],'#a8564e'],nordJudge:[512,768,[[251,163],[271,163]],'#a8564e'],inquisitor:[512,768,[[227,78],[257,78]],'#d6c9a4'],einherjar:[512,768,[[227,78],[257,78]],'#d6c9a4']};
 /* 순수유물주의자 에셋 (사용자 제공 시트) — 몸은 그대로, 얼굴(표정 모음 8종)만 바뀜 */
 const BISHOP_BODY='';
 /* 표정 패치: 몸 그림 얼굴 위치(146,64)~(222,128)에 겹침 */
@@ -196,7 +196,14 @@ bishop:`<svg viewBox="0 0 260 400" preserveAspectRatio="xMidYMax meet"><defs>
 
 
 const BISHOP_HP=3000;
-/* 부위별 그림 — 몸 + 두 팔(검)을 겹쳐 그림, 팔은 어깨를 축으로 돎 (노르드교 이행자) */
-const ENEMY_LAYER={nordJudge:{armL:'img/foe/executor_arm_l.webp',armR:'img/foe/executor_arm_r.webp',pivL:'63.87% 30.73%',pivR:'37.7% 30.86%'}};
-function imgArt(key,name){const L=ENEMY_LAYER[key];if(!L)return `<img alt="${name}" src="${ENEMY_IMG[key]}">`;
-  return `<div class="lay"><img alt="${name}" src="${ENEMY_IMG[key]}"><img class="ly-r" alt="" src="${L.armR}" style="transform-origin:${L.pivR}"><img class="ly-l" alt="" src="${L.armL}" style="transform-origin:${L.pivL}"></div>`}
+/* 자세별 그림 (V2.39.83.23) — 그림을 바꿔 끼워 움직임을 만듦
+   이단심문관 처단: 준비(검을 세우고 양손을 얹음) → 세워 들기 → 상단 → 내려오는 중 → 내려침 · 512×896, 평소 그림(512×768) 위로 128 여백
+   노르드교 이행자 처형 집행: 예고(검집에 손) → 역수 발도 · 역수 반대 · 정수로 고쳐 쥠 · 정수 반대(두 벌 A·B를 섞음) → 스스로 안기 → 양옆으로 베기
+     · 1024×896(wide), 평소 그림 틀 좌우로 256씩, 위로 128 여백
+   eye: 예고 자세에서 눈빛이 반짝이는 자리(평소 그림 틀 비율), col: 퍼스널 컬러, tone: 궁극기 때 화면이 물드는 색 */
+const ENEMY_FRAMES={
+  inquisitor:{eye:[.443,.102],col:'#d6c9a4',tone:'#b89a52',f:{ready:'img/foe/knight_ready.webp',lift:'img/foe/knight_lift.webp',high:'img/foe/knight_high.webp',down:'img/foe/knight_down.webp',cut:'img/foe/knight_cut.webp'}},
+  nordJudge:{wide:1,eye:[.49,.212],col:'#a8564e',tone:'#7a1a14',f:{warn:'img/foe/executor_warn.webp',r1:'img/foe/executor_r1.webp',r2:'img/foe/executor_r2.webp',n1:'img/foe/executor_n1.webp',n2:'img/foe/executor_n2.webp',
+    r1b:'img/foe/executor_r1b.webp',r2b:'img/foe/executor_r2b.webp',n1b:'img/foe/executor_n1b.webp',n2b:'img/foe/executor_n2b.webp',hug:'img/foe/executor_hug.webp',spread:'img/foe/executor_spread.webp'}}};
+function imgArt(key,name){const F=ENEMY_FRAMES[key];if(!F)return `<img alt="${name}" src="${ENEMY_IMG[key]}">`;
+  return `<div class="lay kfr${F.wide?' kfw':''}"><img class="kf0" alt="${name}" src="${ENEMY_IMG[key]}">${Object.entries(F.f).map(([k,s])=>`<img class="kf" data-k="${k}" alt="" src="${s}">`).join('')}</div>`}

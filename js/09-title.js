@@ -13,6 +13,8 @@ function handPortY(){return 1523-156*UIZ-23.6*L.port.cfs}
 function openScreen(html,o={}){const sc=$('#screen');sc.hidden=false;sc.className=o.dim?'dim':'';sc.style.top=o.full?'0':'';sc.innerHTML=html;return sc}
 
 /* 1. 타이틀 */
+/* 시작 메뉴 항목 (V2.39.83.23 시안) — 고르면 양옆 선과 마름모 */
+const mItem=(n,sub)=>`<i></i><em></em><span>${n}${sub?`<small>${sub}</small>`:''}</span><em></em><i></i>`;
 function showTitle(o={}){setTimeout(guideShow,0);
   S.screen='title';S.run=null;S.C=null;hideCombatUI();renderTop();closeModal();
   $('#redout').className='';
@@ -20,11 +22,11 @@ function showTitle(o={}){setTimeout(guideShow,0);
   viewFor('title');startTitleScene();
   const sc=openScreen(`<div class="ttl${menu?' menu':''}" id="ttl" ${menu?'':'tabindex="0" role="button" aria-label="시작"'}>
     ${menu?`<div class="ttl-menu" style="${o.animate&&!REDUCED?'animation-delay:.25s':''}">
-      ${slotCount()?`<button class="mbtn" id="mCont">이어하기<small>세계선 ${slotCount()} / ${SLOT_MAX}</small></button>`:''}
+      ${slotCount()?`<button class="mbtn" id="mCont">${mItem('이어하기',`세계선 ${slotCount()} / ${SLOT_MAX}`)}</button>`:''}
       ${false&&cs?`<button class="mbtn" id="mContC">이어하기 · 세계수 등반<small>${(CDIFF[cs.diff]||CDIFF.easy).n} · ${cs.act===2?`2장 니다벨리르 · ${cs.floor||0}막`:`${cs.floor} / ${ROWS}막`} · ${cs.mode==='dain'?'다인모드':`Lv ${cs.lvl}`}</small></button>`:''}
-      <button class="mbtn" id="mClimb">세계수 등반<small>일반인으로 시작해 세계수를 오른다</small></button>
-      <button class="mbtn" id="mOut">게임 외<small>튜토리얼 · 훈련장 · 보관함</small></button>
-      <button class="mbtn" id="mSet">설정<small>${PATCH[0][0]} · 패치 내역은 설정에서</small></button></div>`:`<div class="ttl-tap" id="ttlTap">게임 시작</div>`}</div>`,{full:true});
+      <button class="mbtn pri" id="mClimb">${mItem('세계수 등반')}</button>
+      <button class="mbtn" id="mOut">${mItem('게임 외','튜토리얼 · 훈련장 · 보관함')}</button>
+      <button class="mbtn" id="mSet">${mItem('설정',PATCH[0][0])}</button></div>`:`<div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div>`}</div>`,{full:true});
   if(!menu){
     const el=$('#ttl');el.focus({preventScroll:true});
     const go=()=>{if(S.screen!=='title')return;showTitle({menu:true,animate:true})};
