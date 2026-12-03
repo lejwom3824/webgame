@@ -180,7 +180,16 @@ let ULT_ON=false;
 async function ultDash(id){if(REDUCED)return;const C=S.C,E=C.E,o=L[S.orient],x=o.ex,y=o.efeet-o.eh*.55,W=o.W,H=o.H;ULT_ON=true;
   stage.classList.add('ultme');const nm=document.createElement('div');nm.className='ultname';nm.textContent=CARDS[id].name;$('#fx').appendChild(nm);
   const cx=W/2,cy=H*.42;
-  if(id==='u_exec'){const n=Math.max(1,Math.min(5,(E&&E.pmk&&E.pmk.lv)||5));for(let i=1;i<=n;i++){setTimeout(()=>{const g=fxEl('ultmk',x+(i-3)*34,y-40,{'--tx':(cx-x-(i-3)*34)+'px','--ty':(cy-y+40)+'px'},900);g.textContent=ROMAN[i];try{sfx('chime',i)}catch(e){}},120+i*110)}await wait(260+n*110+420)}
+  if(id==='u_exec'){const n=Math.max(1,Math.min(5,(E&&E.pmk&&E.pmk.lv)||5));for(let i=1;i<=n;i++){setTimeout(()=>{const g=fxEl('ultmk',x+(i-3)*34,y-40,{'--tx':(cx-x-(i-3)*34)+'px','--ty':(cy-y+40)+'px'},900);g.textContent=ROMAN[i];try{sfx('chime',i)}catch(e){}},120+i*110)}await wait(260+n*110+420);
+    /* V2.39.85.24 내 처형 집행 — 이행자의 교차 베기를 표식 단계만큼, 내 색(옅은 하늘빛)으로: 칼선이 적을 가로질러 금이 가고, 마지막엔 아래에서 위로 올려 베어 금이 간 하늘을 깨뜨림 */
+    if(typeof uSlash==='function'){const k=o.eh/400,lines=[],cr=[];stage.classList.remove('ultme');
+      for(let i=0;i<n;i++){const a=(i%2?-1:1)*(.42+.16*(i>>1))+(rnd()-.5)*.12,ux=Math.cos(a),uy=Math.sin(a),X1=x-ux*W,Y1=y-uy*W,X2=x+ux*W,Y2=y+uy*W;
+        uSlash(X1,Y1,X2,Y2,22+i*3,70,'#3f9bff','#58b4ff',300);uSlash(X1,Y1,X2,Y2,9+i*2,70,'#eef9ff','#8fd3ff',260);lines.push([X1,Y1,X2,Y2]);setTimeout(()=>{const g=uCrack(X1,Y1,X2,Y2);if(g)cr.push(g)},70);
+        uSparks(x,y,6+i*2,180,'#cdeeff');try{sfx('slashEx',i)}catch(e){}shake(.5+i*.14);
+        const mk=fxEl('mkbreak',x+(i-(n-1)/2)*30,y-70*k,{},900);mk.textContent=ROMAN[i+1];await wait(Math.max(160,300-i*35))}
+      await wait(260);const yb=o.efeet+20,yt=-80;uSlash(x,yb,x+6,yt,40,90,'#3f9bff','#58b4ff',700);uSlash(x,yb,x+6,yt,18,90,'#eef9ff','#8fd3ff',700);lines.push([x,yb+200,x+6,yt]);try{sfx('cleave')}catch(e){}
+      await wait(90);uFlash(.85,140);{const fl=$('#uflash');if(fl)fl.style.background='#e3f4ff'}await wait(60);cr.forEach(g=>g.remove());try{sfx('shatter')}catch(e){}
+      const sh=shatterBG(lines,x,y,24,380);await wait(150);nm.classList.add('out');setTimeout(()=>nm.remove(),600);ULT_ON=false;await sh;return}}
   else{for(let i=0;i<3;i++)setTimeout(()=>{const g=fxEl('ultblade',cx+(i-1)*90,cy+160,{'--r':((i-1)*18)+'deg'},900);try{sfx('chime',3+i)}catch(e){}},150+i*140);await wait(900)}
   try{sfx('rise')}catch(e){}
   for(const el of[$('#scene'),$('#bg')]){el.style.transformOrigin=`${x/W*100}% ${y/H*100}%`;el.animate([{transform:'scale(1)'},{transform:'scale(1.5)'}],{duration:230,easing:'cubic-bezier(.65,0,.95,.45)',fill:'forwards'})}

@@ -3,7 +3,8 @@
 function a2PreAct(E,name){const r=S.run;let x=1;
   E.actX=x;E.actFlat=(name==='무쇠 팬'&&E.sat)?Math.round(r.maxHp*.02*E.sat):0}
 /* 공방렙 차이: 내 공격레벨 − 상대 방어레벨이 3 남을 때마다 공격 위력 +1 (낮아도 위력은 줄지 않음) — 적이 플레이어를 공격할 때도 같음 */
-const gapP=(atk,def)=>Math.max(0,Math.floor((atk-def)/3));
+/* V2.39.85.24: 공방렙 차이 위력 삭제 — 레벨 차이는 최종 데미지의 레벨 비율이 맡음 */
+const gapP=()=>0;
 function pAdj(v,o,hi){const C=S.C,E=C.E;if(o&&o.nul)return 0;const base=masterOn()?hi:v;return Math.max(0,base+(C.heat||0)+gapP(o&&o.atk!=null?o.atk:pAtk(),E.def)+(C.pStr||0)-(C.pWkF||0)+trPow())}
 function eAdj(v){const C=S.C,E=C.E;return Math.round((v+(E.heat||0)+gapP(E.atk,pDef()))*(E.done?3:1)*(C.fleeX||1)*(E.actX||1))}
 /* 적이 여럿일 때 — 위쪽에 적 목록, 누르거나 카드를 끌어 놓으면 대상이 바뀜 */
@@ -47,3 +48,22 @@ function afterReward(){const r=S.run,at=r.at||{};
 function startChase(){const r=S.run,at=r.at;const list=(at.chase||[]).map(f=>Object.assign(f,{fled:false,dead:false,noFlee:false,early:false}));
   r.at={kind:'combat',enemies:list,node:at.node,chased:true};save();transition(resumeAt)}
 
+/* V2.39.85.24 카드는 체력바에 놓음 — 공격 카드는 적의 체력바, 자기 카드와 패링은 내 체력바 · 기준은 아주 넓게 */
+const selfCard=c=>{const d=c&&CARDS[c.id];return!d||d.type!=='atk'||c.id==='parry'};
+const DROP_M=110;
+function barHit(el,x,y,mx,my){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;const k=S.scale||1,ax=mx*k,ay=(my??mx)*k;
+  if(x<r.left-ax||x>r.right+ax||y<r.top-ay||y>r.bottom+ay)return null;return Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2)}
+function foeBars(){const C=S.C;if(!C)return[];const all=figFoes(),out=[];
+  if(all.length>1){for(const b of document.querySelectorAll('#foefigs .ufoe:not(.dead)')){const f=all[+b.dataset.foe];if(alive(f))out.push({f,el:b.querySelector('.uf-plate')||b})}}
+  else if(alive(C.E))out.push({f:C.E,el:$('#eplate')});return out}
+const myBar=()=>$('#ppanel .pp-hp');
+function foeBarAt(x,y){let best=null,bd=1e9;for(const o of foeBars()){const d=barHit(o.el,x,y,DROP_M);if(d!=null&&d<bd){bd=d;best=o}}return best}
+const myBarAt=(x,y)=>barHit(myBar(),x,y,DROP_M,70)!=null;
+function dropGlow(mode,hot){document.querySelectorAll('.dropok,.droptgt').forEach(e=>e.classList.remove('dropok','droptgt'));if(!mode)return;
+  const els=mode==='self'?[myBar()]:foeBars().map(o=>o.el);els.forEach(e=>e&&e.classList.add('dropok'));if(hot)hot.classList.add('droptgt')}
+/* V2.39.85.24 총 피해 — 궁극기·합성 카드, 나에게 쓴 적의 궁극기: 적중한 데미지의 합을 화면 중앙에 크게 · 2초(AUTO 중 1초) · 조작을 막지 않음 */
+const TOTAL_IDS=new Set(['u_exec','u_purge','f_ryeo','f_dae','f_shin','f_yeon']);
+function dmgTotal(n,foe){const C=S.C;if(!C||S.screen!=='combat')return;document.querySelectorAll('#fx .dmgtot').forEach(x=>x.remove());
+  const el=document.createElement('div');el.className='dmgtot'+(foe?' foe':'');el.innerHTML=`<small>총 피해</small><b>${n}</b>`;($('#fx')||stage).appendChild(el);
+  const ms=SET.auto?1000:2000;if(!REDUCED)el.animate([{opacity:0,transform:'translate(-50%,-50%) scale(1.25)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.08},{opacity:1,offset:.85},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>el.remove(),ms)}

@@ -35,7 +35,7 @@ function tbRipple(st,rs,pad){const R=r=>({x:r.x-pad,y:r.y-pad,w:r.w+pad*2,h:r.h+
   else if(st.m==='play'&&rs.length>1&&!drag){const a=R(rs[0]),b=R(rs[1]),ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
     h=`<i class="tbmark" style="${box(a)}"></i><b class="tbrp d0" style="${box(a)}"></b><s class="tbdot" style="left:${ax}px;top:${ay}px;--dx:${bx-ax}px;--dy:${by-ay}px"></s><b class="tbrp d1" style="${box(b)}"></b><em class="tbtap d1" style="left:${bx}px;top:${by}px"></em>`}
   else{const list=st.m==='play'&&drag?rs.slice(1):rs;h=list.map(r0=>{const r=R(r0);return`<i class="tbmark" style="${box(r)}"></i><b class="tbrp" style="${box(r)}"></b><b class="tbrp late" style="${box(r)}"></b><em class="tbtap" style="left:${r.x+r.w/2}px;top:${r.y+r.h/2}px"></em>`}).join('')}
-  if(act&&rs.length){const a=R(rs[0]),lb=st.m==='play'?(rs.length>1?'끌어서 적에게 놓기':'끌어서 놓기'):'누르기';
+  if(act&&rs.length){const a=R(rs[0]),lb=st.m==='play'?'끌어서 체력바에 놓기':'누르기';
     if(st.m==='play'&&rs.length>1&&!drag){const b=R(rs[1]);h+=`<s class="tbfing drag" style="left:${a.x+a.w/2}px;top:${a.y+a.h/2}px;--dx:${b.x+b.w/2-a.x-a.w/2}px;--dy:${b.y+b.h/2-a.y-a.h/2}px">${TB_FINGER}</s>`}
     else if(!drag)h+=`<s class="tbfing tap" style="left:${a.x+a.w/2}px;top:${a.y+a.h/2}px">${TB_FINGER}</s>`;
     const ly=a.y>L[S.orient].H*.5?a.y-34:a.y+a.h+10;h+=`<span class="tbact" style="left:${a.x+a.w/2}px;top:${ly}px">${lb}</span>`}
@@ -103,8 +103,8 @@ function tutFinish(){S.tb=null;tbDraw()}
 async function tbFlip(id,on){const el=TH.card(id);if(!el)return;
   if(on){if(!el.classList.contains('flipped')){flipCard(el);await wait(450)}zoomCard(el,true);await wait(700)}
   else{if(el.classList.contains('zoom')){zoomCard(el,false);await wait(260)}if(el.classList.contains('flipped')){flipCard(el);await wait(330)}}}
-async function tbAim(id){const el=TH.card(id),C=S.C;if(!el)return;const c=C.hand.find(x=>x.uid===el._uids[0]),o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs,R=tbRect($('#eart')||$('#enemy'));
-  el.classList.add('dragging');el.style.transition='transform .55s ease';el.style.transform=`translate(${R.x+R.w/2-cw/2}px,${R.y+R.h*.62-ch*.55}px)`;$('#enemy').classList.add('target');await wait(650);hpPreview(c,1,C.E);await wait(250)}
+async function tbAim(id){const el=TH.card(id),C=S.C;if(!el)return;const c=C.hand.find(x=>x.uid===el._uids[0]),o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs,R=tbRect($('#eplate')||$('#enemy'));
+  el.classList.add('dragging');el.style.transition='transform .55s ease';el.style.transform=`translate(${R.x+R.w/2-cw/2}px,${R.y+R.h/2-ch*.55}px)`;$('#enemy').classList.add('target');await wait(650);hpPreview(c,1,C.E);await wait(250)}
 function tbUnaim(){document.querySelectorAll('#hand .card.dragging').forEach(el=>{el.classList.remove('dragging');el.style.transition=''});hpPreview(null);$('#enemy').classList.remove('target');layoutHand()}
 const tbClose=()=>{closeModal();stSheet(null)};
 /* 튜토리얼 전용 주인공·적 */
@@ -130,29 +130,29 @@ const TB1=[
   {m:'click',pre:()=>wait(250),hl:()=>$('#enemy'),w:'foePanel'},
   {m:'say',pre:()=>wait(300),hl:()=>TH.mp('def'),t:'이건 상대의 방어레벨입니다. 높을수록 데미지가 작아집니다.'},
   {m:'say',hl:()=>TH.mp('hit'),t:'이건 적중률입니다. 빗나가면 데미지가 들어가지 않습니다.',post:tbClose},
-  {m:'play',pre:async()=>{await wait(250);S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#enemy')],id:'slash',w:'played'},
+  {m:'play',pre:async()=>{await wait(250);S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'say',pre:async()=>{await wait(300);await tbFlip('gap',true)},hl:()=>TH.ln('gap',/적중 시/),t:'이건 적중했을 때만 생기는 효과입니다.',post:()=>tbFlip('gap',false)},
   {m:'say',pre:()=>tbFlip('breath',true),hl:()=>TH.ln('breath',/드로우/),t:'이건 카드를 내기만 하면 생기는 효과입니다.',post:()=>tbFlip('breath',false)},
-  {m:'play',pre:()=>{S.tb.q=[{hit:false}]},hl:()=>[TH.card('gap'),$('#enemy')],id:'gap',w:'played'},
+  {m:'play',pre:()=>{S.tb.q=[{hit:false}]},hl:()=>[TH.card('gap'),$('#eplate')],id:'gap',w:'played'},
   {m:'say',pre:()=>wait(200),hl:()=>$('#enemy'),t:'빗나가서 취약이 붙지 않았습니다.'},
-  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('gap'),$('#enemy')],id:'gap',w:'played'},
+  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('gap'),$('#eplate')],id:'gap',w:'played'},
   {m:'say',pre:async()=>{await wait(300);await tbAim('slash')},hl:()=>[...document.querySelectorAll('#echips .chip')].find(x=>/^취약/.test(chipText(x)))||$('#eplate .ebar'),post:tbUnaim},
   {m:'say',pre:()=>wait(300),hl:()=>TH.card('c_stance'),t:'이 카드를 사용하면 힘을 얻습니다.'},
-  {m:'play',hl:()=>TH.card('c_stance'),id:'c_stance',w:'played'},
+  {m:'play',hl:()=>[TH.card('c_stance'),$('#ppanel .pp-hp')],id:'c_stance',w:'played'},
   {m:'click',pre:()=>wait(300),hl:()=>TH.chip(/^힘/),w:'sheet'},
   {m:'say',pre:()=>wait(150),hl:()=>$('#stsheet'),t:'힘은 위력을 높여 줍니다.'},
   {m:'say',hl:()=>$('#stsheet'),t:'위력이 높을수록 상대에게 가하는 데미지가 커집니다.'},
   {m:'say',hl:()=>$('#stsheet'),t:'턴이 끝나면 사라집니다.',post:tbClose},
-  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#enemy')],id:'slash',w:'win'},
+  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'win'},
 ];
 /* 전투 2 — 적이 나를 때리는 방법 */
 const TB2=[
   {m:'click',pre:()=>wait(400),hl:()=>$('#enemy'),w:'foePanel'},
   {m:'say',pre:()=>wait(300),hl:()=>TH.mp('c'),t:'상대도 똑같이 코스트가 있습니다. 덱에서 카드를 뽑아 코스트를 써서 냅니다.',post:tbClose},
   {m:'say',pre:()=>wait(250),hl:()=>$('#eplate .forbs .or.a'),t:'카드를 사용할 때마다 상대의 행동 포인트가 1씩 줄어듭니다.'},
-  {m:'play',hl:()=>TH.card('guard'),id:'guard',w:'played'},
-  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#enemy')],id:'slash',w:'played'},
-  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#enemy')],id:'slash',w:'ap0'},
+  {m:'play',hl:()=>[TH.card('guard'),$('#ppanel .pp-hp')],id:'guard',w:'played'},
+  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
+  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'ap0'},
   {m:'say',pre:()=>wait(350),hl:()=>$('#eplate .forbs .or.a'),t:'행동 포인트가 0이 되면 상대는 코스트가 0이 될 때까지 카드를 냅니다.',release:true},
   {m:'wait',w:'played'},
   {m:'say',pre:async()=>{await wait(300);await tbFlip('slash',true)},hl:()=>TH.q('slash','.face.back .rng'),post:()=>tbFlip('slash',false)},

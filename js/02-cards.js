@@ -5,12 +5,12 @@ const CARDS={
   slash:{name:'어설픈 베기',sword:1,cost:1,type:'atk',rar:'start',d:[A(60,90)],text:'공격 60~90',flavor:''},
   ms_slash:{name:'베기',sword:1,cost:1,type:'atk',rar:'common',d:[A(100,150)],text:'공격 100~150',flavor:''},
   ms_split:{name:'갈라내기',sword:1,cost:2,type:'atk',rar:'mastery',d:[A(150,200)],draw:1,text:'공격 150~200\n드로우 1',flavor:''},
-  ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],text:'공격 75~95\n치명타 시 데미지 +50%, 드로우 1',flavor:''},
+  ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],crit:1,text:'공격 75~95\n치명타 관련 카드\n치명타 시 드로우 +1',flavor:''},
   ms_kendo:{name:'검도',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(100,150),D(5,50)],hold:true,text:'공격 100~150\n방어 5~50\n방어도 유지',flavor:''},
   ms_kendo2:{name:'발도술',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(50,100)],text:'공격 50~100\n패에 같은 카드가 있으면 코스트 1을 소모해 재사용\n재사용은 행동 포인트 소모 없음',flavor:''},
   f_pi:{name:'피륙',sword:1,cost:3,type:'atk',rar:'uncommon',ap:2,d:[A(200,430)],text:'공격 200~430\n행동 포인트 2 소모',flavor:''},
   f_ryeo:{name:'해체 검식',sword:1,cost:3,type:'atk',rar:'mastery',ap:2,draw:2,d:[A(150,450)],text:'공격 150~450\n드로우 2, 행동 포인트 2 소모\n다음 턴부터 몰아치는 격류',flavor:''},
-  f_dae:{name:'대절단',sword:1,cost:5,type:'atk',rar:'mastery',d:[A(500,750)],text:'공격 500~750\n다음 턴부터 전설',flavor:''},
+  f_dae:{name:'대절단',sword:1,cost:5,type:'atk',rar:'mastery',d:[A(500,750)],text:'공격 500~750\n가중치 5\n다음 턴부터 전설',flavor:''},
   f_shin:{name:'신검합일',sword:1,cost:5,type:'atk',rar:'mastery',d:[A(300,450)],text:'공격 300~450\n방어도를 전부 소모, 1당 명중률 +1%\n2턴간 방어도 획득 불가\n다음 턴부터 무아지경',flavor:''},
   f_yeon:{name:'연속절단',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(50,50)],text:'코스트 1 + 패의 다른 카드 수\n패를 전부 버리고 공격 50 + 버린 장수×10\n버린 장수만큼 재사용',flavor:''},
   guard:{name:'막기',cost:1,type:'def',rar:'start',d:[D(35,50)],text:'방어 35~50',flavor:''},
@@ -33,7 +33,7 @@ const CARDS={
   n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',tmp:true,nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n약점 노출 대상에게 데미지 +25%',flavor:''},
   n_force:{name:'표식 강제 부여',cost:1,type:'atk',rar:'common',tmp:true,nord:1,d:[A(30,50)],text:'공격 30~50\n적중 시 표식Ⅰ\n표식이 있으면 2턴 동안 유지',flavor:''},
   /* V2.33.65.16: 궁극기 — 적이 쓴 궁극기를 맞고 버티면 1장 (황금빛 테두리 · 유일) */
-  u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n표식을 전부 소모해 공격 400~600\n회피 불가`},flavor:''},
+  u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅰ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가`},flavor:''},
   u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(50,100)],xFn:(C,E)=>E&&E.nord?(E.block>0?4.1:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 50~100\n노르드교에게 데미지 +400%\n회피 불가`},flavor:''},
   // 임시 카드 — 버리기 계열 (문서에 없음)
   tidy:{name:'정리',cost:0,type:'skill',rar:'common',tmp:true,text:'패에서 최대 3장 버림\n버린 장수만큼 드로우',flavor:''},
@@ -133,6 +133,7 @@ function eq(k){const r=S.run;return!!(r&&r.equip&&r.equip.includes(k))||!!(S.C&&
 const KW={
   uniq:{n:'유일',t:'같은 유일 카드는 패에 1장만 보유할 수 있음',ids:['o_shatter','u_exec','u_purge']},
   member:{n:'단원',t:'단원 카드는 패에 모든 단원 카드를 포함해 1장만 소유 할 수 있음, 복제·강화·봉인·소멸·낙인 불가능, 모든 종류의 부정적·긍정적 키워드로 이 카드의 효과를 바꿀 수 없음',ids:[]},
+  crit:{n:'치명타',t:'모든 공격 카드, 적중했을 때만 · 확률은 명중률(거리 보정 포함) ÷ 10, 치명타 관련 카드는 ÷ 3 · 데미지 ×1.5',ids:['ms_flash']},
   toss:{n:'버림',t:'카드마다 정해진 수만큼 플레이어가 패에서 골라 버림',ids:['tidy','c_whirl']}
 };
 const kwOf=id=>Object.keys(KW).filter(k=>KW[k].ids.includes(id));

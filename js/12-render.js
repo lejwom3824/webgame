@@ -234,7 +234,7 @@ async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();
     if(S.screen!=='combat')break;const C=S.C;if(!C||C.over||C.dead)break;
     if(S.tb){SET.auto=false;saveSet();toast('자동 전투','튜토리얼 중에는 쓸 수 없다');renderCombat();break}
     await wait(240);if(S.C!==C||C.over||!SET.auto)break;
-    if(C.phase!=='player'||S.busy||!$('#modal').hidden||!$('#veil').hidden)continue;
+    if(C.phase!=='player'||S.busy||(!$('#modal').hidden&&!$('#modal').classList.contains('side'))||!$('#veil').hidden)continue;
     if(C.turn!==lt){lt=C.turn;skip.clear()}
     if(C.select){if(C.select.type==='toss'){finishToss();continue}if(C.select.type==='discard'){C.select.pick=C.hand.slice(-overHand()).map(x=>x.uid);finishDiscard();continue}if(C.hand.length)doSelect(C.hand[0]);else C.select=null;continue}
     const st=handStacks();let did=false;
@@ -285,7 +285,7 @@ function atRef(fn){const C=S.C,prev=C.E,f=refFoe();if(f)C.E=f;try{return fn()}fi
 const liveCard=inst=>!!(inst&&S.C&&!S.C.over&&S.screen==='combat'&&S.C.hand&&S.C.hand.includes(inst));
 /* 위력 — 내 버프·디버프와 기준 적의 조건을 모두 적용한 값 (공격레벨·적 방어 감소는 제외) */
 function cardPower(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale()*(o.scale||1),ms=masterOn()?3:1,oo={...o,nul:nulled(c)};
-  const m=Math.max(0,1+pTraits(o).reduce((s,t)=>s+t.v,0))*(o.x||1)*trMul(),f=v=>Math.max(0,Math.round((Math.round(pAdj(v,oo,b)*sc*ms)+o.flat)*m));return[f(a),f(b)]}
+  const tt=pTraits(o),m=Math.max(0,1+tt.filter(t=>!t.r).reduce((s,t)=>s+t.v,0))*Math.max(0,1+tt.filter(t=>t.r).reduce((s,t)=>s+t.v,0))*(o.x||1)*trMul(),f=v=>Math.max(0,Math.round((Math.round(pAdj(v,oo,b)*sc*ms)+o.flat)*m));return[f(a),f(b)]}
 /* 카드 앞면 수치 — 전투 중 패에 있으면 적용된 값, 그 밖에는 기본 값 */
 function frontVals(id,inst){const live=liveCard(inst),dice=((live?cdef(inst):CARDS[id]).d)||[];if(!dice.length)return'';
   const g=[];for(const x of dice){const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1})}
@@ -339,7 +339,7 @@ function diceRowHTML(id,inst){
     if(live&&S.screen==='combat'){
       if(x.t==='atk'){const v=pPreview(inst,x);p=`<span><em>${v.lo}~${v.hi}</em> · 적중 ${v.ch}%</span>`}
       else if(x.t==='def'){const f=v=>Math.round(v*(pt('defUp')?1.25:1)*(pt('defDown')?.75:1));p=`<span><em>+${f(x.a)}~${f(x.b)}</em></span>`}
-      else{const room=Math.max(0,EVA_DICE_CAP-C.evaB);p=`<span>적중 ${hitChance(enemyAcc(),pEva())}→<em>${hitChance(enemyAcc(),pEva()+Math.min(x.b,room))}%</em></span>`}}
+      else{const room=Math.max(0,EVA_DICE_CAP-C.evaB);p=`<span>적중 ${eHit(C.E)}→<em>${eHit(C.E,0,Math.min(x.b,room))}%</em></span>`}}
     if(!p)return'';
     return`<div class="dz ${x.t}"><b>${x.t==='atk'?'예상 피해':x.t==='def'?'방어도':'적 적중'}${x.n>1?` ×${x.n}`:''}</b>${p}</div>`}).join('');
 }
@@ -453,21 +453,21 @@ function bindCard(el,key){
     if(!drag.moved)return;
     const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs;const pt=stageXY(e);
     el.style.transform=`translate(${pt.x-cw/2}px,${pt.y-ch*.55}px) rotate(0deg)`;
-    const inZone=pt.y<o.dropY;
-    const C=S.C,c=first();const ok=inZone&&c&&C.phase==='player'&&(el._fuse&&!drag.single?fuseCanPlay(el._fuse):!canPlay(c))&&!S.busy;
-    el.classList.toggle('armed',ok);{$('#enemy').classList.toggle('target',ok);
-      const ff=c&&C.phase==='player'&&!S.busy&&!canPlay(c)&&!(el._fuse&&!drag.single)?(foeAt(e.clientX,e.clientY)||(inZone?C.E:null)):null;
+    const C=S.C,c=first(),fz=el._fuse&&!drag.single,self=!fz&&selfCard(c);
+    let tf=null,hot=null;if(self){if(myBarAt(e.clientX,e.clientY))hot=myBar()}else{const h=foeBarAt(e.clientX,e.clientY);if(h){tf=h.f;hot=h.el}}
+    const can=c&&C.phase==='player'&&(fz?fuseCanPlay(el._fuse):!canPlay(c))&&!S.busy,ok=!!hot&&can;
+    drag.tf=tf;drag.ok=ok;
+    el.classList.toggle('armed',ok);{$('#enemy').classList.toggle('target',ok&&!self);dropGlow(can?(self?'self':'foe'):null,ok?hot:null);
+      const ff=!self&&!fz&&can?tf:null;
       const pk=ff?c.uid+'|'+(drag.single?1:(el._uids||[]).length)+'|'+foes().indexOf(ff):'';if(drag.pk!==pk){drag.pk=pk;hpPreview(ff?c:null,drag.single?1:(el._uids||[]).length,ff)}}
   });
   const up=e=>{
     if(!drag||drag.el!==el)return;
-    const d=drag;drag=null;clearTimeout(d.lp);showDragInfo(null);hpPreview(null);stage.classList.remove('tbdrag');el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
+    const d=drag;drag=null;clearTimeout(d.lp);showDragInfo(null);hpPreview(null);dropGlow(null);stage.classList.remove('tbdrag');el.classList.remove('dragging','armed','single');$('#enemy').classList.remove('target');
     if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}flipCard(el);tutEvent('flip');return}
     if(tutLocked('drag')){layoutHand();return}
-    const pt=stageXY(e),o=L[S.orient];
     const C=S.C;
-    if(e.type==='pointerup'&&C&&C.phase==='player'&&!S.busy&&!C.over){const ff=foeAt(e.clientX,e.clientY);if(ff)setTarget(ff)}
-    if(e.type==='pointerup'&&(pt.y<o.dropY||foeAt(e.clientX,e.clientY))&&C&&C.phase==='player'&&!S.busy&&!C.over){if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
+    if(e.type==='pointerup'&&d.ok&&C&&C.phase==='player'&&!S.busy&&!C.over){if(d.tf&&d.tf!==C.E)setTarget(d.tf);if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
     else layoutHand();
   };
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
@@ -568,7 +568,7 @@ function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const
       ${f.noAct?'':`<div data-st="c"><span>코스트</span><b>${f.c??0} / ${f.cMax??0}</b></div><div data-st="ap"><span>행동 포인트</span><b>${f.ap??0} / ${f.apMax??0}</b></div>`}
       <div data-st="atk"><span>공격레벨</span><b>${f.atk}</b></div><div data-st="def"><span>방어레벨</span><b>${f.def}</b></div>
       <div data-st="acc"><span>명중률</span><b>${f.acc}%</b></div><div data-st="eva"><span>회피</span><b>${f.eva+(f.evaB||0)}%</b></div>
-      <div data-st="hit" class="wide"><span>내 적중률</span><b>${hitChance(pAcc(),f.eva+(f.evaB||0))}%</b></div></div>
+      ${f.noAct?'':`<div data-st="dist" class="wide"><span>거리 보정</span><b>명중 +${Math.round(distB(f))} · 회피 −${Math.round(distB(f))}</b></div>`}<div data-st="hit" class="wide"><span>내 적중률</span><b>${pHit(f)}%</b></div></div>
     ${f.noAct?'':`<div class="fp-hand" data-st="hand"><span>패</span><div>${(f.hand||[]).map(n=>`<button class="fh" data-n="${n}" style="--fk:${FK_COL[actType(n)]}"><i data-c="${actCost(n)}">${actCost(n)}</i>${n}</button>`).join('')||'<em>없음</em>'}</div></div>`}
     ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>코스트 ${actCost(f.ultArmed)} · ${actText(f.ultArmed)}</span></div>`:''}`;
   m.innerHTML=`<div class="panel fpanel"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||''} · Lv ${f.lv}</div><div class="ptitle">${f.name}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
@@ -596,7 +596,7 @@ function openEnemyInfo(){
   m.innerHTML=`<div class="panel" style="width:min(820px,100%)"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[E.tier]}</div><div class="ptitle">${E.name}${E.sub?` <span class="psub">(${E.sub})</span>`:''}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div style="display:flex;gap:34px;flex-wrap:wrap">
     <div class="stattable"><span>레벨</span><span>${E.lv}</span><span>체력</span><span>${Math.max(0,E.hp)} / ${E.maxHp}</span><span>공격레벨</span><span>${E.atk}</span><span>방어레벨</span><span>${E.def}</span><span>명중률</span><span>${enemyAcc()}%</span><span>회피</span><span>${E.eva}%</span>
-      <span>내 적중률</span><span>${hitChance(pAcc(),E.eva+E.evaB)}%</span><span>적의 적중률</span><span>${hitChance(enemyAcc(),pEva())}%</span></div>
+      <span>내 적중률</span><span>${pHit(E)}%</span><span>적의 적중률</span><span>${eHit(E)}%</span></div>
     <div class="plist" style="flex:1;min-width:0">
       ${(d.passives||[]).map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}
       ${E.traits.map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t].text}</div>`).join('')}
@@ -610,3 +610,7 @@ addEventListener('keydown',e=>{
   if((e.key==='e'||e.key==='E')&&$('#modal').hidden){if(S.screen==='combat')endTurn()}
 });
 
+
+/* V2.39.85.24 상태창은 다른 조작을 하면 자동으로 닫힘 */
+document.addEventListener('pointerdown',e=>{const m=$('#modal');if(!m||m.hidden||!m.classList.contains('side')||S.modalLock||(S.tb&&!S.tb.paused))return;
+  const t=e.target;if(t&&t.closest&&(t.closest('.fpanel')||t.closest('#fczoom')))return;closeModal()},true);
