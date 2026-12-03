@@ -48,7 +48,7 @@ function afterReward(){const r=S.run,at=r.at||{};
 function startChase(){const r=S.run,at=r.at;const list=(at.chase||[]).map(f=>Object.assign(f,{fled:false,dead:false,noFlee:false,early:false}));
   r.at={kind:'combat',enemies:list,node:at.node,chased:true};save();transition(resumeAt)}
 
-/* V2.39.85.24 카드는 체력바에 놓음 — 공격 카드는 적의 체력바, 자기 카드와 패링은 내 체력바 · 기준은 아주 넓게 */
+/* V2.39.85.24 카드는 체력바에 놓음 — 공격 카드는 적의 칸, 자기 카드와 패링은 내 체력 칸과 적의 칸 어디든 (V2.39.85.27) */
 const selfCard=c=>{const d=c&&CARDS[c.id];return!d||d.type!=='atk'||c.id==='parry'};
 const DROP_M=110;
 function barHit(el,x,y,mx,my){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;const k=S.scale||1,ax=mx*k,ay=(my??mx)*k;
@@ -65,7 +65,7 @@ function foeColAt(x,y){const fb=foeBars();if(!fb.length)return null;const st=sta
 function foeBarAt(x,y){const col=foeColAt(x,y);if(col)return col;let best=null,bd=1e9;for(const o of foeBars()){for(const[el,m]of[[o.el,DROP_M],[o.body,40]]){const d=barHit(el,x,y,m);if(d!=null&&d<bd){bd=d;best=o}}}return best}
 const myBarAt=(x,y)=>barHit(myBar(),x,y,DROP_M,70)!=null||barHit($('#ppanel'),x,y,40)!=null;
 function dropGlow(mode,hot){document.querySelectorAll('.dropok,.droptgt').forEach(e=>e.classList.remove('dropok','droptgt'));if(!mode)return;
-  const els=mode==='self'?[myBar()]:foeBars().map(o=>o.el);els.forEach(e=>e&&e.classList.add('dropok'));if(hot)hot.classList.add('droptgt')}
+  const els=[...(mode==='self'?[myBar()]:[]),...foeBars().map(o=>o.el)];els.forEach(e=>e&&e.classList.add('dropok'));if(hot)hot.classList.add('droptgt')}
 /* V2.39.85.24 총 피해 — 궁극기·합성 카드, 나에게 쓴 적의 궁극기: 적중한 데미지의 합을 화면 중앙에 크게 · 2초(AUTO 중 1초) · 조작을 막지 않음 */
 const TOTAL_IDS=new Set(['u_exec','u_purge','f_ryeo','f_dae','f_shin','f_yeon']);
 function dmgTotal(n,foe){const C=S.C;if(!C||S.screen!=='combat')return;document.querySelectorAll('#fx .dmgtot').forEach(x=>x.remove());

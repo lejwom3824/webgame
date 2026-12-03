@@ -454,7 +454,7 @@ function bindCard(el,key){
     const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs;const pt=stageXY(e);
     el.style.transform=`translate(${pt.x-cw/2}px,${pt.y-ch*.55}px) rotate(0deg)`;
     const C=S.C,c=first(),fz=el._fuse&&!drag.single,self=!fz&&selfCard(c);
-    let tf=null,hot=null;if(self){if(myBarAt(e.clientX,e.clientY))hot=myBar()}else{const h=foeBarAt(e.clientX,e.clientY);if(h){tf=h.f;hot=h.el}}
+    let tf=null,hot=null;if(self&&myBarAt(e.clientX,e.clientY))hot=myBar();else{const h=foeBarAt(e.clientX,e.clientY);if(h){if(!self)tf=h.f;hot=h.el}}
     const can=c&&C.phase==='player'&&(fz?fuseCanPlay(el._fuse):!canPlay(c))&&!S.busy,ok=!!hot&&can;
     drag.tf=tf;drag.ok=ok;
     el.classList.toggle('armed',ok);{$('#enemy').classList.toggle('target',ok&&!self);dropGlow(can?(self?'self':'foe'):null,ok?hot:null);
