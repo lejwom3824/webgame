@@ -54,11 +54,12 @@ const DROP_M=110;
 function barHit(el,x,y,mx,my){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;const k=S.scale||1,ax=mx*k,ay=(my??mx)*k;
   if(x<r.left-ax||x>r.right+ax||y<r.top-ay||y>r.bottom+ay)return null;return Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2)}
 function foeBars(){const C=S.C;if(!C)return[];const all=figFoes(),out=[];
-  if(all.length>1){for(const b of document.querySelectorAll('#foefigs .ufoe:not(.dead)')){const f=all[+b.dataset.foe];if(alive(f))out.push({f,el:b.querySelector('.uf-plate')||b})}}
-  else if(alive(C.E))out.push({f:C.E,el:$('#eplate')});return out}
+  if(all.length>1){for(const b of document.querySelectorAll('#foefigs .ufoe:not(.dead)')){const f=all[+b.dataset.foe];if(alive(f))out.push({f,el:b.querySelector('.uf-plate')||b,body:b})}}
+  else if(alive(C.E))out.push({f:C.E,el:$('#eplate'),body:$('#eart')||$('#enemy')});return out}
 const myBar=()=>$('#ppanel .pp-hp');
-function foeBarAt(x,y){let best=null,bd=1e9;for(const o of foeBars()){const d=barHit(o.el,x,y,DROP_M);if(d!=null&&d<bd){bd=d;best=o}}return best}
-const myBarAt=(x,y)=>barHit(myBar(),x,y,DROP_M,70)!=null;
+/* 적의 체력바 둘레(넓게)와 캐릭터 몸통 어디에 놓아도 그 적 */
+function foeBarAt(x,y){let best=null,bd=1e9;for(const o of foeBars()){for(const[el,m]of[[o.el,DROP_M],[o.body,40]]){const d=barHit(el,x,y,m);if(d!=null&&d<bd){bd=d;best=o}}}return best}
+const myBarAt=(x,y)=>barHit(myBar(),x,y,DROP_M,70)!=null||barHit($('#ppanel'),x,y,40)!=null;
 function dropGlow(mode,hot){document.querySelectorAll('.dropok,.droptgt').forEach(e=>e.classList.remove('dropok','droptgt'));if(!mode)return;
   const els=mode==='self'?[myBar()]:foeBars().map(o=>o.el);els.forEach(e=>e&&e.classList.add('dropok'));if(hot)hot.classList.add('droptgt')}
 /* V2.39.85.24 총 피해 — 궁극기·합성 카드, 나에게 쓴 적의 궁극기: 적중한 데미지의 합을 화면 중앙에 크게 · 2초(AUTO 중 1초) · 조작을 막지 않음 */
