@@ -54,11 +54,15 @@ const DROP_M=110;
 function barHit(el,x,y,mx,my){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;const k=S.scale||1,ax=mx*k,ay=(my??mx)*k;
   if(x<r.left-ax||x>r.right+ax||y<r.top-ay||y>r.bottom+ay)return null;return Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2)}
 function foeBars(){const C=S.C;if(!C)return[];const all=figFoes(),out=[];
-  if(all.length>1){for(const b of document.querySelectorAll('#foefigs .ufoe:not(.dead)')){const f=all[+b.dataset.foe];if(alive(f))out.push({f,el:b.querySelector('.uf-plate')||b,body:b})}}
-  else if(alive(C.E))out.push({f:C.E,el:$('#eplate'),body:$('#eart')||$('#enemy')});return out}
+  if(alive(C.E))out.push({f:C.E,el:$('#eplate'),body:$('#eart')||$('#enemy')});
+  if(all.length>1){for(const b of document.querySelectorAll('#foefigs .ufoe:not(.dead)')){const f=all[+b.dataset.foe];if(alive(f)&&f!==C.E)out.push({f,el:b.querySelector('.uf-plate')||b,body:b})}}return out}
 const myBar=()=>$('#ppanel .pp-hp');
+/* V2.39.85.26 패 위쪽 화면을 적마다 세로 칸으로 나눔 — 이웃한 두 적의 가운데가 경계, 높이는 보지 않음 */
+function foeColAt(x,y){const fb=foeBars();if(!fb.length)return null;const st=stage.getBoundingClientRect(),o=L[S.orient],k=S.scale||1;if(y>st.top+o.dropY*k)return null;
+  const cs=fb.map(f=>{const r=(f.body||f.el).getBoundingClientRect();return{f,cx:r.width?r.left+r.width/2:null}}).filter(c=>c.cx!=null).sort((a,b)=>a.cx-b.cx);
+  for(let i=0;i<cs.length;i++){const hi=i<cs.length-1?(cs[i].cx+cs[i+1].cx)/2:1e9;if(x<hi)return cs[i].f}return cs.length?cs[cs.length-1].f:null}
 /* 적의 체력바 둘레(넓게)와 캐릭터 몸통 어디에 놓아도 그 적 */
-function foeBarAt(x,y){let best=null,bd=1e9;for(const o of foeBars()){for(const[el,m]of[[o.el,DROP_M],[o.body,40]]){const d=barHit(el,x,y,m);if(d!=null&&d<bd){bd=d;best=o}}}return best}
+function foeBarAt(x,y){const col=foeColAt(x,y);if(col)return col;let best=null,bd=1e9;for(const o of foeBars()){for(const[el,m]of[[o.el,DROP_M],[o.body,40]]){const d=barHit(el,x,y,m);if(d!=null&&d<bd){bd=d;best=o}}}return best}
 const myBarAt=(x,y)=>barHit(myBar(),x,y,DROP_M,70)!=null||barHit($('#ppanel'),x,y,40)!=null;
 function dropGlow(mode,hot){document.querySelectorAll('.dropok,.droptgt').forEach(e=>e.classList.remove('dropok','droptgt'));if(!mode)return;
   const els=mode==='self'?[myBar()]:foeBars().map(o=>o.el);els.forEach(e=>e&&e.classList.add('dropok'));if(hot)hot.classList.add('droptgt')}
