@@ -32,6 +32,17 @@ const CARDS={
   n_weak:{name:'약점 노리기',cost:1,type:'atk',rar:'common',tmp:true,nord:1,d:[A(30,50)],text:'공격 30~50\n약점 노출 대상에게 이번 턴 카드를 쓸 때마다 추가타 15~25, 최대 3회',flavor:''},
   n_tear:{name:'약점 찢기',cost:1,type:'atk',rar:'common',tmp:true,nord:1,d:[A(60,90)],xFn:(C,E)=>pExpo(E)?1.25:1,text:'공격 60~90\n약점 노출 대상에게 데미지 +25%',flavor:''},
   n_force:{name:'표식 강제 부여',cost:1,type:'atk',rar:'common',tmp:true,nord:1,d:[A(30,50)],text:'공격 30~50\n적중 시 표식Ⅰ\n표식이 있으면 2턴 동안 유지',flavor:''},
+  /* V2.39.93.29: 적 카드 원형 — 플레이어도 씀 (등급·가격은 문서에 없어 임시) */
+  e_curse:{name:'말뿐인 저주',cost:1,type:'atk',rar:'common',tmp:true,d:[A(6,10)],text:'공격 6~10',flavor:''},
+  e_admon:{name:'훈계',cost:1,type:'atk',rar:'common',tmp:true,admon:10,text:'대상에게 약화 10',flavor:''},
+  e_excom:{name:'파문 선고',cost:2,type:'atk',rar:'uncommon',tmp:true,text:'대상의 패에서 가장 많이 든 카드에 낙인\n낙인 카드를 낼 때마다 체력 -3',flavor:''},
+  e_charge:{name:'무리한 돌격',cost:1,type:'atk',rar:'common',tmp:true,acc:-30,selfVuln:3,d:[A(120,180)],text:'공격 120~180\n명중률 -30%\n사용 후 자신에게 취약 3',flavor:''},
+  e_shatter:{name:'파쇄',cost:2,type:'atk',rar:'uncommon',tmp:true,shatter:1,d:[A(120,180)],text:'공격 120~180\n방어도가 있으면 방어도에만 2배 데미지',flavor:''},
+  e_crush:{name:'으스러트리기',cost:2,type:'atk',rar:'uncommon',tmp:true,frac:1,d:[A(100,150)],text:'공격 100~150\n적중 시 골절',flavor:''},
+  e_bash:{name:'박 살',cost:2,type:'atk',rar:'uncommon',tmp:true,d:[A(140,210)],xFn:(C,E)=>eFracOn(E)?1.5:1,text:'공격 140~210\n골절 대상에게 데미지 +50%',flavor:''},
+  e_rend:{name:'뜯어지는 강타',cost:1,type:'atk',rar:'common',tmp:true,d:[A(80,120)],text:'공격 80~120',flavor:''},
+  e_spin:{name:'망치 돌리기',cost:0,type:'skill',rar:'common',tmp:true,draw:1,text:'드로우 1',flavor:''},
+  e_anat:{name:'뼈와 살의 해체학',cost:3,type:'atk',rar:'uncommon',tmp:true,d:[A(360,540)],text:'공격 360~540',flavor:''},
   /* V2.33.65.16: 궁극기 — 적이 쓴 궁극기를 맞고 버티면 1장 (황금빛 테두리 · 유일) */
   u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅰ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가`},flavor:''},
   u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%`},flavor:''},
