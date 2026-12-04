@@ -9,7 +9,7 @@ function applyUI(){const u=UI_SIZE[SET.ui]||UI_SIZE.s;UIZ=u.z;stage.style.setPro
   L.land.cfs=CFS0.land*u.cl;L.port.cfs=CFS0.port*u.cp;
   L.land.dropY=DROP0.land-23.6*CFS0.land*(u.cl-1)*.92;L.port.dropY=handPortY()-32;
   if(S.C&&S.screen==='combat'){positionScene();renderCombat();layoutHand()}}
-function handPortY(){return 1523-156*UIZ-23.6*L.port.cfs}
+function handPortY(){/* 전투 중에는 내 체력 패널 위에 간격 막대가 붙어 패를 그만큼 내림 */return L.port.H-127-156*UIZ-23.6*L.port.cfs+(S.screen==='combat'&&S.C&&!S.C.over?36:0)}
 function openScreen(html,o={}){const sc=$('#screen');sc.hidden=false;sc.className=o.dim?'dim':'';sc.style.top=o.full?'0':'';sc.innerHTML=html;return sc}
 
 /* 1. 타이틀 */

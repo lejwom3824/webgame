@@ -23,7 +23,7 @@ function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;const o=L[S.
   bx.innerHTML=all.map((f,i)=>{if(f===C.E)return'';const pct=clamp(f.hp/f.maxHp*100,0,100),dead=!alive(f);
     return`<div class="ufoe${dead?' dead':''}" data-foe="${i}" role="button" tabindex="${dead?-1:0}" aria-label="${f.name} 상태창" style="left:${xs[i]-o.ew/2}px;top:${o.efeet-o.eh}px;width:${o.ew}px;height:${o.eh}px">
       <div class="uf-art">${foeArt(f)}</div>
-      <div class="uf-plate"><b>${f.name}<small>Lv ${f.lv}</small></b><span class="fhp"><i style="width:${pct}%"></i><em>${dead?(f.fled?'도망침':'쓰러짐'):`${Math.max(0,f.hp)} / ${f.maxHp}`}</em></span>${dead?'':`${foeOrbs(f)}${f.block?`<small>방어도 ${f.block}</small>`:''}`}</div></div>`}).join('');
+      <div class="uf-plate"><b>${f.name}<small>Lv ${f.lv}</small></b><span class="fhp"><i style="width:${pct}%"></i>${dead?'':costIn(f)}<em>${dead?(f.fled?'도망침':'쓰러짐'):`${Math.max(0,f.hp)} / ${f.maxHp}`}</em></span>${dead?'':`${f.block?`<small>방어도 ${f.block}</small>`:''}`}</div></div>`}).join('');
   /* 자리가 바뀐 적은 원래 자리에서 미끄러져 옴 */
   const slide=(el,dx)=>{if(!REDUCED&&dx&&Math.abs(dx)>2&&el.animate)el.animate({translate:[`${dx}px 0`,'0 0']},{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})};
   const nx=new Map();all.forEach((f,i)=>{nx.set(f,xs[i]);if(f===C.E)return;const el=bx.querySelector(`.ufoe[data-foe="${i}"]`);if(el&&px.has(f))slide(el,px.get(f)-xs[i])});
@@ -34,7 +34,7 @@ function renderFoeFigs(){const C=S.C,bx=$('#foefigs');if(!bx)return;const o=L[S.
 function renderFoeBar(){renderFoeFigs();const C=S.C,el=$('#foebar');if(!el)return;el.hidden=true;el.innerHTML='';return;const all=foes();if(!C||C.over||all.length<2||S.screen!=='combat'){el.hidden=true;el.innerHTML='';return}el.hidden=false;
   el.innerHTML=all.map((f,i)=>{const a=ACT[f.intent],dead=!alive(f);const pct=clamp(f.hp/f.maxHp*100,0,100);
     let iv='';if(!dead&&a){if(a.k==='atk'&&a.d&&a.d.length){const pv=C.E;C.E=f;const p=ePreview(a.d[0]);C.E=pv;iv=`${p.lo}~${p.hi}${a.d.length>1?`×${a.d.length}`:''} · ${p.ch}%`}else iv=a.k==='def'?'방어':a.k==='curse'?'저주':'기술'}
-    return`<button class="foe${f===C.E?' on':''}${dead?' dead':''}" data-foe="${i}" ${dead?'disabled':''}><b>${f.name}</b><span class="fhp"><i style="width:${pct}%"></i><em>${dead?(f.fled?'도망침':'쓰러짐'):`${Math.max(0,f.hp)} / ${f.maxHp}`}</em></span>${dead?'':`<small>${f.intent||''}${iv?` · ${iv}`:''} · 행동 ${f.early?'끝':f.ap}</small>`}${f===C.E&&!dead?'<i class="tg">대상</i>':''}</button>`}).join('');
+    return`<button class="foe${f===C.E?' on':''}${dead?' dead':''}" data-foe="${i}" ${dead?'disabled':''}><b>${f.name}</b><span class="fhp"><i style="width:${pct}%"></i>${dead?'':costIn(f)}<em>${dead?(f.fled?'도망침':'쓰러짐'):`${Math.max(0,f.hp)} / ${f.maxHp}`}</em></span>${dead?'':`<small>${f.intent||''}${iv?` · ${iv}`:''} · 행동 ${f.early?'끝':f.ap}</small>`}${f===C.E&&!dead?'<i class="tg">대상</i>':''}</button>`}).join('');
   el.querySelectorAll('[data-foe]').forEach(b=>b.onclick=e=>{e.stopPropagation();setTarget(all[+b.dataset.foe])})}
 function foeAt(x,y){const all=figFoes();if(all.length>1&&S.C){const inR=el=>{const rc=el.getBoundingClientRect();return x>=rc.left&&x<=rc.right&&y>=rc.top&&y<=rc.bottom};
     for(const b of document.querySelectorAll('#foefigs .ufoe:not(.dead)'))if(inR(b)){const f=all[+b.dataset.foe];return alive(f)?f:null}

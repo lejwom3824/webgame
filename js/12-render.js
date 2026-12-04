@@ -17,7 +17,7 @@ function renderTop(){
   const r=S.run;if(!r){tb.hidden=true;return}tb.hidden=false;
   const need=expNeed(r.lvl),pct=Math.round(r.exp/need*100);
   tb.innerHTML=`<div class="tb-l"><span class="logo">재의 미드가르드</span>${r.act===2?`<span class="tb-chip">2장 · <b>니다벨리르</b></span><span class="tb-chip">${r.dir?DIR2[r.dir].n+' · ':''}<b>${r.floor||0}</b>막</span>${r.hostile?'<span class="tb-chip" style="color:#ef9a8c">적대</span>':''}`:`<span class="tb-chip tb-ch"><b>1장 · 미드가르드</b></span><span class="tb-chip"><span class="tb-ticks" aria-hidden="true">${Array.from({length:ROWS},(_,i)=>`<i class="${i+1<r.floor?'on':i+1===r.floor?'now':''}${i+1===BOSS_ROW?' boss':''}"></i>`).join('')}</span><b>${r.floor}</b> / ${ROWS}막</span>`}</div>
-   <div class="tb-r"><span class="tb-chip">체력 <b>${Math.max(0,r.hp)}</b>/${r.maxHp}</span><span class="tb-chip"><b>${money(r.gold)}</b></span>
+   <div class="tb-r">${S.screen==='combat'?'':`<span class="tb-chip">체력 <b>${Math.max(0,r.hp)}</b>/${r.maxHp}</span>`}<span class="tb-chip"><b>${money(r.gold)}</b></span>
    <span class="tb-chip">${r.mode==='dain'?'<b style="color:#ef9a8c">다인모드</b>':`${r.mode==='thor'?'<b style="color:#a9cdea">묠니르</b> · ':r.mode==='odin'?'<b style="color:#a9c2d6">궁니르</b> · ':''}Lv <b>${r.lvl}</b><i class="xp" title="경험치 ${r.exp} / ${need}"><i style="width:${pct}%"></i></i>`}</span>
    ${['over','victory'].includes(S.screen)?'':'<button class="plate-btn" id="menuBtn" aria-label="메뉴">메뉴</button>'}</div>${S.screen==='combat'&&S.C?`<span class="tb-mid">${S.C.turn||1}턴</span>`:''}`;
   {const fight=S.screen==='combat',dl=dockEl('dockL'),dr=dockEl('dockR'),show=!['over','victory'].includes(S.screen);
@@ -119,7 +119,8 @@ function positionScene(){
   const o=L[S.orient],en=$('#enemy');
   /* 적은 그림의 바닥선에 발을 딛음 */
   const gnd=S.screen==='combat'&&S.bg==='view'?sceneGround():null;
-  o.efeet=(gnd?clamp(gnd,S.orient==='land'?560:560,S.orient==='land'?700:800):EFEET0[S.orient])-(S.orient==='port'?(UIZ-1)*180:0);
+  o.efeet=(gnd?clamp(gnd,S.orient==='land'?560:560,S.orient==='land'?700:800):EFEET0[S.orient])-(S.orient==='port'?(UIZ-1)*180-(L.port.H-1600)*.3:0);
+  if(S.orient==='port'){const ex=L.port.H-1600;o.eh=440+ex*.4;o.ew=Math.round(330*o.eh/440)}
   en.style.width=o.ew+'px';en.style.height=o.eh+'px';en.style.left=(o.ex-o.ew/2)+'px';en.style.top=(o.efeet-o.eh)+'px';
   const sp=$('#speech');
   if(S.orient==='land'){sp.style.left=(o.ex+o.ew/2+10)+'px';sp.style.top=Math.max(230,o.efeet-o.eh+60)+'px';sp.style.right='';sp.style.bottom=''}
@@ -172,8 +173,7 @@ function renderEnemy(){
   E.traits.forEach(t=>chips.push(`<span class="chip trait">${t}</span>`));
   const pct=clamp(E.hp/E.maxHp*100,0,100);
   const ep=$('#eplate');ep.innerHTML=`<div class="ename">${E.name}${E.sub?`<small>${E.sub}</small>`:''}<small>Lv ${E.lv}</small></div>
-    <div class="ebar${pct<=25?' low':''}"><i style="width:${pct}%"></i><span>${Math.max(0,E.hp)} / ${E.maxHp}</span>${E.block?`<b class="blk">${E.block}</b>`:''}</div>
-    ${foeOrbs(E)}`;if($('#echips'))$('#echips').innerHTML=chips.join('');
+    <div class="ebar${pct<=25?' low':''}"><i style="width:${pct}%"></i>${costIn(E)}<span>${Math.max(0,E.hp)} / ${E.maxHp}</span>${E.block?`<b class="blk">${E.block}</b>`:''}</div>`;if($('#echips'))$('#echips').innerHTML=chips.join('');
   requestAnimationFrame(()=>{const en=$('#enemy');if(en)en.style.setProperty('--ph',(ep.offsetHeight+14)+'px')});
   renderFoeBar();
 }
@@ -188,6 +188,9 @@ function renderPlayer(){
   if(C.sameN)chips.push(stChip('same',C.sameN,`${PTRAIT.same.n} ${C.sameN} · 위력 +${C.sameN*2}`));
   if(C.noHurtN)chips.push(stChip('noHurt',C.noHurtN,`${PTRAIT.noHurt.n} ${C.noHurtN} · 위력 +${C.noHurtN*2}`));
   if(C.focusT===C.turn&&C.focusP)chips.push(stChip('focus',`+${C.focusP}`,`${PTRAIT.focus.n} · 위력 +${C.focusP}`));
+  if(C.stopArm)chips.push(stChip('stopHere','+20',`${PTRAIT.stopHere.n} · 이번 턴 첫 공격 카드 위력 +20`));
+  if(C.gapArm)chips.push(stChip('gapSpot','+15',`${PTRAIT.gapSpot.n} · 다음 공격 카드 명중률 +15%p`));
+  if(C.learnArm)chips.push(stChip('learned','+50%',`${PTRAIT.learned.n} · 다음 방어 카드 방어도 +50%`));
   if(C.bashPend)chips.push(stChip('bash',`+${C.bashPend}`,`${PTRAIT.bash.n} · 첫 공격 위력 +${C.bashPend}`));
   if(leechOn())chips.push(stChip('leech','',PTRAIT.leech.n,'bad'));
   if(C.parryN)chips.push(stChip('parry',C.parryN,`흘려 베기 · 반격 ${C.parryN}`));
@@ -217,9 +220,9 @@ function renderPlayer(){
   if(C.talkDisc)chips.push(`<span class="chip good">해설 · 다음 카드 ${C.talkDisc}장 -1</span>`);if(C.thrown)chips.push(`<span class="chip brass">묠니르 던짐</span>`);
   if(dain){chips.push(`<span class="chip brass">섭취 ${C.eat}</span>`);if(berserk())chips.push(`<span class="chip bad">광전사-강화</span>`)}
   const pct=clamp(r.hp/r.maxHp*100,0,100);
-  $('#ppanel').innerHTML=`<div class="pp-name">${dain?'다인슬레이프':r.mode==='thor'?'묠니르 (토르)':r.mode==='odin'?'궁니르 (오딘)':'일반인'}<small>${dain?'Lv 1 고정':`Lv ${r.lvl}`}</small></div>
+  $('#ppanel').innerHTML=`${gapBarHTML()}<div class="pp-name">${dain?'다인슬레이프':r.mode==='thor'?'묠니르 (토르)':r.mode==='odin'?'궁니르 (오딘)':'일반인'}<small>${dain?'Lv 1 고정':`Lv ${r.lvl}`}</small></div>
     <div class="pp-hp"><div class="pbar${pct<=25?' low':''}"><i style="width:${pct}%"></i><span>${Math.max(0,r.hp)} / ${r.maxHp}</span></div></div>
-    <div class="pp-row">${dain?`<div class="orb blood" title="코스트 대신 체력을 소모해 카드를 사용함">포식</div>`:(C.maxE<=8?`<div class="orb eorbs" title="코스트 ${C.energy} / ${C.maxE}">${Array.from({length:Math.max(C.maxE,C.energy)},(_,k)=>`<i class="${k<C.energy?(k>=C.maxE?'on ex':'on'):''}"></i>`).join('')}</div>`:`<div class="orb" title="코스트">${C.energy}<small>/${C.maxE}</small></div>`)}
+    <div class="pp-row">${dain?`<div class="orb blood" title="코스트 대신 체력을 소모해 카드를 사용함">포식</div>`:(C.maxE<=8?`<div class="orb eorbs" title="코스트 ${C.energy} / ${C.maxE}">${Array.from({length:Math.max(C.maxE,C.energy)},(_,k)=>`<i class="${k<C.energy?(k>=C.maxE?'on ex':'on'):''}"></i>`).join('')}<b class="ecnt">코스트 ${C.energy} / ${C.maxE}</b></div>`:`<div class="orb" title="코스트">${C.energy}<small>/${C.maxE}</small></div>`)}
       <div class="shield${C.block?'':' zero'}"><b>${C.block}</b>방어도</div></div>
     ${chips.length?`<div class="chips">${chips.join('')}</div>`:''}`;
   {const pp=$('#ppanel');pp.onclick=e=>{if(e.target.closest('.chip'))return;openMePanel()}}
@@ -265,7 +268,7 @@ function openLog(){
 }
 /* 아픈건 싫어서: 어떤 방식이든 체력이 줄면 0 */
 function hurtWatch(){const C=S.C,r=S.run;if(!C||!r)return;if(C.hpSeen!=null&&r.hp<C.hpSeen){C.hurtR=true;if(C.noHurtN){C.noHurtN=0;clog(`${PTRAIT.noHurt.n}: 체력이 줄어 0`)}}C.hpSeen=r.hp}
-function renderCombat(){if(!S.C||S.screen!=='combat')return;hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();dainCheck()}
+function renderCombat(){if(!S.C||S.screen!=='combat')return;hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();dainCheck();try{gapRender()}catch(e){}}
 
 /* ================= hand ================= */
 const handEls=new Map();
@@ -402,7 +405,7 @@ function handPos(i,n){
   /* 겹친 카드 뭉치 — 부채꼴로 겹쳐 펼치고, 마우스를 올린 카드만 앞으로 나옴 */
   if(S.orient==='land'){
     const hw=760-(UIZ-1)*300,hc=800-(UIZ-1)*50,sp=n>1?Math.min(cw*.98,(hw-cw)/(n-1)):0,rr=Math.min(4,24/Math.max(1,n));
-    return{x:hc-cw/2+off*sp,y:o.H-ch*.92+off*off*2.2,r:off*rr};
+    return{x:hc-cw/2+off*sp,y:o.H-ch*1.12-12+off*off*2.2,r:off*rr};
   }
   const sp=n>1?Math.min(cw*.92,(860-cw)/(n-1)):0,rr=Math.min(5,30/Math.max(1,n));
   return{x:450-cw/2+off*sp,y:handPortY()+Math.min(60,off*off*3),r:off*rr};
@@ -542,7 +545,10 @@ function openList(title,cards,note,f='전체'){
 function closeModal(){const m=$('#modal'),fz=$('#fczoom');if(fz){fz.hidden=true;fz.innerHTML=''}m.hidden=true;m.innerHTML='';m.classList.remove('scn','scn-sky','scn-dark','scn-lite','side');document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));S.modalLock=false}
 
 /* 적 상태창 (V2.31.55.14) — 적을 누르면 림버스처럼 적이 옆으로 비켜서고 상태창이 열림 */
-function foeOrbs(f){if(f.noAct)return'';const pip=(n,m,cls)=>`<div class="or ${cls}">${[...Array(Math.max(0,m||0))].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}<b>${Math.max(0,n||0)} / ${m||0}</b></div>`;return`<div class="forbs">${pip(f.c,f.cMax,'c')}${pip(f.ap,f.apMax,'a')}</div>`}
+/* V2.39.86.27 적 행동 포인트·코스트를 크게 — 행동 포인트는 남은 수를 큰 숫자와 둥근 게이지로, 코스트는 큰 불씨 구슬과 숫자로 */
+function foeOrbs(f){if(f.noAct)return'';const ap=Math.max(0,f.ap||0),c=Math.max(0,f.c||0),cm=f.cMax||0,w=ap===1&&S.C&&S.C.phase==='player';
+  /* 행동 포인트는 바닥 블록과 간격 막대로 보임 — 여기는 코스트만 */
+  return`<div class="forbs2${w?' warn':''}"><div class="or c"><span class="pips">${[...Array(Math.max(cm,c))].map((_,i)=>`<i class="${i<c?'on':''}"></i>`).join('')}</span><span class="lb">코스트<small>${c} / ${cm}</small></span></div>${w?'<em class="apwarn">곧 행동</em>':''}</div>`}
 const FK_COL={atk:'#a8473b',def:'#3c6a96',sup:'#4c8442'};
 /* 적 상태창 (V2.39.84.23) — [카드] [패시브] 탭, 패의 카드를 누르면 가운데에 크게 */
 /* 적 카드 크게 보기 — 내 카드와 같은 틀, 앞면 = 짧은 효과와 기본 위력 범위, 뒷면 = 기믹과 조건, 궁극기는 금빛 테두리 */

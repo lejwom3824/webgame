@@ -3,11 +3,15 @@
 const foes=()=>{const C=S.C;if(!C)return[];return C.foes||(C.E?[C.E]:[])};
 const alive=f=>f&&f.hp>0&&!f.fled&&!f.dead;
 const liveFoes=()=>foes().filter(alive);
-async function withFoe(f,fn){const C=S.C,prev=C.E;C.E=f;renderCombat();
-  try{return await fn()}finally{if(S.C===C&&!C.over){C.E=alive(prev)?prev:(liveFoes()[0]||prev);renderCombat()}}}
+/* V2.39.86.27 적이 행동할 때 눈에 띄게 — 행동하는 적을 붉게 비추고 위에 띠를 띄움, 내 패는 어둡게 */
+function foeActOn(f){const C=S.C;stage.classList.add('foeact');let b=$('#actban');if(!b){b=document.createElement('div');b.id='actban';stage.appendChild(b)}
+  b.innerHTML=`<b>${f.name}</b><small>${C.apBurst?'행동 포인트 0 · 남은 코스트로 행동':'행동'}</small>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function foeActOff(){stage.classList.remove('foeact');const b=$('#actban');if(b)b.classList.remove('on')}
+async function withFoe(f,fn){const C=S.C,prev=C.E;C.E=f;renderCombat();foeActOn(f);
+  try{return await fn()}finally{foeActOff();if(S.C===C&&!C.over){C.E=alive(prev)?prev:(liveFoes()[0]||prev);renderCombat()}}}
 function setTarget(f){const C=S.C;if(!C||C.over||!alive(f))return;C.E=f;renderCombat()}
 /* 가중치: 고른 대상 외에 가장 가까운 인원부터 그 수만큼 함께 공격, 모자라면 남는 가중치 1당 +10% */
-function cardWeight(c){const id=c.id;let w=id==='t_thunder'?Math.max(0,liveFoes().reduce((a,f)=>a+(f.el||0),0)):id==='f_dae'?5:0;if(pt('wUp'))w+=2;if(pt('wDown'))w=Math.max(0,w-2);return w}
+function cardWeight(c){const id=c.id;let w=id==='t_thunder'?Math.max(0,liveFoes().reduce((a,f)=>a+(f.el||0),0)):id==='f_dae'?5:0;return w}
 function weightTargets(c){const C=S.C,w=cardWeight(c);if(!w)return{tg:[C.E],wb:0};
   const others=liveFoes().filter(f=>f!==C.E),tg=[C.E,...others.slice(0,w)];return{tg,wb:Math.max(0,w-others.length)}}
 /* 적 그림 — 2장 공방 사람 · 경비원 · 공무원 (임시 실루엣) */
@@ -278,3 +282,6 @@ function fleeResolve(){const C=S.C;if(!C.fleeTry)return false;C.fleeTry=false;co
 const diffEm=()=>{const D=CDIFF[(S.run&&S.run.diff)||'easy'];return D?D.em:1};
 const diffGm=()=>{const D=CDIFF[(S.run&&S.run.diff)||'easy'];return D?D.gm:1};
 
+
+/* V2.39.86.27 카드를 낼 때마다 적 행동 포인트 칸이 번쩍이며 -1 */
+function apDropFx(){if(REDUCED)return;for(const g of document.querySelectorAll('#eplate .forbs2 .or.a,#foefigs .ufoe:not(.dead) .forbs2 .or.a')){g.classList.remove('drop');void g.offsetWidth;g.classList.add('drop');const m=document.createElement('span');m.className='apminus';m.textContent='-1';g.appendChild(m);setTimeout(()=>m.remove(),800)}}

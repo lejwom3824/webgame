@@ -2,7 +2,7 @@
 /* ================= layout ================= */
 const L={
   land:{W:1600,H:900,cfs:11.5,dropY:600,ex:800,efeet:560,ew:290,eh:380,horizon:470},
-  port:{W:900,H:1600,cfs:12.5,dropY:1040,ex:450,efeet:700,ew:330,eh:440,horizon:560},
+  port:{W:900,H:1600,cfs:15,dropY:1040,ex:450,efeet:700,ew:330,eh:440,horizon:560},
 };
 const S={orient:'land',scale:1,screen:'title',run:null,C:null,H:null,busy:false,bg:'tree',titleMenu:false,ap:null};
 const stage=$('#stage'),box=$('#box');
@@ -12,11 +12,16 @@ function fit(){
   const aw=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   const ah=w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   const o=aw>=ah?'land':'port';
+  /* V2.39.86.27 세로 화면은 폰 비율에 맞춰 높이를 늘려 화면을 꽉 채움 (1600~2000) */
+  const pH0=L.port.H;if(o==='port')L.port.H=Math.round(Math.min(2000,Math.max(1600,900*ah/aw)));
   const {W,H}=L[o];const s=Math.min(aw/W,ah/H);
+  stage.style.height=o==='port'?H+'px':'';stage.style.setProperty('--ph',(o==='port'?H-1600:0)+'px');
   box.style.width=Math.floor(W*s)+'px';box.style.height=Math.floor(H*s)+'px';
   stage.style.transform=`scale(${s})`;S.scale=s;
   if(o!==S.orient){S.orient=o;stage.className=o;paintBG();rerender();}
+  else if(o==='port'&&L.port.H!==pH0){paintBG();rerender()}
 }
+addEventListener('load',()=>{try{fit()}catch(e){}});
 function stageXY(e){const r=box.getBoundingClientRect();return{x:(e.clientX-r.left)/S.scale,y:(e.clientY-r.top)/S.scale}}
 
 /* ================= background (미드가르드) ================= */
@@ -418,8 +423,10 @@ function introFilm(cv, done, titleLoop) {
   return finish;
 }
 let titleStop=null;
+/* 시작 화면 그림 (V2.39.86.27) — 이전 움직이는 장면은 뺌, 새 그림이 오면 TITLE_IMG에 경로를 넣음 */
+const TITLE_IMG='';
 function startTitleScene(){if($('#introFilm'))return;const st=$('#stage'),ov=document.createElement('div');ov.id='introFilm';ov.className='tscene';ov.style.pointerEvents='none';
-  ov.innerHTML='<canvas width="1600" height="900" aria-label="세계수의 가지를 내려다보는 시작 화면"></canvas>';st.appendChild(ov);viewFor('title');titleStop=introFilm(ov.querySelector('canvas'),null,true)}
+  ov.innerHTML=TITLE_IMG?`<img class="ttl-img" alt="시작 화면" src="${TITLE_IMG}">`:'';st.appendChild(ov);viewFor('title');titleStop=null}
 function endTitleScene(){if(titleStop){titleStop();titleStop=null}const o=$('#introFilm');if(o)o.remove()}
 function drawIntro(g,t,W,H){
   const I=VIEW.intro,el=t-I.t0,n=INTRO_SEQ.length,total=n*INTRO_SEG;
@@ -484,7 +491,6 @@ const PTRAIT={
   vulnOn:{n:'취약 부여 효과',t:'공격 적중 시 대상에게 취약 1 부여',c:2},
   elOn:{n:'전격 부여',t:'공격 적중 시 대상에게 전격 3 부여',c:4,hide:1},
   burnOn:{n:'소각 부여',t:'공격 적중 시 대상에게 소각 5 부여',c:3,hide:1},
-  wUp:{n:'가중치 증가 효과',t:'가중치 +2',c:1},
   killHeal:{n:'섭취',t:'적 처치 시 체력 5% 회복',c:1},
   fresh:{n:'새로운 카드는 언제나 환영이야',t:'직전 카드와 다른 카드를 낼 때마다 공격 위력 +2, 최대 10중첩, 같은 카드를 내면 0',c:2},
   same:{n:'똑같은 카드는 언제나 환영이야',t:'직전 카드와 같은 카드를 낼 때마다 공격 위력 +2, 최대 10중첩, 다른 카드를 내면 0',c:3},
@@ -497,27 +503,34 @@ const PTRAIT={
   heavy:{n:'헤비급',t:'카드 보관함 10장당 최대 체력 +5%, 최대 +25%',c:1},
   empty:{n:'아무것도',t:'턴 종료 시 패가 0장이면 다음 턴 코스트 +1',c:1},
   focus:{n:'선택과 집중',t:'카드를 버릴 때마다 이번 턴 공격 위력 +5',c:1},
+  /* V2.39.86.27 새 특성 */
+  proud:{n:'당당',t:'기본 코스트 +1',c:4},
+  keepUp:{n:'따라올수있겠나',t:'기본 드로우 +1',c:3},
+  stopHere:{n:'여기까지만',t:'코스트를 1 이상 남기고 턴을 종료하면 다음 턴 첫 공격 카드의 공격 위력 +20, 남긴 코스트가 많아도 동일',c:1},
+  climax:{n:'점층법',t:'직전에 사용한 카드보다 코스트가 높은 카드를 사용하면 그 카드의 공격 위력 +15',c:2},
+  gapSpot:{n:'빈틈 포착',t:'적의 공격을 회피하면 다음 공격 카드의 명중률 +15%p, 발동하면 소모, 중첩되지 않음',c:2},
+  impro:{n:'임기응변',t:'한 턴에 공격 카드와 방어 카드를 모두 사용하면 드로우 1, 턴당 1회',c:2},
+  myTurn:{n:'아직 내 차례야',t:'적 행동 포인트를 1에서 0으로 만든 공격이 적중하면 코스트 1 회복, 턴당 1회',c:3},
+  learned:{n:'몸으로 배웠다',t:'적의 공격으로 체력이 줄면 다음에 사용하는 방어 카드의 방어도 획득량 +50%, 중첩되지 않음',c:1},
+  stillGood:{n:'아직 쓸 만해',t:'전투당 처음으로 체력이 25% 이하가 되면 즉시 코스트 +1, 드로우 1',c:1},
   atkDown:{n:'공격 약화',t:'공격 주사위 피해량 -20%',c:-3,hide:1},
   dmgDown:{n:'피해 감소',t:'최종 피해량 -20%',c:-3,hide:1},
-  accDown:{n:'난시',t:'명중률 -10%p',c:-2},
-  evaDown:{n:'따라오지 못하는 몸',t:'회피 -10%p',c:-3},
+  accDown:{n:'못 맞추겠어.',t:'명중률 -10%p',c:-2},
+  evaDown:{n:'이게 왜맞아',t:'회피 -10%p',c:-3},
   defDown:{n:'병약',t:'방어도 획득량 -25%',c:-1},
-  selfVuln:{n:'자책',t:'매턴 자신에게 취약 1 부여',c:-2},
-  selfWeak:{n:'자기 혐오',t:'매턴 자신에게 약화 1 부여',c:-2},
-  hpCost:{n:'자해',t:'카드 사용 시 최대 체력의 2% 소모',c:-3},
-  costUp:{n:'멍청이',t:'카드 사용 코스트 +1',c:-7},
-  drawDown:{n:'바보',t:'드로우 카드의 드로우 -1',c:-1},
-  seal:{n:'스스로와의 약속',t:'카드 사용 후 1턴 동안 해당 카드 봉인',c:-2},
   brand:{n:'낙인',t:'카드를 사용할 때마다 체력 3 감소',c:-3,hide:1},
-  burnBack:{n:'3도화상',t:'매턴 자신에게 소각 5 부여',c:-3},
-  elBack:{n:'감전',t:'매턴 자신에게 전격 3 부여',c:-3},
-  wDown:{n:'가중치 감소',t:'가중치 -2',c:-3,hide:1},
-  badRoll:{n:'불운',t:'공격 주사위 결과를 불리하게 변경',c:-1},
-  exhAll:{n:'최악의 질병 5위',t:'사용 후 이번 전투 동안 덱에서 제외',c:-4},
   blockDebt:{n:'방어도 감소',t:'전투 시작 시 방어도 -5',c:-2,hide:1},
   hpDown:{n:'낙상 사고',t:'최대 체력 -10%',c:-2},
   healDown:{n:'혈우병',t:'회복 효과 -25%',c:-1},
   penDraw:{n:'패널티 드로우',t:'턴 종료 시 패에서 카드 1장 추가로 버림',c:-3,hide:1},
+  dull:{n:'허당',t:'기본 코스트 -1',c:-4},
+  lagBehind:{n:'못따라가겠다',t:'기본 드로우 -1',c:-3},
+  greed:{n:'과욕',t:'자신의 턴에 네 번째로 사용하는 카드부터 사용할 때마다 최대 체력의 2% 소모',c:-2},
+  unready:{n:'준비 부족',t:'전투 첫 턴의 드로우 -2',c:-1},
+  hurry:{n:'빨리빨리',t:'자신의 턴에 처음 사용하는 공격 카드의 명중률 -15%p',c:-1},
+  picky:{n:'편식',t:'한 턴에 서로 다른 카드를 네 종류 이상 사용하면 다음 턴 드로우 -1, 턴당 1회',c:-2},
+  glass:{n:'유리 방패',t:'방어도가 남은 상태로 적에게 공격받으면 그 공격 처리 후 남은 방어도가 절반으로 감소',c:-2},
+  emptyFear:{n:'빈손 공포증',t:'턴 종료 시 손에 카드가 없으면 다음 턴 드로우 -1',c:-1},
   pacifist:{n:'평화주의자',t:'최종 피해량 -50%',c:-10},
 };
 /* V2.37.78.22: 특성끼리 함께 고르는 제한 없음 */

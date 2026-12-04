@@ -63,6 +63,9 @@ const chipText=c=>c.dataset.full||c.textContent.trim();
 /* ================= 상태 아이콘 (V2.39.83.23) — 키워드가 아닌 내 상태(특성 중첩 · 고유 패시브 · 단련 등)를 글 대신 그림 + 숫자로
    이름과 설명은 칩을 누르면 뜨는 설명창 (data-full) */
 const ST_SVG={
+  stopHere:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  gapSpot:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle class="f" cx="12" cy="12" r="2.6"/>',
+  learned:'<path d="M12 3l7 2.6V11c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V5.6z"/><path d="M12 8v7M8.5 11.5h7"/>',
  eva:'<path d="M5 19c3-1 5-4 6-8s3-6 6-6"/><path d="M14 5h4v4"/><path d="M3 12h3M4 16h3"/>',
  fresh:'<rect x="3" y="5" width="9" height="13" rx="1.5"/><rect x="12" y="6" width="9" height="13" rx="1.5" transform="rotate(10 16.5 12.5)"/><path d="M7.5 9.5v4M5.5 11.5h4"/>',
  same:'<rect x="4" y="4" width="10" height="14" rx="1.5"/><rect x="9" y="7" width="10" height="14" rx="1.5"/><path d="M12 12h4M12 15h4"/>',
