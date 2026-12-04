@@ -147,33 +147,10 @@ function renderEnemy(){
   if(art.dataset.k!==E.key){art.dataset.k=E.key;art.classList.toggle('still',false);art.innerHTML=false?`<div class="bwrap"><img class="bbody" alt="${E.name}" src="${BISHOP_BODY}"><img class="bface" alt="" src="${BISHOP_FACE.neutral}" data-f="neutral"></div>`:ENEMY_IMG[E.key]?imgArt(E.key,E.name):(ENEMY_SVG[ENEMY[E.key].art]||a2SVG(ENEMY[E.key].art))}
   bishopFace();
   $('#intent').innerHTML='';
-  const chips=[];
-  if(E.block)chips.push(kwChip('block',E.block,`방어도 ${E.block}`));
-  if(E.evaB)chips.push(`<span class="chip">회피 +${E.evaB}</span>`);
-  if(E.weak)chips.push(kwChip('frail',E.weak,`허약 ${E.weak}`));
-  if(E.vuln)chips.push(kwChip('vuln',E.vuln,`취약 ${E.vuln}`));
-  if(E.pmk&&E.pmk.lv)chips.push(kwMark('foe:'+foes().indexOf(E),E.pmk.lv,`표식${ROMAN[E.pmk.lv]} · 받는 데미지 +${E.pmk.lv*10}%${E.pmk.lock>=S.C.turn?' · 유지':''}`));if(pExpo(E))chips.push(kwChip('expose','','약점 노출'));
-  if(E.el)chips.push(kwChip('shock',E.el,`전격 ${E.el}`));
-  if(E.burn)chips.push(kwChip('burn',E.burn,`소각 ${E.burn}`));
-  if(E.frost)chips.push(kwChip('cool','','냉매 · 명중 -20'));
-  if(E.revenge)chips.push(`<span class="chip">복수심 +${E.revenge}</span>`);
-  if(E.steam)chips.push(kwChip('steam',E.steam,`증기 ${E.steam}`));if(E.heat)chips.push(kwChip('heat',E.heat,`열기 ${E.heat}`));
-  if(E.cool)chips.push(kwChip('cool',E.cool,`냉매 ${E.cool}`));if(E.frozen||E.frozeSkip)chips.push(kwChip('freeze','','냉동 — 다음 행동 불가'));if(E.crack)chips.push(kwChip('crack',E.crack,`깨짐 ${E.crack}단계`));
-  if(E.food)chips.push(`<span class="chip brass">먹기 ${E.food}${E.full?' · 배부름':''}${E.sat?` · 포화 ${E.sat}`:''}</span>`);
-  if(E.art)chips.push(kwChip('art',E.art,`예술적 감각 ${E.art}`));if(E.wipT!=null)chips.push(kwChip('workPrep','','작품 준비'));if(E.done)chips.push(kwChip('work','','작품-완성 · 위력 +200%'));if(E.stun)chips.push(`<span class="chip good">말문이 막힘 · 다음 행동 취소</span>`);if(E.rage)chips.push(`<span class="chip bad">분노 · 위력 +${Math.round((E.rage-1)*100)}%</span>`);
-  if(E.mark)chips.push(`<span class="chip bad">궁니르-명중 ${E.mark}</span>`);
-  if(E.para)chips.push(kwChip('numb','','마비 · 명중 -10'));
-  if(E.key==='clerk'&&E.phase===2)chips.push(`<span class="chip brass">페이즈 2</span>`);
-  if(E.knight&&E.hurtT===C.turn)chips.push(`<span class="chip bad">원호 방어만</span>`);
-  if(E.boss){chips.push(`<span class="chip brass">페이즈 ${E.phase} · ${['','정화','단죄','번제화'][E.phase]}</span>`);
-    if(knAlive(E).length)chips.push(`<span class="chip good">에인헤랴르 ${knAlive(E).length} · 새겨진 본능-보호</span>`);
-    if(E.pendPhase)chips.push(`<span class="chip bad">페이즈 ${E.pendPhase} 준비</span>`);
-    if(E.human)chips.push(`<span class="chip">인간의 몸 명중 -${E.human*5}</span>`);
-}
-  E.traits.forEach(t=>chips.push(`<span class="chip trait">${t}</span>`));
+  const chips=foeChipsOf(E);
   const pct=clamp(E.hp/E.maxHp*100,0,100);
   const ep=$('#eplate');ep.innerHTML=`<div class="ename">${E.name}${E.sub?`<small>${E.sub}</small>`:''}<small>Lv ${E.lv}</small></div>
-    <div class="ebar${pct<=25?' low':''}"><i style="width:${pct}%"></i>${costIn(E)}<span>${Math.max(0,E.hp)} / ${E.maxHp}</span>${E.block?`<b class="blk">${E.block}</b>`:''}</div>`;if($('#echips'))$('#echips').innerHTML=chips.join('');
+    <div class="ebar${pct<=25?' low':''}"><i style="width:${pct}%"></i>${costIn(E)}<span>${Math.max(0,E.hp)} / ${E.maxHp}</span>${E.block?`<b class="blk">${E.block}</b>`:''}</div><div id="echips" class="chips uchips">${chips.join('')}</div>`;
   requestAnimationFrame(()=>{const en=$('#enemy');if(en)en.style.setProperty('--ph',(ep.offsetHeight+14)+'px')});
   renderFoeBar();
 }
@@ -620,3 +597,30 @@ addEventListener('keydown',e=>{
 /* V2.39.85.24 상태창은 다른 조작을 하면 자동으로 닫힘 */
 document.addEventListener('pointerdown',e=>{const m=$('#modal');if(!m||m.hidden||!m.classList.contains('side')||S.modalLock||(S.tb&&!S.tb.paused))return;
   const t=e.target;if(t&&t.closest&&(t.closest('.fpanel')||t.closest('#fczoom')))return;closeModal()},true);
+
+function foeChipsOf(E){const C=S.C;
+  const chips=[];
+  if(E.block)chips.push(kwChip('block',E.block,`방어도 ${E.block}`));
+  if(E.evaB)chips.push(`<span class="chip">회피 +${E.evaB}</span>`);
+  if(E.weak)chips.push(kwChip('frail',E.weak,`허약 ${E.weak}`));
+  if(E.vuln)chips.push(kwChip('vuln',E.vuln,`취약 ${E.vuln}`));
+  if(E.pmk&&E.pmk.lv)chips.push(kwMark('foe:'+foes().indexOf(E),E.pmk.lv,`표식${ROMAN[E.pmk.lv]} · 받는 데미지 +${E.pmk.lv*10}%${E.pmk.lock>=S.C.turn?' · 유지':''}`));if(pExpo(E))chips.push(kwChip('expose','','약점 노출'));
+  if(E.el)chips.push(kwChip('shock',E.el,`전격 ${E.el}`));
+  if(E.burn)chips.push(kwChip('burn',E.burn,`소각 ${E.burn}`));
+  if(E.frost)chips.push(kwChip('cool','','냉매 · 명중 -20'));
+  if(E.revenge)chips.push(`<span class="chip">복수심 +${E.revenge}</span>`);
+  if(E.steam)chips.push(kwChip('steam',E.steam,`증기 ${E.steam}`));if(E.heat)chips.push(kwChip('heat',E.heat,`열기 ${E.heat}`));
+  if(E.cool)chips.push(kwChip('cool',E.cool,`냉매 ${E.cool}`));if(E.frozen||E.frozeSkip)chips.push(kwChip('freeze','','냉동 — 다음 행동 불가'));if(E.crack)chips.push(kwChip('crack',E.crack,`깨짐 ${E.crack}단계`));
+  if(E.food)chips.push(`<span class="chip brass">먹기 ${E.food}${E.full?' · 배부름':''}${E.sat?` · 포화 ${E.sat}`:''}</span>`);
+  if(E.art)chips.push(kwChip('art',E.art,`예술적 감각 ${E.art}`));if(E.wipT!=null)chips.push(kwChip('workPrep','','작품 준비'));if(E.done)chips.push(kwChip('work','','작품-완성 · 위력 +200%'));if(E.stun)chips.push(`<span class="chip good">말문이 막힘 · 다음 행동 취소</span>`);if(E.rage)chips.push(`<span class="chip bad">분노 · 위력 +${Math.round((E.rage-1)*100)}%</span>`);
+  if(E.mark)chips.push(`<span class="chip bad">궁니르-명중 ${E.mark}</span>`);
+  if(E.para)chips.push(kwChip('numb','','마비 · 명중 -10'));
+  if(E.key==='clerk'&&E.phase===2)chips.push(`<span class="chip brass">페이즈 2</span>`);
+  if(E.knight&&E.hurtT===C.turn)chips.push(`<span class="chip bad">원호 방어만</span>`);
+  if(E.boss){chips.push(`<span class="chip brass">페이즈 ${E.phase} · ${['','정화','단죄','번제화'][E.phase]}</span>`);
+    if(knAlive(E).length)chips.push(`<span class="chip good">에인헤랴르 ${knAlive(E).length} · 새겨진 본능-보호</span>`);
+    if(E.pendPhase)chips.push(`<span class="chip bad">페이즈 ${E.pendPhase} 준비</span>`);
+    if(E.human)chips.push(`<span class="chip">인간의 몸 명중 -${E.human*5}</span>`);
+}
+  E.traits.forEach(t=>chips.push(`<span class="chip trait">${t}</span>`));
+  return chips}
