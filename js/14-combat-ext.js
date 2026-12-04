@@ -10,10 +10,13 @@ function foeActOff(){stage.classList.remove('foeact');const b=$('#actban');if(b)
 async function withFoe(f,fn){const C=S.C,prev=C.E;C.E=f;renderCombat();foeActOn(f);
   try{return await fn()}finally{foeActOff();if(S.C===C&&!C.over){C.E=alive(prev)?prev:(liveFoes()[0]||prev);renderCombat()}}}
 function setTarget(f){const C=S.C;if(!C||C.over||!alive(f))return;C.E=f;renderCombat()}
-/* 가중치: 고른 대상 외에 가장 가까운 인원부터 그 수만큼 함께 공격, 모자라면 남는 가중치 1당 +10% */
+/* 가중치 (V2.39.89.29): 고른 대상 외에 가장 가까운 인원부터 그 수만큼 함께 공격, 모자라면 남는 가중치 1당 +10%
+   개별 가중치 = 한 명씩 차례로(주사위·연출 따로) / 광역 가중치 = 한 번의 공격으로 동시에(주사위 한 번, 연출 한 번, 적중·방어는 적마다)
+   대절단 = 광역 가중치 5 */
+const AREA_W=new Set(['f_dae']);
 function cardWeight(c){const id=c.id;let w=id==='t_thunder'?Math.max(0,liveFoes().reduce((a,f)=>a+(f.el||0),0)):id==='f_dae'?5:0;return w}
-function weightTargets(c){const C=S.C,w=cardWeight(c);if(!w)return{tg:[C.E],wb:0};
-  const others=liveFoes().filter(f=>f!==C.E),tg=[C.E,...others.slice(0,w)];return{tg,wb:Math.max(0,w-others.length)}}
+function weightTargets(c){const C=S.C,w=cardWeight(c);if(!w)return{tg:[C.E],wb:0,area:false};
+  const others=liveFoes().filter(f=>f!==C.E),tg=[C.E,...others.slice(0,w)];return{tg,wb:Math.max(0,w-others.length),area:AREA_W.has(c.id)&&tg.length>1}}
 /* 적 그림 — 2장 공방 사람 · 경비원 · 공무원 (임시 실루엣) */
 function a2SVG(art){
   const col={w_stein:'#b9703f',w_kriv:'#7fb0d6',w_remi:'#c9a35c',w_krim:'#a57fc9',w_ash:'#d6c27a',poor:'#7a746a',e_exam:'#b8b0a0',e_guard:'#5d7389',clerk:'#9a8a6a',surt:'#e0582c'}[art]||'#888';
