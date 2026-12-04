@@ -70,11 +70,11 @@ function blueWash(){if(REDUCED)return;const st=$('#stage');if(!st)return;const d
    채워진 구슬 = 남은 코스트, 어두운 구슬 = 쓴 코스트, 최대 7 이상은 숫자
    카드를 내면 쓴 만큼 구슬이 꺼지고 "−n · 카드 이름"이 바 위에 뜸 */
 function costIn(f){if(!f||f.noAct||!(f.cMax>0))return'';const c=Math.max(0,f.c||0),cm=f.cMax,sp=f._spent&&Date.now()-f._spent.t<900?f._spent:null;
-  if(Math.max(c,cm)>6)return`<div class="ecost num" title="코스트 ${c} / ${cm}"><b class="cp on"></b><b class="cn">${c}<small>/${cm}</small></b></div>`;
-  return`<div class="ecost" title="코스트 ${c} / ${cm}">${[...Array(Math.max(c,cm))].map((_,i)=>`<b class="cp${i<c?' on':''}${sp&&i>=sp.to&&i<sp.from?' gone':''}"></b>`).join('')}</div>`}
+  if(Math.max(c,cm)>6)return`<div class="ecost num" title="불씨 ${c} / ${cm}"><b class="cp on"></b><b class="cn">${c}<small>/${cm}</small></b></div>`;
+  return`<div class="ecost" title="불씨 ${c} / ${cm}">${[...Array(Math.max(c,cm))].map((_,i)=>`<b class="cp${i<c?' on':''}${sp&&i>=sp.to&&i<sp.from?' gone':''}"></b>`).join('')}</div>`}
 function costBarOf(f){const C=S.C;if(!C)return null;if(f===C.E)return document.querySelector('#eplate .ebar');const i=figFoes().indexOf(f);return document.querySelector(`#foefigs .ufoe[data-foe="${i}"] .fhp`)}
 function costSpendFx(f){const sp=f&&f._spent;if(!sp||sp.from===sp.to)return;const bar=costBarOf(f),st=$('#stage');if(!bar||!st)return;
   const o=st.getBoundingClientRect(),b=bar.getBoundingClientRect(),sc=S.scale||1,d=document.createElement('div');d.className='cspend';
-  d.innerHTML=`<b>코스트 −${sp.from-sp.to}</b><span>${sp.n}</span>`;d.style.left=((b.left-o.left)/sc)+'px';d.style.top=((b.top-o.top)/sc-6)+'px';st.appendChild(d);
+  d.innerHTML=`<b>불씨 −${sp.from-sp.to}</b><span>${sp.n}</span>`;d.style.left=((b.left-o.left)/sc)+'px';d.style.top=((b.top-o.top)/sc-6)+'px';st.appendChild(d);
   const kill=()=>d.remove();if(REDUCED){setTimeout(kill,1400);return}
   d.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(-100%)',offset:.15},{opacity:1,transform:'translateY(-100%)',offset:.8},{opacity:0,transform:'translateY(calc(-100% - 10px))'}],{duration:1500,easing:'ease-out'}).onfinish=kill}

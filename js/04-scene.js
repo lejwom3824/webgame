@@ -495,24 +495,24 @@ const PTRAIT={
   fresh:{n:'새로운 카드는 언제나 환영이야',t:'직전 카드와 다른 카드를 낼 때마다 공격 위력 +2, 최대 10중첩, 같은 카드를 내면 0',c:2},
   same:{n:'똑같은 카드는 언제나 환영이야',t:'직전 카드와 같은 카드를 낼 때마다 공격 위력 +2, 최대 10중첩, 다른 카드를 내면 0',c:3},
   noHurt:{n:'아픈건 싫어서',t:'체력이 줄지 않은 턴마다 공격 위력 +2, 최대 10중첩, 체력이 줄면 0',c:1},
-  offbeat:{n:'엇박타기',t:'턴의 첫 카드는 적 행동 포인트를 깎지 않음',c:2},
-  dbl:{n:'묻고 더블로',t:'적 행동 포인트가 1일 때 낸 방어 카드의 방어도 2배',c:2},
+  offbeat:{n:'엇박타기',t:'턴의 첫 카드는 적 남은 거리를 줄이지 않음',c:2},
+  dbl:{n:'묻고 더블로',t:'적 남은 거리가 1일 때 낸 방어 카드의 방어도 2배',c:2},
   bash:{n:'실드로 패기',t:'턴 시작 시 남은 방어도의 50%만큼 이번 턴 첫 공격 카드의 공격 위력 증가',c:2},
-  dodgeE:{n:'피했죠?',t:'회피 성공 시 다음 턴 코스트 +1, 최대 +1',c:3},
+  dodgeE:{n:'피했죠?',t:'회피 성공 시 다음 턴 불씨 +1, 최대 +1',c:3},
   light:{n:'라이트급',t:'덱이 10장 이하면 턴 시작 드로우 +1',c:2},
   heavy:{n:'헤비급',t:'카드 보관함 10장당 최대 체력 +5%, 최대 +25%',c:1},
-  empty:{n:'아무것도',t:'턴 종료 시 패가 0장이면 다음 턴 코스트 +1',c:1},
+  empty:{n:'아무것도',t:'턴 종료 시 패가 0장이면 다음 턴 불씨 +1',c:1},
   focus:{n:'선택과 집중',t:'카드를 버릴 때마다 이번 턴 공격 위력 +5',c:1},
   /* V2.39.86.27 새 특성 */
-  proud:{n:'당당',t:'기본 코스트 +1',c:4},
+  proud:{n:'당당',t:'기본 불씨 +1',c:4},
   keepUp:{n:'따라올수있겠나',t:'기본 드로우 +1',c:3},
-  stopHere:{n:'여기까지만',t:'코스트를 1 이상 남기고 턴을 종료하면 다음 턴 첫 공격 카드의 공격 위력 +20, 남긴 코스트가 많아도 동일',c:1},
-  climax:{n:'점층법',t:'직전에 사용한 카드보다 코스트가 높은 카드를 사용하면 그 카드의 공격 위력 +15',c:2},
+  stopHere:{n:'여기까지만',t:'불씨를 1 이상 남기고 턴을 종료하면 다음 턴 첫 공격 카드의 공격 위력 +20, 남긴 불씨가 많아도 동일',c:1},
+  climax:{n:'점층법',t:'직전에 사용한 카드보다 불씨가 높은 카드를 사용하면 그 카드의 공격 위력 +15',c:2},
   gapSpot:{n:'빈틈 포착',t:'적의 공격을 회피하면 다음 공격 카드의 명중률 +15%p, 발동하면 소모, 중첩되지 않음',c:2},
   impro:{n:'임기응변',t:'한 턴에 공격 카드와 방어 카드를 모두 사용하면 드로우 1, 턴당 1회',c:2},
-  myTurn:{n:'아직 내 차례야',t:'적 행동 포인트를 1에서 0으로 만든 공격이 적중하면 코스트 1 회복, 턴당 1회',c:3},
+  myTurn:{n:'아직 내 차례야',t:'적 남은 거리를 1에서 0으로 만든 공격이 적중하면 불씨 1 회복, 턴당 1회',c:3},
   learned:{n:'몸으로 배웠다',t:'적의 공격으로 체력이 줄면 다음에 사용하는 방어 카드의 방어도 획득량 +50%, 중첩되지 않음',c:1},
-  stillGood:{n:'아직 쓸 만해',t:'전투당 처음으로 체력이 25% 이하가 되면 즉시 코스트 +1, 드로우 1',c:1},
+  stillGood:{n:'아직 쓸 만해',t:'전투당 처음으로 체력이 25% 이하가 되면 즉시 불씨 +1, 드로우 1',c:1},
   atkDown:{n:'공격 약화',t:'공격 주사위 피해량 -20%',c:-3,hide:1},
   dmgDown:{n:'피해 감소',t:'최종 피해량 -20%',c:-3,hide:1},
   accDown:{n:'못 맞추겠어.',t:'명중률 -10%p',c:-2},
@@ -523,7 +523,7 @@ const PTRAIT={
   hpDown:{n:'낙상 사고',t:'최대 체력 -10%',c:-2},
   healDown:{n:'혈우병',t:'회복 효과 -25%',c:-1},
   penDraw:{n:'패널티 드로우',t:'턴 종료 시 패에서 카드 1장 추가로 버림',c:-3,hide:1},
-  dull:{n:'허당',t:'기본 코스트 -1',c:-4},
+  dull:{n:'허당',t:'기본 불씨 -1',c:-4},
   lagBehind:{n:'못따라가겠다',t:'기본 드로우 -1',c:-3},
   greed:{n:'과욕',t:'자신의 턴에 네 번째로 사용하는 카드부터 사용할 때마다 최대 체력의 2% 소모',c:-2},
   unready:{n:'준비 부족',t:'전투 첫 턴의 드로우 -2',c:-1},
@@ -568,7 +568,7 @@ function openDeckEditor(deck,onDone){
   const draw=()=>{const tot=Object.values(ed.cnt).reduce((a,b)=>a+b,0);
     m.hidden=false;m.innerHTML=`<div class="panel deckpanel" style="width:min(1100px,100%)"><div class="maphead"><div><div class="psub">시작 덱 만들기 · 일반 카드 최대 ${DECK_SIZE}장</div><div class="ptitle">덱 고르기</div></div><button class="btn-ghost" id="dkClose">닫기</button></div>
       <label class="dkname"><span>덱 이름</span><input id="dkName" maxlength="16" value="${ed.name.replace(/"/g,'&quot;')}"></label>
-      <div class="dkgrid">${DECK_POOL.map(id=>{const n=ed.cnt[id]||0;return`<div class="dkrow${n?' on':''}"><button class="dkcard" data-see="${id}"><b>${CARDS[id].name}</b><span>${CARDS[id].cost??''}코스트 · ${CARDS[id].text.split('\n')[0]}</span></button>
+      <div class="dkgrid">${DECK_POOL.map(id=>{const n=ed.cnt[id]||0;return`<div class="dkrow${n?' on':''}"><button class="dkcard" data-see="${id}"><b>${CARDS[id].name}</b><span>${CARDS[id].cost??''}불씨 · ${CARDS[id].text.split('\n')[0]}</span></button>
         <div class="dkn"><button class="plate-btn" data-dec="${id}" ${n?'':'disabled'} aria-label="${CARDS[id].name} 한 장 빼기">−</button><b>${n}</b><button class="plate-btn" data-inc="${id}" ${tot>=DECK_SIZE?'disabled':''} aria-label="${CARDS[id].name} 한 장 넣기">+</button></div></div>`}).join('')}</div>
       <div class="ap-bottom"><div class="psub">${tot} / ${DECK_SIZE}장${tot<DECK_MIN?` — 최소 ${DECK_MIN}장`:''}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">${deck&&!deck.fixed?'<button class="btn-ghost" id="dkDel">이 덱 지우기</button>':''}<button class="btn-main" id="dkSave" ${tot>=DECK_MIN&&tot<=DECK_SIZE?'':'disabled'}>저장하고 고르기</button></div></div></div>`;

@@ -167,7 +167,7 @@ function openEquip(){
     $('#wBack').onclick=openEquip;m.querySelectorAll('[data-at]').forEach(x=>x.onclick=()=>put(+x.dataset.at))});
   m.querySelectorAll('[data-eq]').forEach(b=>b.onclick=async()=>{if(!C||!live)return;const w=b.dataset.eq;
     if(w==='spindle'){C.eqUsed.spindle=true;C.spinArm=true;clog('운명의 실패: 다음 카드의 주사위가 낮게 나오면 다시 굴림');closeModal();renderCombat();return}
-    if(w==='flask'){C.eqUsed.flask=true;C.flaskArm=true;clog('미미르의 물병: 다음 카드를 코스트 없이 사용');closeModal();renderCombat();return}
+    if(w==='flask'){C.eqUsed.flask=true;C.flaskArm=true;clog('미미르의 물병: 다음 카드를 불씨 없이 사용');closeModal();renderCombat();return}
     if(w==='frame'){closeModal();const got=await pickCardModal('안드바리의 액자','버린 카드 더미에서 패로 가져올 카드를 고른다',[...C.disc],'그만둔다');
       if(got&&C.disc.includes(got)){C.eqUsed.frame=true;C.disc.splice(C.disc.indexOf(got),1);C.hand.push(got);clog(`안드바리의 액자: 「${cardName(got.id,got)}」을(를) 패로 가져옴`);settleHand()}renderCombat();return}
     if(w==='plankIn'){closeModal();const got=await pickCardModal('스키드블라드니르의 판자','수납할 카드를 고른다 — 원하는 턴에 꺼내 쓸 수 있다',[...C.hand],'그만둔다');
@@ -231,7 +231,7 @@ const GEV={
   bonfire:{place:'midgard',title:'모닥불가의 사람들',text:'날은 덥지만 사람들은 알 수 없는 추위에 작은 불가로 바짝 붙어 앉아 있다.',choices:[
     {b:'곁에 앉는다',s:'체력 +20',fx:[['hp',20]]},
     {b:'장작을 보탠다',s:'실링 -20, 최대 체력 +5',cost:20,fx:[['gold',-20],['maxHp',5]]},
-    {b:'불씨를 훔친다',chk:{s:'acc',d:'easy'},ok:{s:'다음 전투 첫 턴 코스트 +1',fx:[['next','cost1',1]]},ng:{s:'체력 -10',fx:[['hp',-10]]}}]},
+    {b:'불씨를 훔친다',chk:{s:'acc',d:'easy'},ok:{s:'다음 전투 첫 턴 불씨 +1',fx:[['next','cost1',1]]},ng:{s:'체력 -10',fx:[['hp',-10]]}}]},
   pickpocket:{place:'midgard',title:'소매치기',text:'아이 하나가 주머니를 스치고 달아난다.',choices:[
     {b:'붙잡는다',chk:{s:'acc',d:'normal'},ok:{s:'실링 +50',fx:[['gold',50]]},ng:{s:'실링 -50',fx:[['gold',-50]]}},
     {b:'놓아준다',s:'실링 -30',cost:30,fx:[['gold',-30]]}]},
@@ -255,13 +255,13 @@ const GEV={
     {b:'실링을 건넨다',s:'실링 -40, 최대 체력 +5',cost:40,fx:[['gold',-40],['maxHp',5]]},
     {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
   membrane:{place:'nidavellir',title:'막을 통과하다',text:'철제 돔 위로 투명한 막이 감싸고 있다. 한 점으로 곧게 지나가면 아무 일도 없다.',choices:[
-    {b:'곧게 뛰어든다',chk:{s:'acc',d:'normal'},ok:{s:'무사히 통과, 다음 전투 첫 턴 코스트 +1',fx:[['next','cost1',1]]},ng:{s:'속도가 모자라 튕겨남, 어디로 떨어질지 모른다, 체력 -20%',fx:[['hpPct',-20]]}},
+    {b:'곧게 뛰어든다',chk:{s:'acc',d:'normal'},ok:{s:'무사히 통과, 다음 전투 첫 턴 불씨 +1',fx:[['next','cost1',1]]},ng:{s:'속도가 모자라 튕겨남, 어디로 떨어질지 모른다, 체력 -20%',fx:[['hpPct',-20]]}},
     {b:'천천히 미끄러져 내려간다',s:'떨어지는 힘을 그대로 받는다, 체력 -10%',fx:[['hpPct',-10]]}]},
   steinler:{place:'nidavellir',title:'스타인러의 장인',text:'노인이 맨손으로 증기 장치를 고친다. 아직 드워프의 손길이 남아 있는 곳이다.',choices:[
     {b:'수리를 돕는다',chk:{s:'atk',d:'normal'},ok:{s:'스타인러 공방의 증기 장치 획득',fx:[['card','steam']]},ng:{s:'증기에 데어 체력 -12',fx:[['hp',-12]]}},
     {b:'장치를 산다',s:'실링 -70, 스타인러 공방의 증기 장치 획득',cost:70,fx:[['gold',-70],['card','steam']]}]},
   krivus:{place:'nidavellir',title:'크리뷔스의 냉동 창고',text:'문틈으로 하얀 냉기가 새어 나온다. 가장 힘들게 만들어지고 가장 빨리 소모되는 것들이 쌓여 있다.',choices:[
-    {b:'문을 연다',chk:{s:'def',d:'hard'},ok:{s:'크리뷔스 공방의 냉매 주머니 2장',fx:[['card','frost',2]]},ng:{s:'다음 전투 동안 코스트 -1',fx:[['next','cost',-1]]}},
+    {b:'문을 연다',chk:{s:'def',d:'hard'},ok:{s:'크리뷔스 공방의 냉매 주머니 2장',fx:[['card','frost',2]]},ng:{s:'다음 전투 동안 불씨 -1',fx:[['next','cost',-1]]}},
     {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
   ashbuti:{place:'nidavellir',title:'아쉬부티 전시실',text:'유물의 파편이 예술품이 되어 유리 안에 걸려 있다. 해설사가 교육 과정을 권한다.',choices:[
     {b:'파편을 만진다',chk:{s:'acc',d:'hard'},ok:{s:'아쉬부티 공방의 파편 장식 획득',fx:[['card','ornament']]},ng:{s:'경비에게 잡혀 실링 -60',fx:[['gold',-60]]}},

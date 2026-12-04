@@ -92,5 +92,5 @@ const ST_SVG={
 const ST_COL={good:'#8fd0c0',bad:'#e2736b',brass:'#e6c36a',steel:'#b7c4cf'};
 function stChip(k,num,full,tone='good',dim=false){return`<span class="chip kw${dim?' dim':''}" data-full="${kwEsc(full)}" title="${kwEsc(full)}">${kwSvg(k,ST_SVG[k]||'',ST_COL[tone]||tone)}${num!=null&&num!==''?`<b>${num}</b>`:''}</span>`}
 STATUS_INFO.push([/^단련/,'공격 카드 데미지 +25 · 이번 전투 동안 유지 · 여러 번 쓰면 겹침'],[/^이단 표식/,'노른교가 이단으로 보는 표식'],[/^회피 \+/,'이번 턴 회피 증가'],[/^반동/,'공격받으면 그만큼 반사'],[/^버팀/,'방어도가 다음 턴에도 전부 유지'],
-  [/^재의 흔적/,'다음 카드 위력 증가'],[/^다음 턴 코스트/,'다음 턴 시작 코스트 증가'],[/^다음 턴 드로우/,'다음 턴 시작 드로우 증가'],[/^파편 장식/,'다음 카드 코스트 -1'],
+  [/^재의 흔적/,'다음 카드 위력 증가'],[/^다음 턴 불씨/,'다음 턴 시작 불씨 증가'],[/^다음 턴 드로우/,'다음 턴 시작 드로우 증가'],[/^파편 장식/,'다음 카드 불씨 -1'],
   ...['fresh','same','noHurt','focus','bash','leech'].map(k=>[new RegExp('^'+PTRAIT[k].n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),PTRAIT[k].t]));

@@ -119,8 +119,8 @@ function tbFoe(n){const E=makeEnemy('priest');Object.assign(E,{traits:[],lv:1,at
 /* 전투 1 — 내가 때리는 법, 버프 */
 const TB1=[
   {m:'say',hl:()=>TH.card('slash'),t:'이건 카드입니다.'},
-  {m:'say',hl:()=>TH.q('slash','.face.front .cost'),t:'이건 카드를 내는 데 드는 코스트입니다.'},
-  {m:'say',hl:TH.orbs,t:'이건 지금 남은 코스트입니다.'},
+  {m:'say',hl:()=>TH.q('slash','.face.front .cost'),t:'이건 카드를 내는 데 드는 불씨입니다.'},
+  {m:'say',hl:TH.orbs,t:'이건 지금 남은 불씨입니다.'},
   {m:'flip',hl:()=>TH.card('slash'),w:'flip'},
   {m:'say',pre:()=>tbFlip('slash',true),hl:()=>TH.q('slash','.face.back .btext'),t:'이건 카드의 효과입니다.'},
   {m:'say',hl:()=>TH.q('slash','.face.back .rng'),t:'이건 공격 위력입니다.'},
@@ -148,15 +148,15 @@ const TB1=[
 /* 전투 2 — 적이 나를 때리는 방법 */
 const TB2=[
   {m:'click',pre:()=>wait(400),hl:()=>$('#enemy'),w:'foePanel'},
-  {m:'say',pre:()=>wait(300),hl:()=>TH.mp('c'),t:'상대도 똑같이 코스트가 있습니다. 덱에서 카드를 뽑아 코스트를 써서 냅니다.',post:tbClose},
-  {m:'say',pre:()=>wait(250),hl:()=>$('#eplate .forbs .or.a'),t:'카드를 사용할 때마다 상대의 행동 포인트가 1씩 줄어듭니다.'},
+  {m:'say',pre:()=>wait(300),hl:()=>TH.mp('c'),t:'상대도 똑같이 불씨가 있습니다. 덱에서 카드를 뽑아 불씨를 써서 냅니다.',post:tbClose},
+  {m:'say',pre:()=>wait(250),hl:()=>$('#eplate .forbs .or.a'),t:'카드를 사용할 때마다 상대의 남은 거리가 1씩 줄어듭니다.'},
   {m:'play',hl:()=>[TH.card('guard'),$('#ppanel .pp-hp')],id:'guard',w:'played'},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'ap0'},
-  {m:'say',pre:()=>wait(350),hl:()=>$('#eplate .forbs .or.a'),t:'행동 포인트가 0이 되면 상대는 코스트가 0이 될 때까지 카드를 냅니다.',release:true},
+  {m:'say',pre:()=>wait(350),hl:()=>$('#eplate .forbs .or.a'),t:'남은 거리가 0이 되면 상대는 불씨가 0이 될 때까지 카드를 냅니다.',release:true},
   {m:'wait',w:'played'},
   {m:'say',pre:async()=>{await wait(300);await tbFlip('slash',true)},hl:()=>TH.q('slash','.face.back .rng'),post:()=>tbFlip('slash',false)},
-  {m:'say',pre:()=>wait(200),hl:()=>$('#eplate .forbs .or.a'),t:'행동 포인트가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다. 행동 포인트가 1 이상일 때 턴을 종료하는 것을 추천합니다.'},
+  {m:'say',pre:()=>wait(200),hl:()=>$('#eplate .forbs .or.a'),t:'남은 거리가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다. 남은 거리가 1 이상일 때 턴을 종료하는 것을 추천합니다.'},
   {m:'click',hl:()=>$('#enemy'),w:'foePanel'},
   {m:'say',pre:()=>wait(300),hl:()=>TH.mp('hand'),t:'이건 적이 낼 카드입니다.'},
   {m:'say',pre:()=>{foeCardZoom('말뿐인 저주');return wait(250)},hl:()=>$('#fczoom .fcz'),t:'적의 카드를 누르면 크게 보입니다. 이건 적의 공격 위력입니다.',post:()=>{const z=$('#fczoom');if(z){z.hidden=true;z.innerHTML=''}tbClose()}},
@@ -187,7 +187,7 @@ function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.
   const dk=Object.entries(T.deck).filter(([,v])=>v>0);
   m.innerHTML=`<div class="panel trn" style="width:min(1300px,100%);height:100%"><div class="maphead"><div><div class="ptitle">훈련장</div><div class="psub">모든 카드를 쓸 수 있고 쓰러지지 않는다 · 카드를 누르면 뒤집힌다</div></div><button class="btn-ghost" id="trBack">처음으로</button></div>
     <div class="trrow"><span class="trlb">상대</span>${TR_FOES.map(([k,v])=>`<button class="cfb${T.foe===k?' on':''}" data-trf="${k}">${v}</button>`).join('')}</div>
-    <div class="trrow"><span class="trlb">규칙</span><button class="cfb${T.inf?' on':''}" id="trInf">코스트 무한 · ${T.inf?'켬':'끔'}</button><button class="cfb${T.free?' on':''}" id="trFree">사용 조건 무시 · ${T.free?'켬':'끔'}</button></div>
+    <div class="trrow"><span class="trlb">규칙</span><button class="cfb${T.inf?' on':''}" id="trInf">불씨 무한 · ${T.inf?'켬':'끔'}</button><button class="cfb${T.free?' on':''}" id="trFree">사용 조건 무시 · ${T.free?'켬':'끔'}</button></div>
     <div class="trrow trdeck"><span class="trlb">덱 ${n}장</span>${dk.length?dk.map(([id,v])=>`<button class="trchip" data-trm="${id}">${CARDS[id].name} ×${v}</button>`).join(''):'<span class="hint">아래 카드의 + 를 눌러 넣는다</span>'}</div>
     <div class="trrow">${cfBar(T.f)}<button class="cfb" id="trStart8">시작 덱</button><button class="cfb" id="trClear">비우기</button><button class="cfb" id="trFxGo">연출 보기</button><button class="plate-btn trgo" id="trGo">훈련 시작</button></div>
     <div class="cardgrid trgrid">${ids.map(id=>`<div class="trcell">${staticCard(id,false)}<div class="trctl"><button data-trm="${id}">−</button><b>${T.deck[id]||0}</b><button data-trp="${id}">+</button></div></div>`).join('')}</div></div>`;
@@ -251,7 +251,7 @@ async function fleeAnim(E){const C=S.C,fig=E===C.E?$('#enemy'):document.querySel
    처음 한 번씩 나오고 건너뛸 수 있음 · 설정의 튜토리얼 다시 보기를 켜면 다시 나옴 */
 const GUIDES={
   talent:{key:'ash-midgard-guide-talent-v1',n:'재능과 특성',steps:[
-    {where:'climbPrep',t:'재능',hl:'talent',x:['재능은 태어날 때 생기는 특성 포인트입니다. 코스트와는 다른 자원입니다.','난이도에 따라 쉬움 10~20, 보통 5~10, 어려움과 매우 어려움은 0으로 시작합니다.','큰 숫자가 지금 남은 재능이고, 옆의 숫자가 처음 받은 재능입니다.']},
+    {where:'climbPrep',t:'재능',hl:'talent',x:['재능은 태어날 때 생기는 특성 포인트입니다. 불씨와는 다른 자원입니다.','난이도에 따라 쉬움 10~20, 보통 5~10, 어려움과 매우 어려움은 0으로 시작합니다.','큰 숫자가 지금 남은 재능이고, 옆의 숫자가 처음 받은 재능입니다.']},
     {where:'climbPrep',t:'특성 고르기',hl:'tlist',x:['긍정적인 특성을 고르면 적힌 숫자만큼 재능을 씁니다. 부정적인 특성을 고르면 재능을 돌려받습니다.','같은 특성은 두 번 고를 수 없고, 서로 반대인 특성은 같이 고를 수 없습니다. 한 번 더 누르면 빠집니다.','남은 재능이 0 이상이어야 오를 수 있습니다.']},
     {where:'climbPrep',t:'남는 재능',hl:'stat',x:['특성을 고르고 남은 재능은 버려지지 않습니다.','남은 재능 1당 1레벨 기준 최대 체력 +5%, 공격레벨 +1, 방어레벨 +1이 붙습니다.','스탯표에는 남은 재능 보너스가 들어간 값이 보입니다.']},
     {where:'climbPrep',t:'스탯과 난이도',hl:'stat',last:1,x:['다시 굴리기를 누르면 1레벨 스탯과 재능을 새로 굴립니다.','어려움부터는 특성이 무작위로 고정되어 고를 수 없습니다. 특성이 없을 수도, 부정적인 특성만 붙을 수도 있습니다.','시작 덱 10장은 아래에서 고르거나 새로 만들 수 있습니다.']}]},

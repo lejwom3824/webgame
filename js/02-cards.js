@@ -7,12 +7,12 @@ const CARDS={
   ms_split:{name:'갈라내기',sword:1,cost:2,type:'atk',rar:'mastery',d:[A(150,200)],draw:1,text:'공격 150~200\n드로우 1',flavor:''},
   ms_flash:{name:'일섬',sword:1,cost:0,type:'atk',rar:'mastery',d:[A(75,95)],crit:1,text:'공격 75~95\n치명타 관련 카드\n치명타 시 드로우 +1',flavor:''},
   ms_kendo:{name:'검도',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(100,150),D(5,50)],hold:true,text:'공격 100~150\n방어 5~50\n방어도 유지',flavor:''},
-  ms_kendo2:{name:'발도술',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(50,100)],text:'공격 50~100\n패에 같은 카드가 있으면 코스트 1을 소모해 재사용\n재사용은 행동 포인트 소모 없음',flavor:''},
-  f_pi:{name:'피륙',sword:1,cost:3,type:'atk',rar:'uncommon',ap:2,d:[A(200,430)],text:'공격 200~430\n행동 포인트 2 소모',flavor:''},
-  f_ryeo:{name:'해체 검식',sword:1,cost:3,type:'atk',rar:'mastery',ap:2,draw:2,d:[A(150,450)],text:'공격 150~450\n드로우 2, 행동 포인트 2 소모\n다음 턴부터 몰아치는 격류',flavor:''},
+  ms_kendo2:{name:'발도술',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(50,100)],text:'공격 50~100\n패에 같은 카드가 있으면 불씨 1을 소모해 재사용\n재사용은 남은 거리 줄지 않음',flavor:''},
+  f_pi:{name:'피륙',sword:1,cost:3,type:'atk',rar:'uncommon',ap:2,d:[A(200,430)],text:'공격 200~430\n남은 거리 2 감소',flavor:''},
+  f_ryeo:{name:'해체 검식',sword:1,cost:3,type:'atk',rar:'mastery',ap:2,draw:2,d:[A(150,450)],text:'공격 150~450\n드로우 2, 남은 거리 2 감소\n다음 턴부터 몰아치는 격류',flavor:''},
   f_dae:{name:'대절단',sword:1,cost:5,type:'atk',rar:'mastery',d:[A(500,750)],text:'공격 500~750\n가중치 5\n다음 턴부터 전설',flavor:''},
   f_shin:{name:'신검합일',sword:1,cost:5,type:'atk',rar:'mastery',d:[A(300,450)],text:'공격 300~450\n방어도를 전부 소모, 1당 명중률 +1%\n2턴간 방어도 획득 불가\n다음 턴부터 무아지경',flavor:''},
-  f_yeon:{name:'연속절단',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(50,50)],text:'코스트 1 + 패의 다른 카드 수\n패를 전부 버리고 공격 50 + 버린 장수×10\n버린 장수만큼 재사용',flavor:''},
+  f_yeon:{name:'연속절단',sword:1,cost:1,type:'atk',rar:'mastery',d:[A(50,50)],text:'불씨 1 + 패의 다른 카드 수\n패를 전부 버리고 공격 50 + 버린 장수×10\n버린 장수만큼 재사용',flavor:''},
   guard:{name:'막기',cost:1,type:'def',rar:'start',d:[D(35,50)],text:'방어 35~50',flavor:''},
   breath:{name:'숨 고르기',cost:0,type:'skill',rar:'start',draw:1,text:'드로우 1',flavor:''},
   stab:{name:'찌르기',cost:0,type:'atk',rar:'common',d:[A(30,50)],text:'공격 30~50',flavor:''},
@@ -20,7 +20,7 @@ const CARDS={
   smash:{name:'내려찍기',cost:2,type:'atk',rar:'common',d:[A(130,190)],text:'공격 130~190',flavor:''},
   shield:{name:'방패 세우기',cost:2,type:'def',rar:'common',d:[D(90,130)],text:'방어 90~130',flavor:''},
   gap:{name:'빈틈 노리기',cost:1,type:'atk',rar:'common',d:[A(50,70)],vuln:1,text:'공격 50~70\n적중 시 취약 1',flavor:''},
-  hardtack:{name:'딱딱한 건빵',cost:0,type:'skill',rar:'common',heal:14,gainE:1,text:'체력 14 회복\n코스트 1 회복',flavor:''},
+  hardtack:{name:'딱딱한 건빵',cost:0,type:'skill',rar:'common',heal:14,gainE:1,text:'체력 14 회복\n불씨 1 회복',flavor:''},
   prayer:{name:'닿지 않는 기도',cost:1,type:'def',rar:'common',d:[D(30,45)],draw:1,text:'방어 30~45\n드로우 1',flavor:''},
   // 임시 카드 — 문서 일반덱에 회피 주사위 카드가 없어 시험용으로 넣음
   duck:{name:'몸 낮추기',cost:1,type:'def',rar:'common',d:[V(10,16),D(15,25)],text:'회피 10~16\n방어 15~25',flavor:''},
@@ -39,9 +39,9 @@ const CARDS={
   tidy:{name:'정리',cost:0,type:'skill',rar:'common',tmp:true,text:'패에서 최대 3장 버림\n버린 장수만큼 드로우',flavor:''},
   // 임시 카드 — 조합 (휴식에서 두 장을 합침, 문서에 없음)
   // 임시 카드 — 뭉치 합성 (같은 카드 3장이 패에 모이면 바뀜, 문서에 없음)
-  steam:{name:'어딘가의 뜨거움',cost:1,type:'skill',rar:'uncommon',text:'다음 턴 코스트 +2',flavor:''},
+  steam:{name:'어딘가의 뜨거움',cost:1,type:'skill',rar:'uncommon',text:'다음 턴 불씨 +2',flavor:''},
   mimic:{name:'어딘가의 무구',cost:2,type:'atk',rar:'uncommon',acc:-40,d:[A(140,190)],text:'명중 -40%\n공격 140~190\n적중 실패 시 방어도 100',flavor:''},
-  ornament:{name:'파편 장식',cost:0,type:'skill',rar:'uncommon',text:'이번 턴 다음 카드 코스트 -1',flavor:''},
+  ornament:{name:'파편 장식',cost:0,type:'skill',rar:'uncommon',text:'이번 턴 다음 카드 불씨 -1',flavor:''},
   hook:{name:'등반가의 갈고리',cost:1,type:'atk',rar:'uncommon',d:[A(70,105)],text:'공격 70~105\n이번 턴 방어 카드로 방어도를 얻었으면 데미지 2배',flavor:''},
   temper:{name:'단련',cost:1,type:'power',rar:'uncommon',text:'지속\n이번 전투 동안 공격 카드 데미지 +25',flavor:''},
   // 다인슬레이프 (특수무기)
@@ -54,22 +54,22 @@ const CARDS={
   // 궁니르 (오딘)
   o_mark:{name:'투척-명중',cost:1,type:'atk',rar:'special',d:[A(10,30)],text:'공격 10~30\n궁니르-명중 1',flavor:''},
   o_pierce:{name:'투척-관통',cost:1,type:'atk',rar:'special',d:[A(150,250)],text:'공격 150~250\n가중치 1~10',flavor:''},
-  o_mimir:{name:'미미르의 샘',cost:0,type:'skill',rar:'special',text:'드로우 4, 코스트 +2\n이번 턴 회피 불가',flavor:''},
+  o_mimir:{name:'미미르의 샘',cost:0,type:'skill',rar:'special',text:'드로우 4, 불씨 +2\n이번 턴 회피 불가',flavor:''},
   o_recall:{name:'궁니르-회수',cost:3,type:'atk',rar:'special',d:[A(80,120)],text:'공격 80~120\n궁니르당 최대 체력의 5% 추가, 최대 50%\n적중된 궁니르-명중마다 투척-명중 1장 회수',flavor:''},
   o_shatter:{name:'궁니르-파쇄',cost:4,type:'atk',rar:'special',text:'유일\n적중된 궁니르-명중 × 15 데미지, 5회 타격\n덱의 투척 카드를 전부 파편 5장으로 교체',flavor:''},
   o_shard:{name:'파편',cost:0,type:'atk',rar:'special',exhaust:true,d:[A(50,70)],text:'일회성\n공격 50~70\n패에 파편이 있으면 재사용\n없으면 모든 카드를 투척-명중이나 투척-관통으로 변경',flavor:''},
   // 묠니르 (토르)
-  t_swing:{name:'휘두르기',cost:0,type:'atk',rar:'special',d:[A(80,120)],text:'공격 80~120\n코스트 +1\n묠니르가 없으면 주먹 휘두르기로 바뀜',flavor:''},
+  t_swing:{name:'휘두르기',cost:0,type:'atk',rar:'special',d:[A(80,120)],text:'공격 80~120\n불씨 +1\n묠니르가 없으면 주먹 휘두르기로 바뀜',flavor:''},
   t_fist:{name:'주먹 휘두르기',cost:0,type:'atk',rar:'special',d:[A(60,100)],text:'공격 60~100\n드로우 1',flavor:''},
   t_throw:{name:'던지기',cost:1,type:'atk',rar:'special',d:[A(120,180)],text:'공격 120~180\n패에 회수 추가\n부여하는 전격 2배',flavor:''},
   t_recall:{name:'회수',cost:0,type:'atk',rar:'special',d:[A(40,60)],text:'묠니르를 던졌을 때 사용\n공격 40~60\n드로우 1\n전격 없음',flavor:''},
-  t_hunt:{name:'사냥',cost:1,type:'atk',rar:'special',d:[A(100,140)],text:'공격 100~140\n처치 시 유희 +1, 코스트 1 회복',flavor:''},
-  t_bolt:{name:'전격',cost:2,type:'atk',rar:'special',text:'전격을 전부 소모해 1당 최대 체력의 10% 데미지, 최대 100%\n50% 확률로 마비\n명중률 무시\n드로우 1, 코스트 +1',flavor:''},
+  t_hunt:{name:'사냥',cost:1,type:'atk',rar:'special',d:[A(100,140)],text:'공격 100~140\n처치 시 유희 +1, 불씨 1 회복',flavor:''},
+  t_bolt:{name:'전격',cost:2,type:'atk',rar:'special',text:'전격을 전부 소모해 1당 최대 체력의 10% 데미지, 최대 100%\n50% 확률로 마비\n명중률 무시\n드로우 1, 불씨 +1',flavor:''},
   t_thunder:{name:'천둥',cost:3,type:'atk',rar:'special',d:[A(80,120)],text:'공격 80~120 + 전격의 합\n공격 횟수와 가중치는 전격의 합',flavor:''},
   // 레바테인 (수르트)
   s_ignite:{name:'점화',cost:0,type:'skill',rar:'special',text:'드로우 1\n소각 10',flavor:''},
-  s_burn:{name:'연소',cost:1,type:'atk',rar:'special',text:'코스트 +1\n대상 소각의 절반만큼 트루 데미지, 나머지 절반은 자신에게 이완',flavor:''},
-  s_chase:{name:'레바테인-추격',cost:2,type:'atk',rar:'special',d:[A(80,120)],text:'공격 80~120\n가중치 2~3\n소각 5\n처치 시 코스트 +1, 턴당 최대 3',flavor:''},
+  s_burn:{name:'연소',cost:1,type:'atk',rar:'special',text:'불씨 +1\n대상 소각의 절반만큼 트루 데미지, 나머지 절반은 자신에게 이완',flavor:''},
+  s_chase:{name:'레바테인-추격',cost:2,type:'atk',rar:'special',d:[A(80,120)],text:'공격 80~120\n가중치 2~3\n소각 5\n처치 시 불씨 +1, 턴당 최대 3',flavor:''},
   s_strike:{name:'레바테인-타격',cost:2,type:'atk',rar:'special',d:[A(160,240)],text:'공격 160~240\n소각 5\n처치 시 드로우 1, 턴당 최대 3',flavor:''},
   s_ragnarok:{name:'라그나로크',cost:3,type:'skill',rar:'special',text:'소각 30\n드로우 2',flavor:''},
 };
@@ -106,7 +106,7 @@ const sellPrice=k=>Math.floor(GEAR[k].p*(gs('sellFull')?1:eq('u_boots')?.8:.6));
 const money=n=>{n=Math.max(0,Math.round(n||0));const dh=Math.floor(n/1000),s=n%1000;return dh?`${dh}단화 ${s}실링`:`${s}실링`};
 function gearCardHTML(k,extra='',note=''){const e=GEAR[k];return`<div class="eqcard g-${e.g}"><span class="eqtag">${GRADE[e.g]} · ${GSLOT[e.s].n}${note?` · ${note}`:''}</span><b>${e.n}</b><div class="eqt">${e.t}</div><div class="eqp">본래 가격 ${money(e.p)}</div>${extra}</div>`}
 function gearTotals(){const keys=['atk','def','acc','eva','hp','flat','block0','blockFirst','blockTurn','blockPct','healPct','restPct','goldPct','cost1'];
-  const N={atk:'공격레벨',def:'방어레벨',acc:'명중',eva:'회피',hp:'최대 체력',flat:'고정 추가 피해',block0:'전투 시작 시 방어도',blockFirst:'전투 첫 턴 방어도',blockTurn:'매 턴 시작 시 방어도',blockPct:'방어도 획득량',healPct:'회복 효과',restPct:'휴식 회복량',goldPct:'전투 승리 시 실링',cost1:'전투 첫 턴 코스트'};
+  const N={atk:'공격레벨',def:'방어레벨',acc:'명중',eva:'회피',hp:'최대 체력',flat:'고정 추가 피해',block0:'전투 시작 시 방어도',blockFirst:'전투 첫 턴 방어도',blockTurn:'매 턴 시작 시 방어도',blockPct:'방어도 획득량',healPct:'회복 효과',restPct:'휴식 회복량',goldPct:'전투 승리 시 실링',cost1:'전투 첫 턴 불씨'};
   const pc=new Set(['blockPct','healPct','restPct','goldPct']);
   return keys.map(k=>{let v=0;for(const g of wornGear())v+=GEAR[g].fx[k]||0;return v?`${N[k]} ${v>0?'+':''}${v}${pc.has(k)?'%':''}`:''}).filter(Boolean)}
 /* 새 장비를 얻을 때 — 빈 칸이 있으면 바로 착용, 칸이 찼으면 교체(벗은 장비는 보관) · 기존 장비를 60%로 팔고 착용 · 새 장비를 보관 */

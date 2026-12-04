@@ -5,7 +5,7 @@ const alive=f=>f&&f.hp>0&&!f.fled&&!f.dead;
 const liveFoes=()=>foes().filter(alive);
 /* V2.39.86.27 적이 행동할 때 눈에 띄게 — 행동하는 적을 붉게 비추고 위에 띠를 띄움, 내 패는 어둡게 */
 function foeActOn(f){const C=S.C;stage.classList.add('foeact');let b=$('#actban');if(!b){b=document.createElement('div');b.id='actban';stage.appendChild(b)}
-  b.innerHTML=`<b>${f.name}</b><small>${C.apBurst?'행동 포인트 0 · 남은 코스트로 행동':'행동'}</small>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+  b.innerHTML=`<b>${f.name}</b><small>${C.apBurst?'남은 거리 0 · 남은 불씨로 행동':'행동'}</small>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function foeActOff(){stage.classList.remove('foeact');const b=$('#actban');if(b)b.classList.remove('on')}
 async function withFoe(f,fn){const C=S.C,prev=C.E;C.E=f;renderCombat();foeActOn(f);
   try{return await fn()}finally{foeActOff();if(S.C===C&&!C.over){C.E=alive(prev)?prev:(liveFoes()[0]||prev);renderCombat()}}}
@@ -91,7 +91,7 @@ function redefine(n){const C=S.C;C.redef={};const pool=shuffle(C.hand.filter(c=>
   for(const c of pool.slice(0,n)){const d=CARDS[c.id],ops=shuffle(['name','cost',...(d.d&&d.d.some(x=>x.t!=='eva')&&(d.type==='atk'||d.type==='def')?['swap']:[])]).slice(0,ri(1,2)),rd={};
     for(const o of ops){if(o==='name')rd.name=REDEF_NAME[c.id]||`재정의된 ${d.name}`;if(o==='cost')rd.dc=pick([-1,1]);if(o==='swap')rd.swap=true}
     if(!rd.name&&(rd.dc||rd.swap))rd.name=REDEF_NAME[c.id]||d.name;C.redef[c.uid]=rd;
-    clog(`재정의: 「${d.name}」 → 「${rd.name}」${rd.dc?` · 코스트 ${rd.dc>0?'+1':'-1'}`:''}${rd.swap?' · 공격↔방어':''}`,'e')}
+    clog(`재정의: 「${d.name}」 → 「${rd.name}」${rd.dc?` · 불씨 ${rd.dc>0?'+1':'-1'}`:''}${rd.swap?' · 공격↔방어':''}`,'e')}
   if(n)toast('재정의',`패의 카드 ${Math.min(n,pool.length)}장이 재정의되었다`)}
 const cardKind=d=>{const t=(d.d||[]).map(x=>x.t);return t.includes('atk')?'atk':t.includes('def')?'def':t.includes('eva')?'eva':null};
 const KIND_N={atk:'공격',def:'방어',eva:'회피'};
@@ -134,7 +134,7 @@ async function a2EndTurn(){const C=S.C,r=S.run;
   if(C.hand.some(c=>c.id==='art_wip')&&!C.hand.some(c=>c.id==='a2_cert')&&rnd()<.5){C.hand.push({uid:UID++,id:'a2_cert',temp:true});clog('감정서가 패에 들어왔다')}
   /* 작품 준비 → 작품-완성 */
   const wips=[...C.hand,...C.draw,...C.disc].filter(c=>c.id==='art_wip');
-  for(const w of wips){if(rnd()<.05+rnd()*.15){for(const a of[C.hand,C.draw,C.disc]){const i=a.indexOf(w);if(i>=0)a.splice(i,1)}C.exh.push(w);C.hand.push({uid:UID++,id:'art_done',temp:true});C.master=true;toast('작품-완성','공격 위력 +200% · 드로우 +3 · 코스트 +2');clog('작품 준비 → 작품-완성')}}
+  for(const w of wips){if(rnd()<.05+rnd()*.15){for(const a of[C.hand,C.draw,C.disc]){const i=a.indexOf(w);if(i>=0)a.splice(i,1)}C.exh.push(w);C.hand.push({uid:UID++,id:'art_done',temp:true});C.master=true;toast('작품-완성','공격 위력 +200% · 드로우 +3 · 불씨 +2');clog('작품 준비 → 작품-완성')}}
   if(C.pFrozen&&C.turn>=C.pFrozenTurn){C.pFrozen=false;clog('냉동이 풀렸다')}
   C.redef={};
   /* 기입관: 그 턴에 가장 많이 쓴 카드 → 다음 1턴 잠김 */
@@ -244,7 +244,7 @@ async function a2CardFx(c,ctx){const C=S.C,r=S.run,E=C.E;
     case't_fist':drawN(1);break;
     case't_throw':C.thrown=true;thorSwap();C.hand.push({uid:UID++,id:'t_recall',temp:true});break;
     case't_recall':C.thrown=false;thorSwap();drawN(1);break;
-    case't_hunt':if(ctx.killed){C.yu=Math.min(5,C.yu+1);C.energy+=1;toast('사냥','유희 +1, 코스트 1 반환')}break;
+    case't_hunt':if(ctx.killed){C.yu=Math.min(5,C.yu+1);C.energy+=1;toast('사냥','유희 +1, 불씨 1 반환')}break;
     case't_bolt':{/* 즉시 전격을 발동(소모)시키고 전격 1당 최대 체력의 10%(최대 100%, 보스 5%·50%) — 명중률 무시, 마비 50% */
       const W=weightTargets(c);for(const f of W.tg){if(C.over||!alive(f))continue;const n=f.el;if(!n){fxAt('enemy','전격 없음','miss');continue}f.el=0;const bt=f.tier==='boss',per=bt?.05:.1,cap=bt?.5:1;const dmg=Math.round(f.maxHp*Math.min(cap,n*per));
         const pv=C.E;C.E=f;fixedDmg(dmg,'전격',true);if(!C.over&&alive(f)&&rnd()<.5){f.para=1;fxAt('enemy','마비','info')}if(!C.over&&alive(pv))C.E=pv}
