@@ -5,8 +5,9 @@
    적은 남은 간격의 맨 앞에 섬 — 간격이 좁을수록 앞으로 나와 커짐, 0이면 원래 자리(도달)
    간격 막대: 내 체력 위, 위치 = 남은 행동 포인트 ÷ 최대 행동 포인트
    적이 여럿이면 나는 한쪽 끝, 같은 위치의 적은 표식 하나에 수 */
-const GAP_FAR_S=.76;
-const gapEase=t=>t*t;
+const GAP_FAR_S=.6;
+/* 원근: 멀수록 블록이 얇지만 너무 눌리지 않게 — 한 칸씩 줄 때 적이 눈에 띄게 다가옴 */
+const gapEase=t=>.6*t+.4*t*t;
 function gapAp(f){return f.apShow0?0:Math.max(0,f.ap||0)}
 function gapRatio(f){const am=f.apMax||0;return am?clamp(gapAp(f)/am,0,1):0}
 function gapFigs(){const C=S.C;if(!C)return[];const all=figFoes(),out=[];
@@ -20,7 +21,7 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
   if(!C||C.over||S.screen!=='combat'){s.innerHTML='';gapArtReset();return}
   let h='';
   const figs=gapFigs();gapFigs.n=figs.length;
-  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.26),am=f.apMax,ap=gapAp(f),warn=ap===1&&C.phase==='player';
+  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.42),am=f.apMax,ap=gapAp(f),warn=ap===1&&C.phase==='player';
     const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.24+.2*t:.3+.32*t),cx=x+w/2;
     const quad=(a,b)=>`${cx-half(a)},${yAt(a)} ${cx+half(a)},${yAt(a)} ${cx+half(b)},${yAt(b)} ${cx-half(b)},${yAt(b)}`;
     const gp=Math.min(.012,.2/am);
@@ -33,7 +34,7 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
         :`<line class="gcur${red?' w':''}" x1="${l}" y1="${y}" x2="${r}" y2="${y}"/><text class="gct${red?' w':''}" x="${l-8}" y="${y+9}" text-anchor="end">${n}</text>`};
     h+=mk(ap,false);if(S.gapPre!=null&&C.phase==='player'&&!f.apShow0){const p=Math.max(0,ap-S.gapPre);if(p!==ap)h+=mk(p,true)}
     /* 적: 남은 간격의 맨 앞에 섬 */
-    if(g.art){const t=1-gapRatio(f),big=C.burstF===f&&C.apBurst,sc=big?1.12:GAP_FAR_S+(1-GAP_FAR_S)*gapEase(t),dy=big?0:-(D-D*gapEase(t));
+    if(g.art){const t=1-gapRatio(f),big=C.burstF===f&&C.apBurst,sc=big?1.12:GAP_FAR_S+(1-GAP_FAR_S)*t,dy=big?0:-(D-D*gapEase(t));
       g.art.style.translate=`0 ${dy}px`;g.art.style.scale=String(sc)}}
   s.innerHTML=h}
 function gapArtReset(){for(const a of document.querySelectorAll('#eart,.ufoe .uf-art')){a.style.translate='';a.style.scale=''}}
@@ -41,11 +42,11 @@ function gapArtReset(){for(const a of document.querySelectorAll('#eart,.ufoe .uf
 function gapBarHTML(){const C=S.C;if(!C||C.over)return'';const fs=foes().filter(f=>alive(f)&&!f.noAct&&f.apMax>0);if(!fs.length)return'';
   const n=fs.length;
   if(n===1){const f=fs[0],am=f.apMax,ap=gapAp(f),w=ap===1&&C.phase==='player';
-    return`<div class="gapbar one" aria-label="${f.name}와의 간격 ${ap} / ${am}"><span class="gw me">나</span><div class="gtrk">${[...Array(am)].map((_,i)=>`<i class="${i<ap?'on':''}${w&&i===0?' w':''}"></i>`).join('')}<b class="gmk${ap<=1?' w':''}" style="left:${ap/am*100}%">${ap}</b></div><span class="gw foe">적</span></div>`}
+    return`<div class="gapbar one" aria-label="${f.name}와의 간격 ${ap} / ${am}"><span class="gw me">나</span><div class="gtrk">${[...Array(am)].map((_,i)=>`<i class="${i<ap?'on':''}${w&&i===0?' w':''}"></i>`).join('')}<b class="gmk${ap<=1?' w':''}" style="left:calc(17px + (100% - 34px)*${ap/am})">${ap}</b></div><span class="gw foe">적</span></div>`}
   const pts=[];/* 여럿: 나는 한쪽 끝, 적들은 한 줄에서 각자 다가옴 */
   fs.forEach(f=>{const k=Math.round(gapRatio(f)*1000)/10,hit=pts.find(p=>p.k===k);if(hit)hit.fs.push(f);else pts.push({k,fs:[f]})});
   const mk=pts.map(p=>{const f=p.fs[0],ap=gapAp(f),w=p.fs.some(x=>gapAp(x)<=1);
-    return`<b class="gmk${w?' w':''}" style="left:${p.k}%" title="${p.fs.map(x=>`${x.name} ${gapAp(x)} / ${x.apMax}`).join(' · ')}">${p.fs.length>1?`적<small>${p.fs.length}</small>`:ap}</b>`}).join('');
+    return`<b class="gmk${w?' w':''}" style="left:calc(17px + (100% - 34px)*${p.k/100})" title="${p.fs.map(x=>`${x.name} ${gapAp(x)} / ${x.apMax}`).join(' · ')}">${p.fs.length>1?`적<small>${p.fs.length}</small>`:ap}</b>`}).join('');
   return`<div class="gapbar many" aria-label="적과의 간격"><span class="gw me">나</span><div class="gtrk">${mk}</div><span class="gw foe">적</span></div>`}
 /* 고른 카드의 예상 위치: 패의 카드를 누르고 있는 동안 */
 (function(){const hand=$('#hand');if(!hand)return;
