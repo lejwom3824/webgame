@@ -5,7 +5,7 @@
    적은 남은 간격의 맨 앞에 섬 — 간격이 좁을수록 앞으로 나와 커짐, 0이면 원래 자리(도달)
    간격 막대: 내 체력 위, 위치 = 남은 행동 포인트 ÷ 최대 행동 포인트
    적이 여럿이면 나는 한쪽 끝, 같은 위치의 적은 표식 하나에 수 */
-const GAP_FAR_S=.6;
+const GAP_FAR_S=.5;
 /* 원근: 멀수록 블록이 얇지만 너무 눌리지 않게 — 한 칸씩 줄 때 적이 눈에 띄게 다가옴 */
 const gapEase=t=>.6*t+.4*t*t;
 function gapAp(f){return f.apShow0?0:Math.max(0,f.ap||0)}
@@ -17,25 +17,32 @@ function gapFigs(){const C=S.C;if(!C)return[];const all=figFoes(),out=[];
     out.push({f,el,art:el.querySelector(f===C.E?'#eart':'.uf-art'),x,y,w,h})});return out}
 function gapLayer(){let s=$('#gapfloor');if(!s){const sc=$('#scene');if(!sc)return null;s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='gapfloor';s.setAttribute('aria-hidden','true');sc.insertBefore(s,sc.firstChild)}
   const o=L[S.orient];s.setAttribute('viewBox',`0 0 ${o.W} ${o.H}`);s.setAttribute('width',o.W);s.setAttribute('height',o.H);return s}
+/* 간격의 띠 (V2.39.87.29) — 테두리 없는 빛의 띠, 양 끝이 가늘게 사라짐, 띠 하나 = 행동 포인트 1
+   모든 적은 같은 거리에서 시작 → 최대 9면 띠 9개가 촘촘히(한 장마다 조금씩), 최대 2면 띠 2개가 굵게(한 장에 눈앞까지)
+   꺼진 띠는 옅은 흔적, 행동 포인트 1이면 마지막 띠가 붉게, 도달선은 가는 붉은 선(칸 수에 넣지 않음) */
+const GAP_NEAR_S=1.1,GAP_BIG_S=1.2;
+const GAP_DEFS='<defs><linearGradient id="gbW"><stop offset="0" stop-color="#fff3dc" stop-opacity="0"/><stop offset=".18" stop-color="#fff3dc" stop-opacity=".95"/><stop offset=".82" stop-color="#fff3dc" stop-opacity=".95"/><stop offset="1" stop-color="#fff3dc" stop-opacity="0"/></linearGradient><linearGradient id="gbR"><stop offset="0" stop-color="#ff5a3c" stop-opacity="0"/><stop offset=".18" stop-color="#ff6a48"/><stop offset=".82" stop-color="#ff6a48"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></linearGradient><linearGradient id="gbD"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".2" stop-color="#000" stop-opacity=".55"/><stop offset=".8" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><filter id="gbBlur" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
 function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
   if(!C||C.over||S.screen!=='combat'){s.innerHTML='';gapArtReset();return}
-  let h='';
+  let h=GAP_DEFS;
   const figs=gapFigs();gapFigs.n=figs.length;
-  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.42),am=f.apMax,ap=gapAp(f),warn=ap===1&&C.phase==='player';
-    const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.24+.2*t:.3+.32*t),cx=x+w/2;
-    const quad=(a,b)=>`${cx-half(a)},${yAt(a)} ${cx+half(a)},${yAt(a)} ${cx+half(b)},${yAt(b)} ${cx-half(b)},${yAt(b)}`;
-    const gp=Math.min(.012,.2/am);
-    for(let j=0;j<am;j++){const a=j/am+gp,b=(j+1)/am-gp,on=j>=am-ap,red=on&&warn&&j===am-1;
-      h+=`<polygon class="gb${on?' on':''}${red?' w':''}" points="${quad(a,b)}"/>`}
-    h+=`<polygon class="gedge" points="${quad(.985,1)}"/>`;
-    /* 지금 위치 표식 + 고른 카드를 쓴 뒤의 예상 위치(점선) */
-    const mk=(n,pre)=>{const t=1-clamp(n/am,0,1),y=yAt(t),l=cx-half(t)-6,r=cx+half(t)+6,red=n<=1;
-      return pre?`<line class="gpre${red?' w':''}" x1="${l}" y1="${y}" x2="${r}" y2="${y}"/><text class="gpt${red?' w':''}" x="${r+6}" y="${y+6}">${n<=0?'도달':n}</text>`
-        :`<line class="gcur${red?' w':''}" x1="${l}" y1="${y}" x2="${r}" y2="${y}"/><text class="gct${red?' w':''}" x="${l-8}" y="${y+9}" text-anchor="end">${n}</text>`};
-    h+=mk(ap,false);if(S.gapPre!=null&&C.phase==='player'&&!f.apShow0){const p=Math.max(0,ap-S.gapPre);if(p!==ap)h+=mk(p,true)}
-    /* 적: 남은 간격의 맨 앞에 섬 */
-    if(g.art){const t=1-gapRatio(f),big=C.burstF===f&&C.apBurst,sc=big?1.12:GAP_FAR_S+(1-GAP_FAR_S)*t,dy=big?0:-(D-D*gapEase(t));
-      /* 다른 적이 맞을 때마다 옆 적의 그림이 새로 그려짐 — 새 그림은 움직임 없이 바로 제자리에 둠(위아래로 튀던 문제) */
+  for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.5),am=f.apMax,ap=gapAp(f),warn=ap===1&&C.phase==='player';
+    const many=gapFigs.n>1,yAt=t=>feet-D+D*gapEase(t),half=t=>w*(many?.26+.22*t:.32+.36*t),cx=x+w/2;
+    /* 띠: 칸 가운데에 놓고, 두께는 칸 높이를 따라 원근으로(촘촘하면 얇게) */
+    const bar=(a,b,fill,op)=>{const t=(a+b)/2,y=yAt(t),hh=clamp((yAt(b)-yAt(a))*.42,2.5,14),hw=half(t);
+      return`<rect x="${cx-hw}" y="${y-hh/2}" width="${hw*2}" height="${hh}" rx="${hh/2}" fill="url(#${fill})" opacity="${op}"/>`};
+    for(let j=0;j<am;j++){const a=j/am,b=(j+1)/am,on=j>=am-ap,red=on&&warn&&j===am-1;
+      if(on){const t=(a+b)/2,y=yAt(t),hh=clamp((yAt(b)-yAt(a))*.42,2.5,14),hw=half(t);
+        h+=`<rect x="${cx-hw}" y="${y-hh}" width="${hw*2}" height="${hh*2}" fill="url(#gbD)" filter="url(#gbBlur)"/>`}
+      h+=bar(a,b,red?'gbR':'gbW',on?1:.12)}
+    {const y=yAt(1),hw=half(1);h+=`<rect x="${cx-hw}" y="${y-1}" width="${hw*2}" height="2" fill="url(#gbR)" opacity=".85"/>`}
+    /* 지금 남은 칸 수(숫자)와, 고른 카드를 쓴 뒤의 예상 위치(점선) */
+    const t0=1-clamp(ap/am,0,1);h+=`<text class="gct${ap<=1?' w':''}" x="${cx-half(t0)-10}" y="${yAt(t0)+9}" text-anchor="end">${ap}</text>`;
+    if(S.gapPre!=null&&C.phase==='player'&&!f.apShow0){const p=Math.max(0,ap-S.gapPre);if(p!==ap){const t=1-clamp(p/am,0,1),y=yAt(t),hw=half(t)+8,red=p<=1;
+      h+=`<line class="gpre${red?' w':''}" x1="${cx-hw}" y1="${y}" x2="${cx+hw}" y2="${y}"/><text class="gpt${red?' w':''}" x="${cx+hw+6}" y="${y+6}">${p<=0?'도달':p}</text>`}}
+    /* 적: 남은 간격의 맨 앞에 섬 — 멀면 작게, 마지막 칸에서는 눈앞 */
+    if(g.art){const t=1-gapRatio(f),big=C.burstF===f&&C.apBurst,sc=big?GAP_BIG_S:GAP_FAR_S+(GAP_NEAR_S-GAP_FAR_S)*t,dy=big?0:-(D-D*gapEase(t));
+      /* 다른 적이 맞을 때마다 옆 적의 그림이 새로 그려짐 — 새 그림은 움직임 없이 바로 제자리에 둠 */
       const a=g.art,fresh=!a.dataset.gap;a.dataset.gap=1;if(fresh){a.style.transition='none'}
       a.style.translate=`0 ${dy}px`;a.style.scale=String(sc);if(fresh){void a.offsetWidth;a.style.transition=''}}}
   s.innerHTML=h}
