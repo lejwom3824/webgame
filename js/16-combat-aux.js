@@ -67,7 +67,7 @@ const myBarAt=(x,y)=>barHit(myBar(),x,y,DROP_M,70)!=null||barHit($('#ppanel'),x,
 function dropGlow(mode,hot){document.querySelectorAll('.dropok,.droptgt').forEach(e=>e.classList.remove('dropok','droptgt'));if(!mode)return;
   const els=[...(mode==='self'?[myBar()]:[]),...foeBars().map(o=>o.el)];els.forEach(e=>e&&e.classList.add('dropok'));if(hot)hot.classList.add('droptgt')}
 /* V2.39.85.24 총 피해 — 궁극기·합성 카드, 나에게 쓴 적의 궁극기: 적중한 데미지의 합을 화면 중앙에 크게 · 2초(AUTO 중 1초) · 조작을 막지 않음 */
-const TOTAL_IDS=new Set(['u_exec','u_purge','f_ryeo','f_dae','f_shin','f_yeon']);
+const TOTAL_IDS=new Set(['u_exec','u_purge','f_ryeo','f_dae','f_shin','f_yeon','sp_zone','sp_tri','sp_pierce','sp_wave']);
 function dmgTotal(n,foe){const C=S.C;if(!C||S.screen!=='combat')return;document.querySelectorAll('#fx .dmgtot').forEach(x=>x.remove());
   const el=document.createElement('div');el.className='dmgtot'+(foe?' foe':'');el.innerHTML=`<small>총 피해</small><b>${n}</b>`;($('#fx')||stage).appendChild(el);
   const ms=SET.auto?1000:2000;if(!REDUCED)el.animate([{opacity:0,transform:'translate(-50%,-50%) scale(1.25)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.08},{opacity:1,offset:.85},{opacity:0}],{duration:ms,easing:'ease-out',fill:'forwards'});

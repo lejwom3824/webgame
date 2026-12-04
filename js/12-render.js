@@ -185,7 +185,7 @@ function renderPlayer(){
   if(C.hold)chips.push(stChip('hold','','버팀'));
   if(C.ashBonus)chips.push(stChip('ash',`+${C.ashBonus}`,`재의 흔적 · 다음 카드 +${C.ashBonus}`));
   if(C.nextEnergy)chips.push(stChip('nextE',`+${C.nextEnergy}`,`다음 턴 불씨 +${C.nextEnergy}`));if(C.nextDraw)chips.push(stChip('nextD',`+${C.nextDraw}`,`다음 턴 드로우 +${C.nextDraw}`));if(C.lockDisc&&C.lockDisc.length){const t=Math.min(...C.lockDisc.map(x=>x.t))-C.turn;chips.push(stChip('fuse',t,`합성 재료 ${t}턴 뒤 복귀`,'steel'))}
-  if(C.pas){if(C.pas.storm!=null)chips.push(stChip('storm','',`몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}`,'#9fdcff',!pasOn('storm')));if(C.pas.legend)chips.push(stChip('legend',legendLv(),`전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}`,'brass',!pasOn('legend')));if(C.pas.trance!=null)chips.push(stChip('trance','',`무아지경${pasOn('trance')?'':' · 다음 턴부터'}`,'#cfe0f0',!pasOn('trance')))}
+  if(C.pas){if(C.pas.storm!=null)chips.push(stChip('storm','',`몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}`,'#9fdcff',!pasOn('storm')));if(C.pas.legend)chips.push(stChip('legend',legendLv(),`전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}`,'brass',!pasOn('legend')));if(C.pas.trance!=null)chips.push(stChip('trance','',`무아지경${pasOn('trance')?'':' · 다음 턴부터'}`,'#cfe0f0',!pasOn('trance')));for(const[k,n,col]of[['zone','권역','#f1e2c4'],['ilgyeok','일격필살','#ffd27a'],['fixate','필살의 집념','#f6efe2'],['sea','해수면','#9fdcff']])if(C.pas[k]!=null)chips.push(stChip(k,'',`${n}${pasOn(k)?'':' · 다음 턴부터'}`,col,!pasOn(k)))}
   if(noBlk())chips.push(stChip('noBlk',C.noBlkT-C.turn+1,`방어도 획득 불가 ${C.noBlkT-C.turn+1}턴`,'bad'));
   if(C.discount)chips.push(stChip('discount','','파편 장식 · 다음 카드 -1'));
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
@@ -338,7 +338,7 @@ function bindStatic(root){fitFront(root);root.querySelectorAll('.scard').forEach
 /* 같은 카드는 한 뭉치로 묶음 (찌르기 ×2) — 뭉치는 한 번에 모두 사용, 행동 포인트도 장수만큼 줄어듦 */
 function stackKey(c){const C=S.C;return[c.id,(c.mods||[]).join(','),c.temp?'t':'',C.seal&&C.seal[c.uid]?'s'+C.seal[c.uid]:'',C.brand&&C.brand.includes(c.uid)?'b':'',c.w||''].join('|')}
 /* 뭉치 합성 (임시) — 같은 카드 3장이 패에 모이면 합성 카드로 바뀜 */
-const FUSE={ms_split:{n:3,into:'f_ryeo'},ms_flash:{n:3,into:'f_dae'},ms_kendo:{n:3,into:'f_shin'},ms_kendo2:{n:3,into:'f_yeon'}};
+const FUSE={ms_split:{n:3,into:'f_ryeo'},ms_flash:{n:3,into:'f_dae'},ms_kendo:{n:3,into:'f_shin'},ms_kendo2:{n:3,into:'f_yeon'},sp_push:{n:3,into:'sp_zone'},sp_first:{n:3,into:'sp_tri'},sp_focus:{n:3,into:'sp_pierce'},sp_swirl:{n:3,into:'sp_wave'}};
 /* 연속절단: 코스트 1 + 합성 뒤 패에 남는 다른 카드 수 */
 const fuseCost=into=>into==='f_yeon'?1+Math.max(0,S.C.hand.length-3):(CARDS[into].cost||0);
 const fusionOpen=()=>!!(S.run&&(S.run.train||(S.run.ms&&S.run.ms.step>=5)));

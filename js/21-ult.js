@@ -179,7 +179,7 @@ async function spYeon(hit){const res=spRes('f_yeon'),C=S.C,Y=C.yeonFast;if(REDUC
   try{sfx('rise')}catch(e){}await wait(120);uSlash(x1,y1,2*cx-x1,2*cy-y1,20,70,'#ffffff','#ffd27a',800);try{sfx('cleave')}catch(e){}await wait(70);uFlash(.9,120);
   if(hit)shatterBG([[cx-dx,cy-dy,cx+dx,cy+dy]],cx,cy,26,320);else dodgeAnim();await wait(100);return res}
 /* 합성 카드 컷인 — 위아래 흰 선이 가로지르고, 비스듬한 띠가 왼쪽에서 열리며 카드 그림이 지나감 → 띠가 한 줄로 접히며 사라짐 */
-const CUT_ART={f_ryeo:'img/card/f_ryeo.webp',f_dae:'img/card/f_dae.webp',f_shin:'img/card/f_shin.webp',f_yeon:'img/card/f_yeon.webp'};
+const CUT_ART={f_ryeo:'img/card/f_ryeo.webp',f_dae:'img/card/f_dae.webp',f_shin:'img/card/f_shin.webp',f_yeon:'img/card/f_yeon.webp',sp_zone:'img/card/sp_zone.webp',sp_tri:'img/card/sp_tri.webp',sp_pierce:'img/card/sp_pierce.webp',sp_wave:'img/card/sp_wave.webp'};
 async function fusionCut(id){if(REDUCED||!CUT_ART[id])return;const o=L[S.orient],bh=Math.round(Math.min(o.W/2.2,o.H*.5)),aw=Math.round(bh*2.2),top=Math.round(o.H*.42-bh/2);
   const dm=uLayer('ucdim','position:absolute;inset:0;z-index:7;pointer-events:none;background:#000;opacity:0');
   const bd=uLayer('ucut',`position:absolute;left:0;right:0;top:${top}px;height:${bh}px;z-index:8;pointer-events:none;opacity:0`);
@@ -198,7 +198,82 @@ async function fusionCut(id){if(REDUCED||!CUT_ART[id])return;const o=L[S.orient]
   eg[0].animate([{opacity:1,transform:'none'},{opacity:1,transform:`translateY(${bh/2-3}px)`}],ez);eg[1].animate([{opacity:1,transform:'none'},{opacity:1,transform:`translateY(${-bh/2+3}px)`}],ez);
   await wait(110);for(const e of[bd,...eg])e.animate([{opacity:1},{opacity:0}],{duration:90,fill:'forwards'});dm.animate([{opacity:.65},{opacity:0}],{duration:140,fill:'forwards'});
   await wait(60);setTimeout(()=>{bd.innerHTML=''},120)}
-const SPX={f_ryeo:spRyeo,f_dae:spDae,f_shin:spShin,f_yeon:spYeon};
+/* ---------- V2.41.93.29 창 합성 카드 연출 ---------- */
+/* 번쩍임(반전 프레임)은 설정 '번쩍임 연출'을 켰을 때만 — 기본 꺼짐 */
+function spImpact(ms=70){if(REDUCED||!SET.flash)return;stage.animate([{filter:'grayscale(1) contrast(4) invert(1)'},{filter:'grayscale(1) contrast(4) invert(1)',offset:.55},{filter:'grayscale(1) contrast(2.5)',offset:.56},{filter:'none'}],{duration:ms+60})}
+function spPunch(x,y,k=1.05,ms=260){if(REDUCED)return;for(const e of[$('#scene'),$('#fx')]){if(!e)continue;e.style.transformOrigin=`${x}px ${y}px`;e.animate([{scale:'1'},{scale:String(k),offset:.18},{scale:'1'}],{duration:ms,easing:'cubic-bezier(.2,.9,.3,1)'})}}
+function spShards(x,y,n,spd,ang,spread){if(REDUCED)return;for(let i=0;i<n;i++){const a=(ang==null?rnd()*Math.PI*2:ang+(rnd()-.5)*(spread||1)),d=spd*(.45+rnd()*.9),s2=5+rnd()*11,
+    p=usv('path',{d:`M0 ${-s2} L${s2*.55} ${s2*.35} L${-s2*.6} ${s2*.5}Z`,fill:rnd()<.25?'#d8c3a0':'#fff6e6'});
+    p.animate([{transform:`translate(${x}px,${y}px) rotate(0deg) scale(1)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d+30}px) rotate(${(rnd()-.5)*540}deg) scale(.4)`,opacity:0}],{duration:420+rnd()*300,easing:'cubic-bezier(.15,.8,.4,1)',fill:'forwards'});setTimeout(()=>p.remove(),760)}}
+function spLine(d,w,dur,delay,glow,red){const g=usv('g',{});if(glow||red)usv('path',{d,fill:'none',stroke:red?'#c2271c':'#e7cfa6','stroke-width':w*(red?2.6:2.8),opacity:red?.45:.5,filter:'url(#ugl)','stroke-linecap':'round'},g);usv('path',{d,fill:'none',stroke:red?'#e2392a':'#fffaf0','stroke-width':w,'stroke-linecap':'round'},g);
+  const Ln=g.lastChild.getTotalLength();for(const q of g.children){q.style.strokeDasharray=Ln;q.style.strokeDashoffset=Ln;q.animate([{strokeDashoffset:Ln},{strokeDashoffset:0}],{duration:dur,delay:delay||0,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'})}
+  const life=dur*(red?2.6:2.2)+(delay||0);g.animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:life,fill:'forwards'});setTimeout(()=>g.remove(),life+40);return g}
+function spRing(x,y,R,w,du=340){const c=usv('circle',{cx:x,cy:y,r:4,fill:'none',stroke:'#fff3dc','stroke-width':w});c.animate([{r:4,opacity:1},{r:R,opacity:0}],{duration:du,easing:'cubic-bezier(.1,.8,.3,1)',fill:'forwards'});setTimeout(()=>c.remove(),du+30)}
+function spSpeed(cx,cy,n,dur){const o=L[S.orient],Rm=Math.hypot(o.W,o.H),g=usv('g',{});for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,r0=Rm*(.35+rnd()*.25);usv('line',{x1:cx+Math.cos(a)*r0,y1:cy+Math.sin(a)*r0,x2:cx+Math.cos(a)*Rm,y2:cy+Math.sin(a)*Rm,stroke:'#fff4e2','stroke-width':1+rnd()*2.5,opacity:.55},g)}
+  g.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],{duration:dur,fill:'forwards'});setTimeout(()=>g.remove(),dur+30)}
+/* 살아 있는 적의 화면 위치 (왼쪽부터) */
+function spFoes(){const C=S.C,out=[],all=figFoes();all.forEach((f,i)=>{if(!alive(f))return;const el=f===C.E?($('#eart')||$('#enemy')):(document.querySelector(`#foefigs .ufoe[data-foe="${i}"] .uf-art`)||document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`));
+    if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;const p=stXY(el),h=r.height/(S.scale||1);out.push({f,el,x:p.x,y:p.y,h,feet:p.y+h*.45})});
+  if(!out.length){const{cx,cy,o}=ectr();out.push({f:C.E,el:null,x:cx,y:cy,h:o.eh,feet:o.efeet})}return out.sort((a,b)=>a.x-b.x)}
+function spJolt(t){if(t.el&&!REDUCED)t.el.animate([{filter:'brightness(1)'},{filter:'brightness(2.6)'},{filter:'brightness(1)'}],{duration:200})}
+/* 권역 선포 — 내 발밑에 창을 꽂음 → 섬광과 가시 → 바닥을 따라 고리가 겹겹이 앞으로 퍼짐(마지막 고리 붉음) → 고리가 닿은 적 발밑에서 빛 가시가 솟음 → 바닥에 옅은 고리가 남음 */
+let SP_ZONEG=null;
+async function spZone(hit){const res=spRes('sp_zone');if(REDUCED)return res;const o=L[S.orient],px=o.W/2,fy=o.H*.97,T=spFoes();
+  $('#ultShade').classList.add('on');try{sfx('rise')}catch(e){}await wait(220);$('#ultShade').classList.remove('on');
+  const sp=[[7,'url(#ugl)'],[3,null]].map(([w,f])=>{const l=usv('line',{x1:px,y1:-40,x2:px,y2:fy,stroke:'#fffaf0','stroke-width':w});if(f)l.setAttribute('filter',f);l.animate([{opacity:0,transform:`translateY(${-o.H*.4}px)`},{opacity:1,transform:'none'}],{duration:110,easing:'cubic-bezier(.6,0,1,.6)',fill:'forwards'});return l});
+  await wait(110);spImpact(80);spPunch(px,fy,1.06,320);await wait(70);uFlash(.55,160);shake(1.2);try{sfx('cleave')}catch(e){}uSparks(px,fy,22,o.W*.25,'#fff3dc');spShards(px,fy-10,26,o.W*.3,-Math.PI/2,2.6);
+  for(let i=0;i<11;i++){const a=-Math.PI*(.05+.9*i/10),Ln=o.W*(.18+rnd()*.16),p=usv('path',{d:`M${px-6} ${fy} L${px+Math.cos(a)*Ln} ${fy+Math.sin(a)*Ln*.55} L${px+6} ${fy}Z`,fill:'#fff3dc'});p.style.transformOrigin=`${px}px ${fy}px`;p.animate([{opacity:.95,transform:'scale(.15)'},{opacity:0,transform:'scale(1.25)'}],{duration:380,fill:'forwards'});setTimeout(()=>p.remove(),400)}
+  for(const l of sp){l.animate([{opacity:1},{opacity:0}],{duration:700,delay:250,fill:'forwards'});setTimeout(()=>l.remove(),980)}
+  const RX=o.W*1.3,RY=o.H*.55,DU=1100;
+  for(let r=0;r<5;r++){const e=usv('ellipse',{cx:px,cy:fy,rx:8,ry:3,fill:'none',stroke:r===4?'#e2392a':'#fff1d6','stroke-width':r===4?2:(r?3:7)});if(!r)e.setAttribute('filter','url(#ugl)');
+    e.animate([{rx:8,ry:3,opacity:1},{rx:RX,ry:RY,opacity:0}],{duration:DU,delay:r*120,easing:'cubic-bezier(.15,.7,.35,1)',fill:'forwards'});setTimeout(()=>e.remove(),DU+r*120+40)}
+  for(const t of T){const fr=Math.min(1,Math.max(0,(fy-t.feet)/RY)),tm=DU*(1-Math.pow(1-fr,1/2.2))*.75+60;
+    setTimeout(()=>{spShards(t.x,t.feet,14,t.h*.5,-Math.PI/2,1.4);spLine(`M${t.x-t.h*.18} ${t.feet} L${t.x} ${t.feet-t.h*.55} L${t.x+t.h*.18} ${t.feet}`,2,90,0,true);uSparks(t.x,t.y,10,90*(t.h/400),'#fff3dc');spJolt(t)},tm)}
+  await wait(DU*.8);
+  if(SP_ZONEG)SP_ZONEG.remove();SP_ZONEG=usv('g',{opacity:0});for(let i=1;i<=5;i++)usv('ellipse',{cx:px,cy:fy,rx:RX*i/5.5,ry:RY*i/5.5,fill:'none',stroke:'#fff1d6','stroke-width':1.6},SP_ZONEG);
+  SP_ZONEG.animate([{opacity:0},{opacity:.22},{opacity:.22,offset:.7},{opacity:0}],{duration:2600,fill:'forwards'});const zg=SP_ZONEG;setTimeout(()=>{zg.remove();if(SP_ZONEG===zg)SP_ZONEG=null},2650);
+  if(!hit)dodgeAnim();return res}
+/* 삼격 / 일격 — 타마다 화면 아래 밖에서 적의 한 점까지 길게 찌름, 앞서 가는 조준선, 마지막 타는 붉은 궤적 · 길게 멈춤 · 번쩍임 */
+async function spTri(hit){const res=spRes('sp_tri');if(REDUCED)return res;const o=L[S.orient],C=S.C,{cx,cy,k}=ectr(),n=res.n,tot=C.fxTot||1,last=n>=tot-1,h=400*k;
+  const st=[[-o.W*.08,o.H*1.02,-10],[o.W*.22,o.H*1.08,6],[-o.W*.12,o.H*.84,-2]][n%3],[x0,y0,dy]=st,ex=cx+((n%3)-1)*h*.04,ey=cy+dy*k;
+  if(n===0)spSpeed(cx,cy,26,420);spLine(`M${x0} ${y0} L${ex} ${ey}`,1,60,0,false);await wait(n?40:120);
+  uSlash(x0,y0,ex,ey,7,110,'#ffffff','#ffd27a',300);spLine(`M${x0-30} ${y0+20} L${ex-12} ${ey+10}`,1.6,140,20);spLine(`M${x0+40} ${y0+10} L${ex+10} ${ey-8}`,1.2,150,45);
+  if(last)spLine(`M${x0+18} ${y0+6} L${ex+4} ${ey+2}`,2,110,10,false,true);try{sfx('slashEx',n)}catch(e){}await wait(110);
+  if(!hit){dodgeAnim();return res}
+  if(last){spImpact(70);await wait(80)}else await wait(35);spPunch(ex,ey,last?1.065:1.035,220);uFlash(.25,90);spRing(ex,ey,90*k,3);spShards(ex,ey,10+n*6,h*.55,Math.atan2(ey-y0,ex-x0),.9);shake(last?1.1:.5);
+  if(last&&tot>1){spRing(cx,cy,170*k,5,420);try{sfx('cleave')}catch(e){}}return res}
+/* 필중의 집념 — 사방의 선이 적 한 점으로 빨려 들어감 → 점이 조여듦 → 어두워진 뒤 아래에서 가는 한 줄이 꿰뚫음 → 그 점이 붉게, 길게 멈춤 → 터짐, 파편이 등 뒤로 */
+async function spPierce(hit){const res=spRes('sp_pierce');if(REDUCED)return res;const o=L[S.orient],{cx:ecx,cy:ecy,k}=ectr(),cx=ecx,cy=ecy-30*k,Rm=Math.hypot(o.W,o.H),h=400*k;
+  const g=usv('g',{});for(let i=0;i<30;i++){const a=i/30*Math.PI*2+rnd()*.12,r0=Rm*(.7+rnd()*.2),l=usv('line',{x1:cx+Math.cos(a)*r0,y1:cy+Math.sin(a)*r0,x2:cx+Math.cos(a)*(r0+Rm*.25),y2:cy+Math.sin(a)*(r0+Rm*.25),stroke:'#fff2da','stroke-width':1.5+rnd()*3,'stroke-linecap':'round'},g);
+    l.animate([{transform:'translate(0,0)',opacity:0},{opacity:1,offset:.3},{transform:`translate(${-Math.cos(a)*r0*.97}px,${-Math.sin(a)*r0*.97}px)`,opacity:.15}],{duration:560,easing:'cubic-bezier(.6,0,.9,.5)',fill:'forwards'})}
+  try{sfx('rise')}catch(e){}
+  const pt=usv('circle',{cx,cy,r:60,fill:'none',stroke:'#fff7e8','stroke-width':2});pt.animate([{r:90,opacity:0},{r:7,opacity:1}],{duration:560,easing:'cubic-bezier(.6,0,.9,.5)',fill:'forwards'});
+  const dot=usv('circle',{cx,cy,r:0,fill:'#fff',filter:'url(#ugl)'});dot.animate([{r:0},{r:10}],{duration:560,fill:'forwards'});
+  await wait(580);g.remove();$('#ultShade').classList.add('on');await wait(300);
+  const x0=o.W/2,y0=o.H+20,ln=usv('line',{x1:x0,y1:y0,x2:cx,y2:cy,stroke:'#ffffff','stroke-width':3}),L2=Math.hypot(cx-x0,cy-y0);ln.style.strokeDasharray=L2;ln.style.strokeDashoffset=L2;
+  ln.animate([{strokeDashoffset:L2},{strokeDashoffset:0}],{duration:70,easing:'cubic-bezier(.8,0,1,.4)',fill:'forwards'});try{sfx('slashEx',2)}catch(e){}
+  await wait(70);pt.remove();const rd=usv('circle',{cx,cy,r:5,fill:'#e2392a',filter:'url(#ugl)'});spImpact(90);await wait(160);dot.remove();rd.animate([{r:5,opacity:1},{r:24,opacity:0}],{duration:300,fill:'forwards'});setTimeout(()=>rd.remove(),320);
+  $('#ultShade').classList.remove('on');spPunch(cx,cy,1.08,320);spSpeed(cx,cy,30,380);spShards(cx,cy,28,h*.9,Math.atan2(cy-y0,cx-x0),.7);
+  uFlash(.45,150);shake(1.2);try{sfx('cleave')}catch(e){}spRing(cx,cy,220*k,6,420);spRing(cx,cy,120*k,2.5);uSparks(cx,cy,26,140*k,'#fff3dc');
+  for(const sg of[-1,1]){const p=usv('path',{d:`M${cx} ${cy} L${cx+sg*o.W*.45} ${cy-3} L${cx+sg*o.W*.45} ${cy+3}Z`,fill:'#fff6e4'});p.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});setTimeout(()=>p.remove(),340)}
+  ln.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});setTimeout(()=>ln.remove(),280);if(!hit)dodgeAnim();return res}
+/* 사분활 파도 — 발밑에서 나선으로 휘감아 오름 → 물결이 네 줄기로 갈라져 좌우를 번갈아 쓸고 지나감(넷째 줄기 붉음) → 번쩍임 → 배경이 십자로 네 조각 났다 붙음 → 내 둘레 물결 */
+async function spWave(hit){const res=spRes('sp_wave');if(REDUCED)return res;const o=L[S.orient],W=o.W,H=o.H,T=spFoes(),ym=T.reduce((s2,t)=>s2+t.y,0)/T.length,cx=W/2;
+  try{sfx('rise')}catch(e){}
+  for(let j=0;j<2;j++){const pts=[];for(let q=0;q<=30;q++){const u=q/30,r=W*.3*(1-u)+8,a=j*Math.PI+u*Math.PI*2.2;pts.push(`${(cx+Math.cos(a)*r).toFixed(1)} ${(H*.86-u*H*.12+Math.sin(a)*r*.35).toFixed(1)}`)}spLine('M'+pts.join(' L'),Math.max(5,W*.008),300,j*60,true)}
+  await wait(320);const amp=H*.09,Y=[ym-H*.12,ym+H*.1,ym-H*.02,ym+H*.18];
+  for(let i=0;i<4;i++){const ltr=i%2===0,y=Y[i],x0=ltr?-W*.12:W*1.12,x1=ltr?W*1.12:-W*.12,dx=(x1-x0)/4,sg=i<2?1:-1;
+    const d=`M${x0} ${y} C ${x0+dx*.5} ${y-amp*sg}, ${x0+dx*1.5} ${y+amp*sg}, ${x0+dx*2} ${y} S ${x0+dx*3.5} ${y-amp*sg}, ${x1} ${y}`;
+    spLine(d,Math.max(7,W*.012)*(i===3?1.3:1),300,0,true);if(i===3)spLine(d,2,300,30,false,true);
+    for(let f=0;f<3;f++)spLine(`M${x0} ${y+(f-1)*H*.025} C ${x0+dx*.5} ${y-amp*sg*.8+(f-1)*H*.02}, ${x0+dx*1.5} ${y+amp*sg*.8}, ${x0+dx*2} ${y+(f-1)*H*.02} S ${x0+dx*3.5} ${y-amp*sg*.7}, ${x1} ${y+(f-1)*H*.03}`,1.3,340,25+f*25);
+    try{sfx('slashEx',i)}catch(e){}
+    for(const t of T){const fr=ltr?(t.x-x0)/(x1-x0):(x0-t.x)/(x0-x1);setTimeout(()=>{uSparks(t.x,t.y+(y-ym)*.3,6,60*(t.h/400),'#e6f3ff');spShards(t.x,t.y+(y-ym)*.3,6,t.h*.35,ltr?0:Math.PI,1.2);spJolt(t)},fr*300)}
+    shake(.35);await wait(150)}
+  await wait(180);spImpact(80);await wait(70);spPunch(cx,ym,1.06,320);uFlash(.5,130);try{sfx('cleave')}catch(e){}shake(1.1);spShards(cx,ym,30,W*.25);
+  if(hit)shatterBG([[-60,ym,W+60,ym],[cx,-60,cx,H+60]],cx,ym,22,320);else dodgeAnim();
+  const pp=$('#ppanel'),p0=pp?stXY(pp):{x:W/2,y:H*.85};for(let r=0;r<4;r++){const e=usv('ellipse',{cx:p0.x,cy:p0.y,rx:20,ry:6,fill:'none',stroke:'#dff0ff','stroke-width':2.4});e.animate([{rx:20,ry:6,opacity:.9},{rx:W*.3,ry:H*.05,opacity:0}],{duration:700,delay:r*120,fill:'forwards'});setTimeout(()=>e.remove(),760+r*120)}
+  await wait(150);return res}
+const SPX={f_ryeo:spRyeo,f_dae:spDae,f_shin:spShin,f_yeon:spYeon,sp_zone:spZone,sp_tri:spTri,sp_pierce:spPierce,sp_wave:spWave};
 /* 몰아치는 격류 — 적 몸을 중심으로 곡선 베기 세 줄기가 나선으로 돌아 들어가 한 점에 모였다가 터짐(빛 고리 · 원형 불꽃 · 짧은 흔들림 · ×2), 배경은 갈라지지 않음, 연속절단 중에는 그 속도에 맞춤 */
 async function stormWhirl(){if(REDUCED)return;const{cx,cy,k}=ectr(),C=S.C,f=C&&C.yeonFast?Math.max(.25,Math.min(1,C.yeonFast.dt/120)):1,s=usvg();
   for(let j=0;j<3;j++){const a0=j*2*Math.PI/3+rnd()*.3,pts=[];for(let q=0;q<=28;q++){const u=q/28,r=(170*(1-u)+4)*k,a=a0+u*Math.PI*1.35;pts.push(`${(cx+Math.cos(a)*r).toFixed(1)} ${(cy+Math.sin(a)*r*.85).toFixed(1)}`)}

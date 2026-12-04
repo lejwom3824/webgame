@@ -1,6 +1,7 @@
 "use strict";
 /* ================= 패치 내역 (v1부터 통산 번호) ================= */
 const PATCH=[
+  ['V2.41.93.29','12/5','창 숙련도 — 자세 밀어내기 · 선제격 · 일점집중 · 휘감기, 합성 권역 선포 · 삼격/일격 · 필중의 집념 · 사분활 파도(컷인 그림과 고유 연출), 패시브 권역 · 일격필살 · 필살의 집념 · 해수면, 보통 카드 자루 치기 · 맞찌르기, 창 거리 보정, 훈련장에서 무기를 창으로 바꿔 시험, 설정에 번쩍임 연출(눈 조심, 기본 꺼짐)'],
   ['V2.40.93.29','12/4','뼈와 살의 해체학 — 상대가 남은 거리 소모로 한 번 이상 행동했을 때 사용'],
   ['V2.40.92.29','12/4','적 카드 원형 10장을 플레이어도 얻음 — 말뿐인 저주, 훈계, 파문 선고, 무리한 돌격, 파쇄, 으스러트리기, 박 살, 뜯어지는 강타, 망치 돌리기, 뼈와 살의 해체학 / 전투 보상·상점에 나옴 / 망치 돌리기·뼈와 살의 해체학은 둔기 전용 / 적에게 거는 약화·골절·낙인'],
   ['V2.39.92.29','12/4','버프·디버프 아이콘을 체력 바 바로 아래 왼쪽부터 놓음(나와 적 같은 규칙) / 적이 여럿일 때 모든 적의 버프·디버프가 각자 체력 바 아래에 보임 / 적이 여럿일 때 이름표와 체력 바가 겹치지 않게 적 간격에 맞춤'],
@@ -168,12 +169,13 @@ function openEnvSettings(){
   const sw=(id,n,on,sub)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button><i>${on?'켬':'끔'}</i></div>`;
   m.innerHTML=`<div class="spanel"><div class="shead"><button class="ibtn" id="mClose" aria-label="설정으로">${I_BACK}</button><h2>환경 설정</h2></div>
     <div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>
-    ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
+    ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
   $('#mClose').onclick=openSettings;
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
   $('#sSound').onclick=()=>{SET.sound=!SET.sound;saveSet();if(SET.sound)sfx('hit');openEnvSettings()};
   $('#sShake').onclick=()=>{SET.shake=!SET.shake;saveSet();openEnvSettings()};
+  $('#sFlash').onclick=()=>{SET.flash=!SET.flash;saveSet();openEnvSettings()};
   $('#sTips').onclick=()=>{SET.tips=!SET.tips;saveSet();openEnvSettings()};
   $('#sSit').onclick=()=>{SET.sitTut=SET.sitTut===false;saveSet();openEnvSettings()};
 }
