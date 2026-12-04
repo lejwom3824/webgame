@@ -16,6 +16,7 @@ const SIT_LIST=[
   ['1-8','합성 카드',['숙련도 5단계부터 같은 카드 3장이 패에 모이면 합성 카드 1장이 됩니다.','갈라내기는 해체 검식, 일섬은 대절단, 검도는 신검합일, 발도술은 연속절단이 됩니다.','쓴 뒤 합성 카드와 재료 3장은 2턴 동안 패에서 빠집니다.','합성 카드의 패시브는 다음 턴부터 그 전투 동안 붙습니다.']],
   ['1-9','정예 소개 · 이단심문관',null,'inquisitor'],
   ['1-10','정예 소개 · 노르드교 이행자',null,'nordJudge'],
+  ['1-11','남은 거리와 명중',['상대가 가까울수록 나와 상대 모두 명중이 오르고 회피가 내려갑니다.','남은 거리가 1이면 가장 가깝고, 남은 거리가 가득 차 있으면 가장 멉니다.']],
 ];
 const TBL_KEY='ash-midgard-tutdone-v2',TBASK_KEY='ash-midgard-tbask-v1';
 const tbLDone=()=>{try{return JSON.parse(localStorage.getItem(TBL_KEY)||'{}')}catch(e){return{}}};
@@ -59,7 +60,7 @@ function tbMenuBack(){S.tbMenu=false;S.tb=null;S.run=null;S.C=null;S.tbHands=nul
 function tbLesson(code){const n=['0-1','0-2','0-3'].includes(code)?1:2,L=n===1?TB1:TB2,i0=L.findIndex(x=>x.stage===code);let i1=L.findIndex((x,j)=>j>i0&&x.stage);if(i1<0)i1=L.length;
   const part=L.slice(i0,i1);S.hero0=S.hero;S.run=tbHero();S.tbMenu=code;S.tbDone=null;const r=S.run;r.hp=r.maxHp;S.tbN=n;const E=tbFoe(n);
   if(code==='0-3'){E.hp=Math.min(E.hp,tbDmg(60))}
-  r.at={kind:'combat',enemy:E};S.tbHands=n===1?{1:code==='0-3'?['slash','c_stance','breath']:['slash','slash','gap','gap','breath','c_stance']}:{1:['guard','slash','slash','slash'],2:['slash','slash']};
+  r.at={kind:'combat',enemy:E};S.tbHands=n===1?{1:code==='0-3'?['slash','c_stance','breath']:['slash','slash','gap','gap','breath','c_stance']}:{1:['guard','slash','slash','slash','slash'],2:['slash','slash']};
   transition(()=>{resumeAt();setTimeout(()=>tbStart(part,{kind:'basic',end:()=>{tbLMark(code);tbMenuBack()}}),700)})}
 /* 상황 튜토리얼 카드 */
 function sitCardHTML(code){const it=SIT_LIST.find(x=>x[0]===code);if(!it)return'';const[,n,lines,foe]=it;

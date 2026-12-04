@@ -114,11 +114,13 @@ function tbHero(){const r={mode:'human',act:1,fate:'pick',diff:'easy',lvl:1,exp:
 const tbDmg=(v,tr)=>formula(v,0,10,tr||[],10).fin;
 function tbFoe(n){const E=makeEnemy('priest');Object.assign(E,{traits:[],lv:1,atk:10,def:10,acc:70,eva:50,tut:true,block:0,dmgMul:1,revenge:0});
   if(n===1){E.noAct=true;E.maxHp=tbDmg(75)+tbDmg(60)+tbDmg(95,[{n:'취약',v:.1}])}
-  else{E.tbDeck=['훈계','말뿐인 저주','말뿐인 저주','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주'];E.tbCost=3;E.tbDraw=5;E.apBase=3;E.apMax=3;E.maxHp=tbDmg(75)*4}
+  else{E.tbDeck=['훈계','말뿐인 저주','말뿐인 저주','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주','막기','말뿐인 저주'];E.tbCost=3;E.tbDraw=5;E.apBase=4;E.apMax=4;E.maxHp=tbDmg(75)*4}
   E.hp=E.maxHp;return E}
 /* 전투 1 — 내가 때리는 법, 버프 */
 const TB1=[
   {m:'say',hl:()=>TH.card('slash'),t:'이건 카드입니다.'},
+  {m:'say',hl:()=>TH.card('slash'),t:'같은 카드는 겹쳐서 보입니다. 낼 때는 한 장씩 나갑니다.'},
+  {m:'say',hl:()=>TH.card('slash'),t:'카드를 길게 누르면 크게 볼 수 있습니다.'},
   {m:'say',hl:()=>TH.q('slash','.face.front .cost'),t:'이건 카드를 내는 데 드는 불씨입니다.'},
   {m:'say',hl:TH.orbs,t:'이건 지금 남은 불씨입니다.'},
   {m:'flip',hl:()=>TH.card('slash'),w:'flip'},
@@ -131,6 +133,8 @@ const TB1=[
   {m:'say',pre:()=>wait(300),hl:()=>TH.mp('def'),t:'이건 상대의 방어레벨입니다. 높을수록 데미지가 작아집니다.'},
   {m:'say',hl:()=>TH.mp('hit'),t:'이건 적중률입니다. 빗나가면 데미지가 들어가지 않습니다.',post:tbClose},
   {m:'play',pre:async()=>{await wait(250);S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
+  {m:'say',pre:()=>wait(300),hl:()=>$('#pDraw'),t:'이건 앞으로 뽑을 카드입니다.'},
+  {m:'say',hl:()=>$('#pDisc'),t:'낸 카드는 여기로 갑니다.'},
   {m:'say',pre:async()=>{await wait(300);await tbFlip('gap',true)},hl:()=>TH.ln('gap',/적중 시/),t:'이건 적중했을 때만 생기는 효과입니다.',post:()=>tbFlip('gap',false)},
   {m:'say',pre:()=>tbFlip('breath',true),hl:()=>TH.ln('breath',/드로우/),t:'이건 카드를 내기만 하면 생기는 효과입니다.',post:()=>tbFlip('breath',false)},
   {m:'play',pre:()=>{S.tb.q=[{hit:false}]},hl:()=>[TH.card('gap'),$('#eplate')],id:'gap',w:'played'},
@@ -147,28 +151,33 @@ const TB1=[
 ];
 /* 전투 2 — 적이 나를 때리는 방법 */
 const TB2=[
-  {m:'click',pre:()=>wait(400),hl:()=>$('#enemy'),w:'foePanel'},
-  {m:'say',pre:()=>wait(300),hl:()=>TH.mp('c'),t:'상대도 똑같이 불씨가 있습니다. 덱에서 카드를 뽑아 불씨를 써서 냅니다.',post:tbClose},
-  {m:'say',pre:()=>wait(250),hl:()=>$('#eplate .forbs .or.a'),t:'카드를 사용할 때마다 상대의 남은 거리가 1씩 줄어듭니다.'},
+  {m:'say',pre:()=>wait(400),hl:()=>$('#eplate .ecost'),t:'상대도 불씨가 있습니다. 카드를 낼 때마다 불씨가 재가 됩니다.'},
+  {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'이건 남은 거리입니다. 상대가 움직이기 전에 공격할 수 있는 횟수입니다.'},
+  {m:'say',pre:()=>{S.gapPre=1;gapRender();return wait(200)},hl:()=>$('#gapLane'),t:'이 카드를 내면 상대가 여기까지 다가옵니다.',post:()=>{S.gapPre=null;gapRender()}},
   {m:'play',hl:()=>[TH.card('guard'),$('#ppanel .pp-hp')],id:'guard',w:'played'},
+  {m:'say',pre:()=>wait(500),hl:()=>$('#gapLane'),t:'카드를 낼 때마다 상대가 다가옵니다.'},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
+  {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'played'},
+  {m:'say',pre:()=>wait(500),hl:()=>$('#gapLane'),t:'붉은 띠가 마지막입니다. 다음 카드를 내면 상대가 움직입니다.'},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'ap0'},
-  {m:'say',pre:()=>wait(350),hl:()=>$('#eplate .forbs .or.a'),t:'남은 거리가 0이 되면 상대는 불씨가 0이 될 때까지 카드를 냅니다.',release:true},
+  {m:'say',pre:()=>wait(350),hl:()=>$('#gapLane'),t:'상대가 다가오면 남은 불씨로 카드를 몰아서 냅니다.',release:true},
   {m:'wait',w:'played'},
   {m:'say',pre:async()=>{await wait(300);await tbFlip('slash',true)},hl:()=>TH.q('slash','.face.back .rng'),post:()=>tbFlip('slash',false)},
-  {m:'say',pre:()=>wait(200),hl:()=>$('#eplate .forbs .or.a'),t:'남은 거리가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다. 남은 거리가 1 이상일 때 턴을 종료하는 것을 추천합니다.'},
+  {m:'say',pre:()=>wait(200),hl:()=>$('#ppanel .gapbar'),t:'이건 모든 상대가 움직이기까지 남은 거리입니다.'},
+  {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'남은 거리가 0이 된 뒤에 턴을 종료하면 상대는 한 번 더 행동할 수 있습니다. 남은 거리가 1 이상일 때 턴을 종료하는 것을 추천합니다.'},
   {m:'click',hl:()=>$('#enemy'),w:'foePanel'},
   {m:'say',pre:()=>wait(300),hl:()=>TH.mp('hand'),t:'이건 적이 낼 카드입니다.'},
   {m:'say',pre:()=>{foeCardZoom('말뿐인 저주');return wait(250)},hl:()=>$('#fczoom .fcz'),t:'적의 카드를 누르면 크게 보입니다. 이건 적의 공격 위력입니다.',post:()=>{const z=$('#fczoom');if(z){z.hidden=true;z.innerHTML=''}tbClose()}},
   {m:'say',pre:()=>wait(250),hl:()=>$('#ppanel .shield'),t:'이건 방어도입니다. 데미지를 먼저 막아 줍니다.'},
   {m:'say',pre:async()=>{openMePanel();await wait(300)},hl:()=>TH.mp('eva'),t:'이건 회피입니다. 높을수록 적의 공격이 빗나갑니다.',post:tbClose},
+  {m:'say',pre:()=>wait(200),hl:()=>$('#gapLane'),t:'턴을 끝내면 상대는 그 자리에서 남은 불씨로 움직입니다.'},
   {m:'end',pre:()=>wait(250),hl:()=>$('#endTurn'),t:'이건 턴 종료입니다. 누르면 적의 턴이 됩니다.',w:'end'},
   {m:'wait',w:'turn'},
   {m:'free',w:'win'},
 ];
 /* 기초 튜토리얼 시작 — done: 다 끝난 뒤 할 일 */
 function tbBasic(done){S.hero0=S.hero;S.run=tbHero();S.tbDone=done;tbBattle(1)}
-function tbBattle(n){const r=S.run;r.hp=r.maxHp;S.tbN=n;r.at={kind:'combat',enemy:tbFoe(n)};S.tbHands=n===1?{1:['slash','slash','gap','gap','breath','c_stance']}:{1:['guard','slash','slash','slash'],2:['slash','slash']};
+function tbBattle(n){const r=S.run;r.hp=r.maxHp;S.tbN=n;r.at={kind:'combat',enemy:tbFoe(n)};S.tbHands=n===1?{1:['slash','slash','gap','gap','breath','c_stance']}:{1:['guard','slash','slash','slash','slash'],2:['slash','slash']};
   transition(()=>{resumeAt();setTimeout(()=>tbStart(n===1?TB1:TB2,{kind:'basic'}),700)})}
 /* 내 턴 시작 — 패를 정해진 대로 */
 function tbTurn(){const C=S.C;if(!S.run||!S.run.tutB||!S.tbHands)return;const h=S.tbHands[C.turn];if(!h)return;C.draw.push(...C.hand);C.hand=h.map(id=>({uid:UID++,id,mods:[]}));C.maxE=C.energy=5}

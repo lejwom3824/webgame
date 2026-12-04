@@ -23,7 +23,7 @@ function gapLayer(){let s=$('#gapfloor');if(!s){const sc=$('#scene');if(!sc)retu
 const GAP_NEAR_S=1.1,GAP_BIG_S=1.2;
 const GAP_DEFS='<defs><linearGradient id="gbW"><stop offset="0" stop-color="#fff3dc" stop-opacity="0"/><stop offset=".18" stop-color="#fff3dc" stop-opacity=".95"/><stop offset=".82" stop-color="#fff3dc" stop-opacity=".95"/><stop offset="1" stop-color="#fff3dc" stop-opacity="0"/></linearGradient><linearGradient id="gbR"><stop offset="0" stop-color="#ff5a3c" stop-opacity="0"/><stop offset=".18" stop-color="#ff6a48"/><stop offset=".82" stop-color="#ff6a48"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></linearGradient><linearGradient id="gbD"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".2" stop-color="#000" stop-opacity=".55"/><stop offset=".8" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><filter id="gbBlur" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
 function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
-  if(!C||C.over||S.screen!=='combat'){s.innerHTML='';gapArtReset();return}
+  if(!C||C.over||S.screen!=='combat'){s.innerHTML='';gapArtReset();const ln=$('#gapLane');if(ln)ln.hidden=true;return}
   let h=GAP_DEFS;
   const figs=gapFigs();gapFigs.n=figs.length;
   for(const g of figs){const{f,x,w}=g,feet=g.y+g.h,D=Math.round(g.h*.5),am=f.apMax,ap=gapAp(f),warn=ap===1&&C.phase==='player';
@@ -36,6 +36,9 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
         h+=`<rect x="${cx-hw}" y="${y-hh}" width="${hw*2}" height="${hh*2}" fill="url(#gbD)" filter="url(#gbBlur)"/>`}
       h+=bar(a,b,red?'gbR':'gbW',on?1:.12)}
     {const y=yAt(1),hw=half(1);h+=`<rect x="${cx-hw}" y="${y-1}" width="${hw*2}" height="2" fill="url(#gbR)" opacity=".85"/>`}
+    /* 튜토리얼이 짚을 자리 — 지금 대상의 띠 전체 */
+    if(f===C.E){let ln=$('#gapLane');if(!ln){ln=document.createElement('div');ln.id='gapLane';ln.setAttribute('aria-hidden','true');$('#scene').appendChild(ln)}
+      const L0=cx-half(1)-30,T0=yAt(0)-14;Object.assign(ln.style,{left:L0+'px',top:T0+'px',width:(half(1)*2+60)+'px',height:(yAt(1)-T0+8)+'px'});ln.hidden=false}
     /* 지금 남은 칸 수(숫자)와, 고른 카드를 쓴 뒤의 예상 위치(점선) */
     const t0=1-clamp(ap/am,0,1);h+=`<text class="gct${ap<=1?' w':''}" x="${cx-half(t0)-10}" y="${yAt(t0)+9}" text-anchor="end">${ap}</text>`;
     if(S.gapPre!=null&&C.phase==='player'&&!f.apShow0){const p=Math.max(0,ap-S.gapPre);if(p!==ap){const t=1-clamp(p/am,0,1),y=yAt(t),hw=half(t)+8,red=p<=1;
