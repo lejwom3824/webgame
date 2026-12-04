@@ -35,7 +35,9 @@ function gapRender(){const C=S.C,s=gapLayer();if(!s)return;
     h+=mk(ap,false);if(S.gapPre!=null&&C.phase==='player'&&!f.apShow0){const p=Math.max(0,ap-S.gapPre);if(p!==ap)h+=mk(p,true)}
     /* 적: 남은 간격의 맨 앞에 섬 */
     if(g.art){const t=1-gapRatio(f),big=C.burstF===f&&C.apBurst,sc=big?1.12:GAP_FAR_S+(1-GAP_FAR_S)*t,dy=big?0:-(D-D*gapEase(t));
-      g.art.style.translate=`0 ${dy}px`;g.art.style.scale=String(sc)}}
+      /* 다른 적이 맞을 때마다 옆 적의 그림이 새로 그려짐 — 새 그림은 움직임 없이 바로 제자리에 둠(위아래로 튀던 문제) */
+      const a=g.art,fresh=!a.dataset.gap;a.dataset.gap=1;if(fresh){a.style.transition='none'}
+      a.style.translate=`0 ${dy}px`;a.style.scale=String(sc);if(fresh){void a.offsetWidth;a.style.transition=''}}}
   s.innerHTML=h}
 function gapArtReset(){for(const a of document.querySelectorAll('#eart,.ufoe .uf-art')){a.style.translate='';a.style.scale=''}}
 /* 간격 막대 — 내 체력 패널 위 */
