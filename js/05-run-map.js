@@ -91,13 +91,14 @@ function nodeIcon(t,x,y,s){if(t==='rift')t='elite';
    다인모드에서는 모든 막이 전투 또는 정예
    12~15막은 한 길: 12 전투 · 13 휴식 · 14 전투 · 15 보스 (다인모드 제외) */
 const ROWS=15,ELITE_ROWS=[5,10],BOSS_ROW=15,SHOP_MAX=3;
-const FIX_ROWS={12:'battle',13:'rest',14:'battle'};
+const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만) */
 const fixRow=(r,row)=>r.mode!=='dain'&&(!r.act||r.act===1)&&FIX_ROWS[row];
-/* 12·14막 적: 성직자 셋(말뿐인 저주 대신 내려찍기) · 성직자+에인헤랴르 · 에인헤랴르 둘 중 하나 — 보상은 일반 전투 */
+const tow12=(r,row)=>r.mode!=='dain'&&(!r.act||r.act===1)&&row>=12&&row<=14;
+/* 12~14막 적: 성직자 셋(말뿐인 저주 대신 내려찍기) · 에인헤랴르+성직자 둘 · 에인헤랴르+성직자 · 에인헤랴르 둘 중 하나 — 보상은 일반 전투 */
 const PRIEST3_DECK={'막기':3,'내려찍기':3,'훈계':3,'파문 선고':1};
 function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인헤랴르';e.sub='';e.rwNormal=1;return e},
   pr=o=>{const e=makeEnemy('priest');if(o)e.deckO=PRIEST3_DECK;return e};
-  const k=ri(0,2);return k===0?[pr(1),pr(1),pr(1)]:k===1?[pr(),ein()]:[ein(),ein()]}
+  const k=ri(0,3);return k===0?[pr(1),pr(1),pr(1)]:k===1?[ein(),pr(),pr()]:k===2?[ein(),pr()]:[ein(),ein()]}
 function genOpts(r,row){
   if(row>BOSS_ROW)return[];
   if(row===BOSS_ROW)return['boss'];
@@ -106,11 +107,13 @@ function genOpts(r,row){
   if(r.mode==='human'&&(!r.act||r.act===1)&&row===11)return['rift'];
   if(r.mode==='dain')return[0,1,2].map(()=>rnd()<.25?'elite':'battle');
   if(row===1)return['battle','battle','battle'];
+  if(tow12(r,row))return ch1TowerOpts(r,row);
   /* 튜토리얼: 휴식과 상점에 한 번씩 꼭 들름 (건너뛰면 일반 지도) */
   const out=[],shops=(r.map&&r.map.shops)||0;
   for(let i=0;i<3;i++){const w={battle:60};
     if(row>=4&&!out.includes('rest'))w.rest=12;
     if(row>=3&&shops<SHOP_MAX&&!out.includes('shop'))w.shop=10;
+    if(row>=2&&(!r.act||r.act===1)&&r.mode==='human'&&!out.includes('event')&&ch1EvLeft(r).length)w.event=15;
     out.push(wpick(w))}
   if((row===BOSS_ROW-1||ELITE_ROWS.includes(row+1))&&!out.includes('rest'))out[ri(0,2)]='rest';
   return out;
@@ -158,7 +161,7 @@ function enterNode(i){
   stockTick();const row=M.row+1;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
   M.opts=genOpts(r,row+1);
   let at;
-  if(t==='battle'&&fixRow(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
+  if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
   else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(r.pal&&r.pal.k==='nord'?'priest':row<5?pick(['priest','priest','cultist']):pick(['priest','cultist','cultist']))}}
   else if(t==='rift'){const e=makeEnemy('nordJudge');e.rift=true;at={kind:'combat',enemy:e}}
   else if(t==='elite')at={kind:'combat',enemy:makeEnemy('inquisitor')};
@@ -166,6 +169,7 @@ function enterNode(i){
   else if(t==='rest')at={kind:'rest'};
   else if(t==='shop'){r.shop=null;at=r.tut?{kind:'shop'}:{kind:'shopAsk'}}
   /* 특수무기 사건은 1%, 나머지 일반 사건 99% */
+  else if((!r.act||r.act===1)&&r.mode==='human')at=ch1EvAt(r,row);
   else at={kind:'event',ev:pickEvent()};
   r.at=at;if(at.kind==='shop')genShop();
   save();transition(resumeAt);
@@ -225,6 +229,7 @@ function resumeAt(){
   if(at.kind==='rush')return startRush();
   if(at.kind==='rest')return showRest();
   if(at.kind==='shop')return r.act===2?showShop2():showShop();
+  if(at.kind==='ev1')return showEv1(at);
   if(at.kind==='event'){if(at.node!=null&&r.m2){const n=r.m2.nodes[at.node];if(n)n.cleared=true}return showEventKey(at.ev)}
   if(at.kind==='reward')return showReward(at.gold,at.lines,at.loot);
   showMap();

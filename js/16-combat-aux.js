@@ -6,7 +6,7 @@ function a2PreAct(E,name){const r=S.run;let x=1;
 /* V2.39.85.24: 공방렙 차이 위력 삭제 — 레벨 차이는 최종 데미지의 레벨 비율이 맡음 */
 const gapP=()=>0;
 function pAdj(v,o,hi){const C=S.C,E=C.E;if(o&&o.nul)return 0;const base=masterOn()?hi:v;return Math.max(0,base+(C.heat||0)+gapP(o&&o.atk!=null?o.atk:pAtk(),E.def)+(C.pStr||0)-(C.pWkF||0)+trPow())}
-function eAdj(v){const C=S.C,E=C.E;return Math.round((v+(E.heat||0)-(E.wkF||0)+gapP(E.atk,pDef()))*(E.done?3:1)*(C.fleeX||1)*(E.actX||1))}
+function eAdj(v){const C=S.C,E=C.E;return Math.round((v+(E.heat||0)+(E.strF||0)-(E.wkF||0)+gapP(E.atk,pDef()))*(E.done?3:1)*(C.fleeX||1)*(E.actX||1))}
 /* 적이 여럿일 때 — 위쪽에 적 목록, 누르거나 카드를 끌어 놓으면 대상이 바뀜 */
 /* 여러 적 — 대상은 가운데 큰 그림(#enemy)이 그 자리로 가고, 나머지는 옆자리에 따로 섬 (V26) */
 function foeArt(f){return ENEMY_IMG[f.key]?imgArt(f.key,f.name):(ENEMY_SVG[ENEMY[f.key].art]||a2SVG(ENEMY[f.key].art))}
@@ -44,6 +44,7 @@ function afterReward(){const r=S.run,at=r.at||{};
   if(at.then==='fall')return showA1End();
   if(at.then==='rush'){if(r.m2&&r.m2.inside)r.m2.inside.cur=(at.rush||0)+1;r.at=null;save();return showMap()}
   if(at.then==='laevWin'){r.flags.surtWeak=1;r.at=null;return landDome()}
+  if(at.then==='ev1'&&at.ev1){r.at={kind:'ev1',ev:at.ev1.ev,node:at.ev1.node,shown:1};save();return transition(resumeAt)}
   showMap()}
 function startChase(){const r=S.run,at=r.at;const list=(at.chase||[]).map(f=>Object.assign(f,{fled:false,dead:false,noFlee:false,early:false}));
   r.at={kind:'combat',enemies:list,node:at.node,chased:true};save();transition(resumeAt)}

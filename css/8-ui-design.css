@@ -253,3 +253,35 @@
 #stage.port .uf-plate .uchips .chip{font-size:26px;padding:2px 10px}#stage.port .uf-plate .uchips .chip.kw{height:42px;padding:0 11px 0 7px!important}
 #stage.multi #eplate{width:max(180px,100%)}
 #stage.multi .uf-plate,#stage.multi #eplate{width:var(--pw,180px)}#stage.multi .uf-plate b,#stage.multi #eplate .ename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* V2.42.94.29 1장 사건 화면 — 장면 그림 · 문단이 아래에서 올라옴 · SKIP · 선택지 표시 */
+.ev1{position:relative;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);width:min(1180px,100%);height:min(640px,100%);margin:auto;background:#0e1114;border:1px solid #2b323b;border-radius:6px;overflow:hidden;color:#e7e0d2;cursor:pointer;outline:none}
+.ev1-scene{position:relative;border-right:1px solid #2b323b;background:radial-gradient(70% 55% at 50% 68%,#2a2e33,#14181c 60%,#0b0d10)}
+.ev1-scene.sc-ember{background:radial-gradient(80% 60% at 50% 80%,#6a2a18 0%,#2a1410 45%,#0b0d10 100%)}
+.ev1-scene.sc-white .ev1-art{position:absolute;left:50%;bottom:24%;width:34%;height:46%;transform:translateX(-50%);border-radius:50% 50% 45% 45%/62% 62% 38% 38%;background:radial-gradient(60% 70% at 50% 75%,#fff,#f4efe4 35%,#c9c3b6 62%,transparent);filter:blur(3px);animation:ev1flick 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes ev1flick{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-50%) scaleY(1.06) translateY(-6px)}}
+.ev1-skip{position:absolute;right:20px;bottom:20px;min-height:44px;padding:10px 22px;background:#14181d;border:1px solid #b8925a;border-radius:4px;color:#e4c48e;font-weight:700;letter-spacing:.14em;cursor:pointer}
+.ev1-skip:hover,.ev1-skip:focus-visible{border-color:#e4c48e;background:#232a32}
+.ev1-body{display:flex;flex-direction:column;gap:14px;padding:40px 52px 32px;min-height:0}
+.ev1-head{display:flex;align-items:baseline;gap:14px}.ev1-head span{font-size:13px;letter-spacing:.2em;color:#b8925a;font-weight:700}.ev1-head em{font-style:normal;font-size:12px;color:#a9a194}
+.ev1-title{font-family:'Noto Serif KR',serif;font-size:36px;font-weight:700;color:#f1e6cc;margin-top:-6px}
+.ev1-text{height:min(330px,42vh);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+.ev1-flow{display:flex;flex-direction:column;gap:12px;font-family:'Noto Serif KR',serif;font-size:18px;line-height:1.75}
+.ev1-l{margin:0;color:#d9d1c2}.ev1-l.l-s{margin-left:22px;color:#f1e6cc}.ev1-l.l-i{color:#a9a194;font-style:italic;margin:4px 0}
+.ev1-l.l-y{font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.08em;color:#e4c48e;margin-top:4px}
+.ev1-l.new{animation:ev1rise .5s ease both}@keyframes ev1rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.ev1-more{font-size:13px;letter-spacing:.1em;color:#a9a194}
+.ev1-ch{display:flex;flex-direction:column;gap:10px}
+.ev1-c{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:12px 20px;background:#1a1f25;border:1px solid #3b434d;border-radius:4px;color:#f1e6cc;font-size:17px;text-align:left;cursor:pointer}
+.ev1-c:hover:not(:disabled),.ev1-c:focus-visible{border-color:#e4c48e;background:#232a32}.ev1-c:disabled{opacity:.5;cursor:default}
+.ev1-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.ev1-tag{font-style:normal;padding:4px 10px;border-radius:3px;font-size:12px;border:1px solid #3b434d}
+.ev1-tag.t-roll{color:#e4c48e;border-color:#7a5c30}.ev1-tag.t-fight{color:#ee8a7c;border-color:#7a3a32}.ev1-tag.t-cost{color:#f0b37a;border-color:#7a4f2a}
+#stage.port .ev1{grid-template-columns:1fr;grid-template-rows:340px minmax(0,1fr);width:100%;height:100%;border-radius:0}
+#stage.port .ev1-scene{border-right:0;border-bottom:1px solid #2b323b}
+#stage.port .ev1-skip{font-size:24px;padding:16px 30px;min-height:68px}
+#stage.port .ev1-body{padding:34px 40px 40px;gap:20px}#stage.port .ev1-head span{font-size:22px}#stage.port .ev1-head em{font-size:20px}
+#stage.port .ev1-title{font-size:50px}#stage.port .ev1-flow{font-size:29px;gap:18px}#stage.port .ev1-l.l-y{font-size:25px}#stage.port .ev1-l.l-s{margin-left:30px}
+#stage.port .ev1-text{height:640px}#stage.port .ev1-more{font-size:22px}
+#stage.port .ev1-c{flex-direction:column;align-items:flex-start;font-size:30px;padding:22px 28px;min-height:90px;gap:12px}#stage.port .ev1-tags{justify-content:flex-start}#stage.port .ev1-tag{font-size:21px;padding:6px 14px}
+/* 2보 후퇴 — 뒤로 두 걸음 */
+.ch1step{animation:ch1step .85s ease-in-out}
+@keyframes ch1step{0%{transform:none}22%{transform:translateY(-6px) scale(.95)}40%{transform:scale(.94)}62%{transform:translateY(-6px) scale(.89)}82%{transform:scale(.9)}100%{transform:none}}
