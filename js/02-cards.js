@@ -34,7 +34,7 @@ const CARDS={
   n_force:{name:'표식 강제 부여',cost:1,type:'atk',rar:'common',tmp:true,nord:1,d:[A(30,50)],text:'공격 30~50\n적중 시 표식Ⅰ\n표식이 있으면 2턴 동안 유지',flavor:''},
   /* V2.33.65.16: 궁극기 — 적이 쓴 궁극기를 맞고 버티면 1장 (황금빛 테두리 · 유일) */
   u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅰ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가`},flavor:''},
-  u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(50,100)],xFn:(C,E)=>E&&E.nord?(E.block>0?4.1:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 50~100\n노르드교에게 데미지 +400%\n회피 불가`},flavor:''},
+  u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%`},flavor:''},
   // 임시 카드 — 버리기 계열 (문서에 없음)
   tidy:{name:'정리',cost:0,type:'skill',rar:'common',tmp:true,text:'패에서 최대 3장 버림\n버린 장수만큼 드로우',flavor:''},
   // 임시 카드 — 조합 (휴식에서 두 장을 합침, 문서에 없음)
