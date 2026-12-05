@@ -46,7 +46,10 @@ function migrateRun(r){
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S.run))}catch(e){}}
 function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
-function syncUID(){let m=0;const scan=a=>a&&a.forEach(c=>{if(c.uid>m)m=c.uid});if(S.run)scan(S.run.deck);if(S.C){scan(S.C.draw);scan(S.C.hand);scan(S.C.disc);scan(S.C.exh)}UID=m+1}
+/* V2.42.96.32 보관함·동료 카드도 세고, 겹친 번호는 새로 매김(덱 번호는 전투 더미와 이어져 있어 그대로) */
+function syncUID(){let m=0;const r=S.run,scan=a=>a&&a.forEach(c=>{if(c&&+c.uid>m)m=+c.uid});
+  const runL=r?[r.deck,r.pal&&r.pal.cards,r.store]:[];runL.forEach(scan);if(S.C){scan(S.C.draw);scan(S.C.hand);scan(S.C.disc);scan(S.C.exh)}UID=m+1;
+  const seen=new Set();for(const a of runL)if(a)for(const c of a){if(!c)continue;if(typeof c.uid!=='number'||!isFinite(c.uid)||seen.has(c.uid))c.uid=UID++;seen.add(c.uid)}}
 /* 레벨 구간: 2~10 = 1, 11~20 = 2 … */
 const zoneOf=lv=>Math.max(1,Math.ceil(lv/10));
 /* 레벨로 얻는 공방렙: 레벨이 오를 때마다 0.4 ÷ 구간 (구간: 50레벨마다 +1), 소수점 누적 후 버림 */
