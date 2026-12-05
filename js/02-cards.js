@@ -53,7 +53,7 @@ const CARDS={
   e_bash:{name:'박 살',cost:2,type:'atk',rar:'uncommon',tmp:true,d:[A(140,210)],xFn:(C,E)=>eFracOn(E)?1.5:1,text:'공격 140~210\n골절 대상에게 데미지 +50%',flavor:''},
   e_rend:{name:'뜯어지는 강타',cost:1,type:'atk',rar:'common',tmp:true,d:[A(80,120)],text:'공격 80~120',flavor:''},
   e_spin:{name:'망치 돌리기',cost:0,type:'skill',rar:'common',tmp:true,draw:1,text:'드로우 1',flavor:''},
-  e_anat:{name:'뼈와 살의 해체학',cost:3,type:'atk',rar:'uncommon',tmp:true,d:[A(360,540)],text:'상대가 남은 거리 소모로 한 번 이상 행동했을 때 사용\n공격 360~540',flavor:''},
+  e_anat:{name:'뼈와 살의 해체학',cost:3,type:'atk',rar:'uncommon',d:[A(360,540)],text:'상대가 남은 거리 소모로 한 번 이상 행동했을 때 사용\n공격 360~540',flavor:''},
   /* V2.33.65.16: 궁극기 — 적이 쓴 궁극기를 맞고 버티면 1장 (황금빛 테두리 · 유일) */
   u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅰ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가`},flavor:''},
   u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%`},flavor:''},

@@ -81,7 +81,7 @@ const ACTS_DUMMY=[{place:'midgard',tut:true,boss:'bishop'},{place:'nidavellir'},
 /* 카드 등급: 일반덱 탭의 일반 → 일반, 고급 → 희귀, 희귀 → 영웅 */
 const CARD_GRADE={start:'common',common:'common',uncommon:'rare',rare:'hero'};
 const cardGrade=id=>CARD_GRADE[CARDS[id].rar]||null;
-const CARD_PRICE={ms_slash:85,f_pi:300,slash:40,guard:40,breath:30,hardtack:20,stab:60,prayer:65,double:70,gap:75,shield:80,smash:90,ornament:220,steam:260,hook:320,mimic:380,temper:450};
+const CARD_PRICE={ms_slash:85,f_pi:300,e_anat:300,slash:40,guard:40,breath:30,hardtack:20,stab:60,prayer:65,double:70,gap:75,shield:80,smash:90,ornament:220,steam:260,hook:320,mimic:380,temper:450};
 const TMP_PRICE={common:70,rare:300};/* 임시 카드 가격 — 문서에 없음 */
 const cardPrice=id=>CARD_PRICE[id]!=null?CARD_PRICE[id]:CARDS[id].tmp&&cardGrade(id)?TMP_PRICE[cardGrade(id)]:null;
 const UPG_COST={common:70,rare:840,hero:10080};
