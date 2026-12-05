@@ -285,3 +285,9 @@
 /* 2보 후퇴 — 뒤로 두 걸음 */
 .ch1step{animation:ch1step .85s ease-in-out}
 @keyframes ch1step{0%{transform:none}22%{transform:translateY(-6px) scale(.95)}40%{transform:scale(.94)}62%{transform:translateY(-6px) scale(.89)}82%{transform:scale(.9)}100%{transform:none}}
+/* V2.42.95.30 끌 때 뜨는 간략한 덱 */
+#miniDeck{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9000;width:min(720px,92vw);max-height:30vh;overflow:hidden;padding:12px 16px;background:rgba(14,17,20,.96);border:2px dashed #b8925a;border-radius:8px;color:#e7e0d2;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#miniDeck.dzon{border-color:#f1d9a0;border-style:solid;background:rgba(40,34,24,.97)}
+#miniDeck .md-h{font-weight:700;color:#e4c48e;margin-bottom:8px;pointer-events:none}
+#miniDeck .md-l{display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#miniDeck .md-l span{padding:3px 9px;border:1px solid #3b434d;border-radius:4px;font-size:13px;background:#1a1f25}

@@ -67,6 +67,13 @@ function bindPrepTabs(m){m.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=
 function prepClose(fight){closeModal();renderTop();if(fight){if(S.C.prepEdit){S.C.prepEdit=false;clog('전투 중 정비 — 이번 턴을 소모했다','h');renderCombat();endTurn()}else renderCombat()}}
 /* 카드 보관함: 공격 · 방어 · 유틸로 나누고 그 안에서 희귀도로 나눔, 같은 카드는 패처럼 ×N으로 겹침 */
 /* 보관함 끌어서 편성 (V37.26) — 마우스는 바로, 손가락은 잠깐 누른 뒤 끌기 */
+/* V2.42.95.30 보관함에서 카드를 끌면 화면 위에 덱이 간략하게 떠서, 스크롤하지 않고 바로 놓아 편성 */
+function miniDeckOpen(root){miniDeckClose();const r=S.run;if(!r||!root.querySelector('[data-dz="deck"]'))return;
+  const m=new Map();for(const c of r.deck){const n=CARDS[c.id]?CARDS[c.id].name:c.id;m.set(n,(m.get(n)||0)+1)}
+  const d=document.createElement('div');d.id='miniDeck';d.dataset.dz='deck';
+  d.innerHTML=`<div class="md-h">덱 ${r.deck.length}장 · 여기에 놓으면 덱으로</div><div class="md-l">${[...m].map(([n,k])=>`<span>${n}${k>1?` ×${k}`:''}</span>`).join('')}</div>`;
+  root.appendChild(d)}
+function miniDeckClose(){const d=document.getElementById('miniDeck');if(d)d.remove()}
 function bindDrag(root,onDrop){root.querySelectorAll('[data-duid]').forEach(el=>{el.addEventListener('contextmenu',e=>e.preventDefault());
   el.addEventListener('pointerdown',e=>{if(e.button>0)return;const btn=e.target.closest('button');if(btn&&btn!==el&&el.contains(btn))return;
     const touch=e.pointerType!=='mouse',sx=e.clientX,sy=e.clientY;let g=null,over=null,armed=!touch,dead=false,ly=sy,scT=0;
@@ -75,10 +82,10 @@ function bindDrag(root,onDrop){root.querySelectorAll('[data-duid]').forEach(el=>
     const holdT=touch?setTimeout(()=>{if(!dead){armed=true;el.classList.add('darm')}},220):0;
     const tm=ev=>{if(g&&ev.cancelable)ev.preventDefault()};el.addEventListener('touchmove',tm,{passive:false});
     const mv=ev=>{if(dead)return;const d=Math.hypot(ev.clientX-sx,ev.clientY-sy);
-      if(!g){if(!armed){if(d>8){dead=true;clearTimeout(holdT)}return}if(d<10)return;g=document.createElement('div');g.className='dghost';g.textContent=el.dataset.dname||'';document.body.appendChild(g);el.classList.add('dsrc');el.classList.remove('darm');scT=setInterval(auto,30)}
+      if(!g){if(!armed){if(d>8){dead=true;clearTimeout(holdT)}return}if(d<10)return;g=document.createElement('div');g.className='dghost';g.textContent=el.dataset.dname||'';document.body.appendChild(g);if(el.dataset.dsrc==='store')miniDeckOpen(root);el.classList.add('dsrc');el.classList.remove('darm');scT=setInterval(auto,30)}
       ly=ev.clientY;
       if(ev.cancelable)ev.preventDefault();g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';const tg=document.elementFromPoint(ev.clientX,ev.clientY),z=tg&&tg.closest('[data-dz]');if(over&&over!==z)over.classList.remove('dzon');over=z&&root.contains(z)?z:null;if(over)over.classList.add('dzon')};
-    const up=()=>{clearTimeout(holdT);clearInterval(scT);el.classList.remove('darm');removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);el.removeEventListener('touchmove',tm);if(!g)return;g.remove();el.classList.remove('dsrc');if(over)over.classList.remove('dzon');
+    const up=()=>{clearTimeout(holdT);clearInterval(scT);miniDeckClose();el.classList.remove('darm');removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);el.removeEventListener('touchmove',tm);if(!g)return;g.remove();el.classList.remove('dsrc');if(over)over.classList.remove('dzon');
       const sw=e2=>{e2.stopPropagation();e2.preventDefault()};el.addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',sw,{capture:true}),80);
       if(over&&over.dataset.dz!==el.dataset.dsrc)onDrop(el.dataset.dsrc,over.dataset.dz,el.dataset.duid)};
     addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)})})}
@@ -102,7 +109,7 @@ function openPrep(v,anchor){if(!S.prepOpenT||Date.now()-S.prepOpenT>1500)bagTalk
   bindStatic(m);bindPrepTabs(m);$('#mClose').onclick=()=>prepClose(fight);
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{S.prepF=b.dataset.cf;openPrep()});
   m.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const view=prepView(),c0=r.deck.find(x=>x.uid===+b.dataset.out),c=jmDeckPick(c0);if(c0&&!c)return toast('덱','이 카드는 덱에서 뺄 수 없다');if(!c||r.deck.length<=PREP_MIN)return;r.deck.splice(r.deck.indexOf(c),1);r.store.push(c);if(fight){prepSync(c,true);S.C.prepEdit=true}tutEvent('prepOut');save();openPrep(view)});
-  m.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const view=prepView(),c=r.store.find(x=>x.uid===+b.dataset.in);if(!c||!wpnOk(c.id))return;r.store.splice(r.store.indexOf(c),1);r.deck.push(c);if(fight){prepSync(c,false);S.C.prepEdit=true}tutEvent('prepIn');save();openPrep(view,true)});
+  m.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const view=prepView(),c=r.store.find(x=>x.uid===+b.dataset.in);if(!c||!wpnOk(c.id))return;r.store.splice(r.store.indexOf(c),1);r.deck.push(c);if(fight){prepSync(c,false);S.C.prepEdit=true}tutEvent('prepIn');toast('덱',`「${CARDS[c.id].name}」 덱으로 · 덱 ${r.deck.length}장`);save();openPrep(view,true)});
   m.querySelectorAll('[data-pback2]').forEach(b=>b.onclick=()=>{const view=prepView(),c=palC.cards.find(x=>x.uid===+b.dataset.pback2);if(!c)return;palC.cards.splice(palC.cards.indexOf(c),1);r.store.push(c);save();openPrep(view)});
   bindDrag(m,(from,to,uid)=>{uid=+uid;const view=prepView(),L={deck:r.deck,store:r.store,pal:palC?palC.cards:null},a=L[from],b=L[to];if(!a||!b)return;let c=a.find(x=>x.uid===uid);if(!c)return;if(from==='deck'){c=jmDeckPick(c);if(!c)return toast('덱','이 카드는 덱에서 뺄 수 없다')}
     if(from==='deck'&&r.deck.length<=PREP_MIN){toast('덱',`덱은 최소 ${PREP_MIN}장이어야 한다`);return}
