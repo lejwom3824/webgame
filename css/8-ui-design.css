@@ -286,8 +286,24 @@
 .ch1step{animation:ch1step .85s ease-in-out}
 @keyframes ch1step{0%{transform:none}22%{transform:translateY(-6px) scale(.95)}40%{transform:scale(.94)}62%{transform:translateY(-6px) scale(.89)}82%{transform:scale(.9)}100%{transform:none}}
 /* V2.42.95.30 끌 때 뜨는 간략한 덱 */
-#miniDeck{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9000;width:min(720px,92vw);max-height:30vh;overflow:hidden;padding:12px 16px;background:rgba(14,17,20,.96);border:2px dashed #b8925a;border-radius:8px;color:#e7e0d2;box-shadow:0 8px 30px rgba(0,0,0,.6)}
-#miniDeck.dzon{border-color:#f1d9a0;border-style:solid;background:rgba(40,34,24,.97)}
-#miniDeck .md-h{font-weight:700;color:#e4c48e;margin-bottom:8px;pointer-events:none}
-#miniDeck .md-l{display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
-#miniDeck .md-l span{padding:3px 9px;border:1px solid #3b434d;border-radius:4px;font-size:13px;background:#1a1f25}
+
+/* V2.42.96.31 카드 보관함 — 왼쪽 보관함 / 오른쪽 덱 */
+.prep-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);gap:14px}
+.prep-scr{overflow:auto;min-height:0;border-radius:6px}
+.prep-r{background:rgba(10,12,15,.55);border:1px dashed #3b434d;padding:8px 10px}
+.prep-r.dzon,.prep-l.dzon{border-color:#f1d9a0;background:rgba(40,34,24,.45)}
+.prep-l{border:1px dashed transparent;padding:0 4px}
+.prep-r .ap-h{position:sticky;top:-8px;z-index:2;background:#11151a;padding:6px 0;font-size:17px}
+.dk-list{display:flex;flex-direction:column;gap:5px}
+.dkrow{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1a1f25;border:1px solid #2c333b;border-left:4px solid #6b7580;border-radius:4px;cursor:grab;touch-action:pan-y;user-select:none}
+.dkrow.g-rare{border-left-color:#5b8fd0}.dkrow.g-hero{border-left-color:#a36ad6}.dkrow.g-legend{border-left-color:#e0a63a}.dkrow.g-myth{border-left-color:#d65a5a}.dkrow.g-unique{border-left-color:#c9b48a}
+.dkrow.dsrc{opacity:.4}.dkrow.darm{outline:2px solid #e4c48e}
+.dk-c{flex:none;width:24px;height:24px;border-radius:50%;background:#2a2f36;border:1px solid #8a7550;color:#e4c48e;font-weight:700;font-size:14px;display:grid;place-items:center}
+.dk-n{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.dk-n b{font-size:15px;color:#e8e2d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-n i{font-style:normal;font-size:12px;color:#9aa3ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-k{flex:none;font-weight:700;color:#e4c48e;font-size:14px}
+.dkrow .plate-btn{flex:none;padding:4px 10px;min-height:0;font-size:13px}
+.dk-pal{margin-top:14px;padding-top:6px;border-top:1px solid #2c333b}
+.port .prep-cols,#stage.port .prep-cols{grid-template-columns:minmax(0,1fr) 42%}
+.port .dk-n b,#stage.port .dk-n b{font-size:19px}.port .dk-n i,#stage.port .dk-n i{font-size:15px}.port .dkrow .plate-btn,#stage.port .dkrow .plate-btn{font-size:17px;padding:6px 12px}
