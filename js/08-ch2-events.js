@@ -232,7 +232,7 @@ function runFx(list,done,notes=[]){
     case'patentFree':{return pickFromDeck('특허가 걸리지 않을 카드를 고른다 (이번 장 동안)',c=>{r.flags.patentFree=c.uid;notes.push(`「${CARDS[c.id].name}」 특허 면제`);save();next()},next)}
     case'wsCard':{const id=pick(Object.keys(CARD_PRICE2));addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}
     case'wsGear':{const k=pick(Object.keys(GEAR).filter(x=>GEAR[x].ws2===a));notes.push(`장비 「${GEAR[k].n}」`);return gainGear(k,next)}
-    case'rareCard':{const id=pick([...POOL.rare,...Object.keys(CARD_PRICE2).filter(x=>CARDS[x].rar==='rare')]);addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}
+    case'rareCard':{const id=pick([...Object.keys(CARD_PRICE).filter(x=>CARDS[x]&&CARDS[x].rar==='rare'&&wpnOk(x)),...Object.keys(CARD_PRICE2).filter(x=>CARDS[x].rar==='rare')]);addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}
     case'loseArm':{ensureGear(r);const sl=r.gear.rh.map((k,i)=>k?i:-1).filter(i=>i>=0);if(!sl.length){notes.push('착용 중인 팔 장비가 없다');return next()}const i=pick(sl),old=takeOff(r,'rh',i);notes.push(`「${GEAR[old].n}」을(를) 건넸다`);return next()}
     case'sellFull':{ensureGear(r);const list=[...GSLOT_ORDER.flatMap(s=>r.gear[s].map((k,i)=>k?{k,s,i}:null).filter(Boolean)),...r.bag.map((k,j)=>({k,j}))];if(!list.length){notes.push('맡길 장비가 없다');return next()}
       const sc=openScreen('',{dim:true});sc.innerHTML=`<div class="panel" style="width:min(980px,100%)"><div class="ptitle">감정사</div><div class="psub">장비 1개를 원래 가격 100%로 판다</div><div class="eqgrid">${list.map((x,n)=>gearCardHTML(x.k,`<div class="eqact"><button class="plate-btn" data-sl="${n}">판다 · ${money(GEAR[x.k].p)}</button></div>`)).join('')}</div><button class="btn-ghost" id="slNo">그만둔다</button></div>`;

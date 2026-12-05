@@ -120,18 +120,16 @@ function excommunicate(){const C=S.C,cnt={},src=C.hand.length?C.hand:C.draw.leng
   const id=ids[0];cnt[id].forEach(c=>{if(!C.brand.includes(c.uid))C.brand.push(c.uid)});toast('파문 선고',`「${CARDS[id].name}」 ${cnt[id].length}장에 낙인`);clog(`파문 선고: 「${CARDS[id].name}」 ${cnt[id].length}장에 낙인 (사용할 때마다 체력 -3)`,'e')}
 /* 명령 — 살아 있는 모든 에인헤랴르가 명령 이행 카드를 실행, 피해를 받은 턴의 에인헤랴르는 원호 방어(명령 이행-방패 세우기)만 */
 async function doCommand(B,name,a){const C=S.C,r=S.run,ks=knAlive();
-  if(a.rally){ks.forEach(k=>k.hurtT=-1);const k=addKnight(true);toast('명령-전열 정리',k?'에인헤랴르 1명 추가':'에인헤랴르가 다시 명령을 따른다');clog(`명령-전열 정리: 피해를 받은 에인헤랴르가 다시 명령을 따름${k?' · 1명 추가 소환':' (이미 7명)'}`,'e');renderCombat();return}
+  if(a.rally){ks.forEach(k=>k.hurtT=-1);let n=0;for(let i=0;i<2;i++)if(addKnight(true))n++;toast('명령-전열 정리',n?`에인헤랴르 ${n}명 추가`:'에인헤랴르가 다시 명령을 따른다');clog(`명령-전열 정리: 피해를 받은 에인헤랴르가 다시 명령을 따름${n?` · ${n}명 추가 소환`:' (이미 7명)'}`,'e');renderCombat();return}
   if(!ks.length){clog(`${name}: 명령을 받을 에인헤랴르가 없다`,'e');return}
   for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':a.cmd;
     await withFoe(k,()=>execAct(act));if(C.over||r.hp<=0)return}}
 /* 보스 카드 고르기 — 1페이즈는 정해진 순서, 2페이즈는 행동 예측(상대 패를 읽음) */
-function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i])<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst));if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
+function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i])<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst)&&h[i]!=='명령-전열 정리');if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
   if((E.phase||1)<2){
     if((i=f('망치 돌리기'))>=0)return i;if(fracOn()&&(i=f('박 살'))>=0)return i;if((i=f('뼈와 살의 해체학'))>=0)return i;
     if(!fracOn()&&(i=f('으스러트리기'))>=0)return i;if((i=f('뜯어지는 강타'))>=0)return i;return idx[0]}
   const ks=knAlive();
-  if(ks.some(k=>k.hurtT===C.turn)&&(i=f('명령-전열 정리'))>=0)return i;
-  if(!ks.length)return f('명령-전열 정리');
   const pE=C.phase==='player'?C.energy:C.maxE,aff=x=>{const o=costOf(x);return o&&!o.none&&(o.e==null||o.e<=pE)};
   const canAtk=C.hand.some(x=>CARDS[x.id]&&CARDS[x.id].type==='atk'&&aff(x));
   if(canAtk){const pref=ks.some(k=>!k.block)?['명령-방패 세우기','명령-빈틈 노리기']:['명령-빈틈 노리기','명령-방패 세우기'];for(const n of pref)if((i=f(n))>=0)return i}
@@ -155,6 +153,8 @@ async function enemyTurn(){
   if(C.over)return;
   buffBreak('enemy');E.weak=0;E.vuln=0;E.strF=0;
   if(E.boss&&E.phase>=2&&!C.over)knightUpkeep();
+  /* 명령-전열 정리: 턴 종료 시에만, 패에 있으면 무조건 사용 */
+  if(E.boss&&E.phase>=2&&!C.over&&E.hand&&E.hand.includes('명령-전열 정리')){const nm='명령-전열 정리';E.hand.splice(E.hand.indexOf(nm),1);E.fdisc.push(nm);E.intent=nm;foeSee(nm);E.used.push({t:C.turn,n:nm});renderCombat();await doCommand(E,nm,ACT[nm]);if(C.over||r.hp<=0)return}
   a2EnemyTurnEnd(E);
   if(E.hand){E.fdisc.push(...E.hand);E.hand=[]}
   renderCombat();
