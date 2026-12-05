@@ -211,7 +211,7 @@ svg .pt{transform-box:view-box}
 .flipped .face.front{display:none}
 .flipped .face.back{display:flex}
 .btext.dense{font-size:1.85em;line-height:1.4;padding:.3em .9em}
-.r-start,.r-common{--fr:#7d838b;--fr2:#7d838b55}.r-ult{--fr:#e3b75a;--fr2:#e3b75a99}.face.r-ult{box-shadow:0 0 0 2px #e3b75a,0 0 18px #e3b75aaa}.r-combo{--fr:#7fae8f;--fr2:#7fae8f66}.r-fusion{--fr:#d7a24a;--fr2:#d7a24a88}.r-uncommon{--fr:#b8925a;--fr2:#b8925a66}.r-rare{--fr:#e2e6ea;--fr2:#e2e6ea66}.r-special{--fr:#a53c32;--fr2:#a53c3277}.r-curse{--fr:#6f5c88;--fr2:#6f5c8866}
+.r-start,.r-common{--fr:#7d838b;--fr2:#7d838b55}.r-ult{--fr:#e3b75a;--fr2:#e3b75a99}.face.r-ult{box-shadow:0 0 0 2px #e3b75a,0 0 18px #e3b75aaa}.r-rare{--fr:#e2e6ea;--fr2:#e2e6ea66}
 .t-atk{--tt:#a5584b}.t-def{--tt:#5b9888}.t-skill{--tt:#bcae92}.t-power{--tt:#b8925a}.t-curse{--tt:#5b4a73}
 .cost{position:absolute;left:.6em;top:.6em;width:3.8em;height:3.8em;border-radius:50%;display:grid;place-items:center;z-index:2;font-family:var(--f-display);font-size:1em;
   background:radial-gradient(circle at 38% 32%,#f2cd8a,#9d6d33 60%,#4d3416);color:#1c140a;box-shadow:0 0 0 .2em #16120d,0 .3em .6em #000a}

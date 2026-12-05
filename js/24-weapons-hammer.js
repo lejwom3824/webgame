@@ -10,7 +10,7 @@ CARDS.e_spin.hammer=1;CARDS.e_anat.hammer=1;
 /* V2.43.98.33 임시 등급 확정 — 일반 70 · 고급 160 */
 Object.assign(CARD_PRICE,{c_est:160,c_stance:160,n_weak:70,n_tear:70,n_force:160,e_curse:70,e_admon:70,e_excom:160,e_charge:160,e_shatter:160,e_crush:160,e_bash:160,e_rend:70,e_spin:70,tidy:70,sp_butt:70,sp_counter:160,h_hit:45,h_break:70,h_bone:55,h_shield:65,h_strike:170,h_double:180,h_pierce:190,h_sweep:190,h_pull:150,h_crush:320,h_wall:340,h_sound:300});
 /* 카드 등급 고급 (일반과 희귀 사이) */
-CARD_GRADE.adv='adv';GRADE.adv='고급';GRADE_RANK.adv=1.5;
+GRADE.adv='고급';GRADE_RANK.adv=1.5;
 const HM_FUSE=new Set(['hf_spin','hf_big','hf_inert','hf_heavy']);
 
 /* ---------- 무기 ---------- */

@@ -326,7 +326,7 @@ async function playCardRaw(uid,o={}){
   const dblOn=U&&pt('dbl')&&d.type==='def'&&liveFoes().some(f=>!f.noAct&&f.ap===1);if(dblOn)clog(`${PTRAIT.dbl.n}: 방어도 2배`);
   const learnOn=U&&d.type==='def'&&C.learnArm;if(learnOn){C.learnArm=false;clog(`${PTRAIT.learned.n}: 방어도 획득량 +50%`)}
   C.fxCard=d.type==='atk'||(d.d||[]).some(x=>x.t==='atk')?c.id:null;if(o.reuse)C.fxRe=(C.fxRe||0)+1;else{C.fxN=0;C.fxRe=0}if(!C.fxCard&&(d.type==='def'||d.type==='skill'||d.type==='power'))castFx(d.type==='def'?'def':'skill');
-  clog(`▸ ${cardName(c.id,c)}${k.hp!=null?` (체력 ${k.hp})`:` (불씨 ${k.e})`}`,'h');C.curSpecial=d.rar==='special';
+  clog(`▸ ${cardName(c.id,c)}${k.hp!=null?` (체력 ${k.hp})`:` (불씨 ${k.e})`}`,'h');
   renderCombat();
   /* 기입관: 한 턴에 같은 카드 3번째 사용 — 효과도 피해도 없이 자물쇠 */
   if(U&&jcPlay(c)){if(!c.temp&&!c.fusedTmp)C.disc.push(c);jcAfter();renderCombat();if(!o.noTick&&!C.over&&r.hp>0)await apTick(1);return}
@@ -404,13 +404,6 @@ async function playCardRaw(uid,o={}){
   if(d.type==='power')C.powers.push(c);
   else if(exhaust){C.exh.push(c);clog(`「${CARDS[c.id].name}」 소멸`);tutEvent('exh');}
   else{C.disc.push(c)}
-  // 유산의 수호
-  if(!C.over&&E.boss&&d.rar==='special'){
-    E.anger++;
-    if(E.anger===1)say(angerLine(1));
-    if(E.anger===2)say(angerLine(2));
-    if(E.anger>=3&&!E.raged){E.raged=1;say(angerLine(3));E.atk+=15;E.acc-=15;clog('분노 3 — 이성을 잃음: 공격레벨 +15, 명중 -15','e')}
-  }
   if(U){a2AfterPlay(c,d);C.lastKind=cardKind(d)||d.type;C.useN=C.useN||{};C.useN[c.id]=(C.useN[c.id]||0)+1}
   S.busy=false;
   if(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))tutEvent('atk');
@@ -896,10 +889,8 @@ function bossIntent(){
 function enterPhase2(why,silent){
   const C=S.C,E=C.E;if(E.phase>=2)return;
   E.phase=2;E.atk+=15;E.acc-=15;E.idx=0;
-  const all=[...C.hand,...C.draw,...C.disc];
-  all.forEach(c=>{if(CARDS[c.id].rar==='special'&&!C.brand.includes(c.uid))C.brand.push(c.uid)});
   clog('페이즈 2 · 단죄 — 공격레벨 +15, 명중 -15','e');
-  if(!silent){toast('페이즈 2 · 단죄',C.brand.length?'특수무기 카드 전부에 낙인':'');if(why==='hp')say(BOSS_LINES.p2hp)}
+  if(!silent){toast('페이즈 2 · 단죄','');if(why==='hp')say(BOSS_LINES.p2hp)}
   if(C.turn>0&&E.intent!=='안 아프게 빨리')bossIntent();
 }
 

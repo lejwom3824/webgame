@@ -78,7 +78,8 @@ const SPECIAL_EV_DUMMY={
 /* 장 구성 — 1장 미드가르드(튜토리얼), 2장 니다벨리르, 3장 미드가르드, 4장 아스가르드, 최종 보스 수르트 (장소 추가 예정으로 확정 아님) · 2장부터 재화 단위가 훨씬 높아짐 */
 const ACTS_DUMMY=[{place:'midgard',tut:true,boss:'bishop'},{place:'nidavellir'},{place:'midgard'},{place:'asgard',finalBoss:'surtr'}];
 /* 카드 등급: 일반덱 탭의 일반 → 일반, 고급 → 희귀, 희귀 → 영웅 */
-const CARD_GRADE={start:'common',common:'common',uncommon:'rare',rare:'hero'};
+/* V2.43.98.34 카드 등급 내부 이름 = 등급 이름 (일반 common · 고급 adv · 희귀 rare · 영웅 hero · 전설 legend) */
+const CARD_GRADE={start:'common',common:'common',adv:'adv',rare:'rare',hero:'hero',legend:'legend'};
 const cardGrade=id=>CARD_GRADE[CARDS[id].rar]||null;
 const CARD_PRICE={ms_slash:85,f_pi:300,e_anat:300,slash:40,guard:40,breath:30,hardtack:20,stab:60,prayer:65,double:70,gap:75,shield:80,smash:90,ornament:220,steam:260,hook:320,mimic:380,temper:450};
 const cardPrice=id=>CARD_PRICE[id]!=null?CARD_PRICE[id]:null;

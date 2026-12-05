@@ -21,7 +21,7 @@ const CARDS={
   prayer:{name:'닿지 않는 기도',cost:1,type:'def',rar:'common',d:[D(30,45)],draw:1,text:'방어 30~45\n드로우 1',flavor:''},
   duck:{name:'몸 낮추기',cost:1,type:'def',rar:'common',d:[V(10,16),D(15,25)],text:'회피 10~16\n방어 15~25',flavor:''},
   c_stance:{name:'자세잡기',cost:1,type:'def',rar:'adv',d:[D(50,50)],text:'방어 50\n힘 +20',flavor:''},
-  shield:{name:'방패 세우기',cost:2,type:'def',rar:'uncommon',d:[D(90,130)],text:'방어 90~130',flavor:''},
+  shield:{name:'방패 세우기',cost:2,type:'def',rar:'rare',d:[D(90,130)],text:'방어 90~130',flavor:''},
   /* 범용 — 지원 */
   breath:{name:'숨 고르기',cost:0,type:'skill',rar:'start',draw:1,text:'드로우 1',flavor:''},
   hardtack:{name:'딱딱한 건빵',cost:0,type:'skill',rar:'common',heal:14,gainE:1,text:'체력 14 회복\n불씨 1 회복',flavor:''},
@@ -47,10 +47,10 @@ const CARDS={
   h_double:{name:'덧치기',hammer:1,cost:2,type:'atk',rar:'adv',d:[A(150,200)],text:'공격 150~200\n골절 대상이면 골절 1턴 연장',flavor:''},
   h_strike:{name:'치기',hammer:1,cost:2,type:'atk',rar:'adv',d:[A(140,200)],text:'공격 140~200',flavor:''},
   h_sweep:{name:'휩쓸어 부수기',hammer:1,cost:2,type:'atk',rar:'adv',shatter:1,d:[A(100,140)],text:'공격 100~140\n광역 가중치 2\n파쇄',flavor:''},
-  h_sound:{name:'부서지는 소리',hammer:1,cost:2,type:'atk',rar:'uncommon',d:[A(120,160)],xFn:C=>1+Math.min(.75,.15*(C.fracN||0)),text:'공격 120~160\n이번 전투에서 골절을 건 횟수마다 위력 +15%, 최대 +75%',flavor:''},
-  h_crush:{name:'분쇄',hammer:1,cost:3,type:'atk',rar:'uncommon',d:[A(280,380)],text:'공격 280~380\n골절 대상이면 깨짐 1단계',flavor:''},
-  e_anat:{name:'뼈와 살의 해체학',cost:3,type:'atk',rar:'uncommon',d:[A(360,540)],text:'상대가 남은 거리 소모로 한 번 이상 행동했을 때 사용\n공격 360~540',flavor:''},
-  h_wall:{name:'성벽 부수기',hammer:1,cost:3,type:'atk',rar:'uncommon',shatter:1,d:[A(300,420)],text:'공격 300~420\n파쇄\n깨뜨린 방어도 100마다 대상 골절 1턴',flavor:''},
+  h_sound:{name:'부서지는 소리',hammer:1,cost:2,type:'atk',rar:'rare',d:[A(120,160)],xFn:C=>1+Math.min(.75,.15*(C.fracN||0)),text:'공격 120~160\n이번 전투에서 골절을 건 횟수마다 위력 +15%, 최대 +75%',flavor:''},
+  h_crush:{name:'분쇄',hammer:1,cost:3,type:'atk',rar:'rare',d:[A(280,380)],text:'공격 280~380\n골절 대상이면 깨짐 1단계',flavor:''},
+  e_anat:{name:'뼈와 살의 해체학',cost:3,type:'atk',rar:'rare',d:[A(360,540)],text:'상대가 남은 거리 소모로 한 번 이상 행동했을 때 사용\n공격 360~540',flavor:''},
+  h_wall:{name:'성벽 부수기',hammer:1,cost:3,type:'atk',rar:'rare',shatter:1,d:[A(300,420)],text:'공격 300~420\n파쇄\n깨뜨린 방어도 100마다 대상 골절 1턴',flavor:''},
   /* 둔기 — 지원 */
   e_spin:{name:'망치 돌리기',cost:0,type:'skill',rar:'common',draw:1,text:'드로우 1',flavor:''},
   h_bone:{name:'뼈 노리기',hammer:1,cost:0,type:'skill',rar:'common',text:'이번 턴 다음 둔기 공격 적중 시 골절',flavor:''},
@@ -94,10 +94,10 @@ const CARDS={
   u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%`},flavor:''},
 };
 const START_DECK=[['slash',3],['guard',3],['breath',2]];/* V2.33.65.16: 시작 덱 8장 — 어설픈 베기 3 · 막기 3 · 숨 고르기 2 */
-const POOL={common:['ms_slash','stab','double','smash','shield','gap','hardtack','prayer','duck','parry','tidy','c_est','c_stance','n_weak','n_tear','n_force'],uncommon:['steam','mimic','f_pi','ornament','hook','temper']};
+const POOL={common:['ms_slash','stab','double','smash','shield','gap','hardtack','prayer','duck','parry','tidy','c_est','c_stance','n_weak','n_tear','n_force'],rare:['steam','mimic','f_pi','ornament','hook','temper']};
 /* 신화 빌드 — 다인 시작 덱 10장 (문서 장수) */
 const TYPE_LABEL={atk:'공격',def:'방어',skill:'지원',power:'지원',curse:'저주'};/* 카드 종류: 공격 · 방어 · 지원 */
-const RAR_LABEL={combo:'조합',fusion:'합성',mastery:'특수카드(숙련도)',ult:'궁극기'};
+const RAR_LABEL={mastery:'특수카드(숙련도)',ult:'궁극기'};
 // 임시 수치 (문서에 아직 없는 값) — 한곳에 모아 둠
 /* ================= 장비 (웹게임 문서: 상점 · 장비 / 공방 장비) ================= */
 const EQUIP={};/* 소유 효과 물건 전부 삭제 (V2.31.54.14) */
