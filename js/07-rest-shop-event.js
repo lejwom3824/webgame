@@ -99,6 +99,7 @@ function genShop(){
   if(r.shop&&r.shop.at===r.floor&&r.shop.cards)return;
   r.shopN=(r.shopN||0)+1;const type=pick(SHOP_BY_PLACE[curPlace()]);
   r.shop={at:r.floor,type,...shopStock(type),rer:0};
+  if(curPlace()==='midgard'&&r.mode==='human'&&!r.tut)r.shop.wpn=shopWeapon(r);
 }
 function showShop(){setTimeout(()=>sitTry('1-2'),600);
   S.screen='shop';viewFor('shop');setTimeout(()=>palEv('shop'),350);
@@ -110,6 +111,7 @@ function showShop(){setTimeout(()=>sitTry('1-2'),600);
     <div class="maphead"><div><div class="psub">상점 · ${GRADE[T.g]} 등급 이하${(r.flags.shopUp||0)?' · 가격 +25%':''}</div><div class="ptitle">${T.n}</div></div><div class="purse">보유 <b>${money(r.gold)}</b></div></div>
     <div class="shoplay"><div class="shopmain"><div class="ap-h">카드</div>
     ${dain?'<div class="hint">신화덱은 고정되어 있어 카드를 사지 않는다</div>':`<div class="cardrow shoprow">${sh.cards.map((it,i)=>`<div class="cardpick${wpnOk(it.id)?'':' off'}">${staticCard(it.id,false)}<span class="eqtag">${GRADE[cardGrade(it.id)]}</span>${it.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn" data-bc="${i}" ${r.gold<it.price?'disabled':''}>구매 <span class="price">${it.price}</span></button>`}</div>`).join('')}</div>`}
+    ${sh.wpn&&WEAPON[sh.wpn.k]?`<div class="ap-h">무기</div><div class="shopwpn"><div class="sw-i"><b>${WEAPON[sh.wpn.k].n}</b><span class="eqtag">${GRADE[WEAPON[sh.wpn.k].g]}</span><p>${WEAPON[sh.wpn.k].t}</p></div>${sh.wpn.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn" id="sWpn" ${r.gold<sh.wpn.price?'disabled':''}>구매 <span class="price">${money(sh.wpn.price)}</span></button>`}</div>`:''}
     </div><div class="shopside">
       <div class="ap-h">상점</div>
       <button class="svc" id="sRer" ${r.gold<rerCost||sh.free?'disabled':''} title="카드"><b>새로고침</b><span class="price">${sh.free?'주인이 없음':money(rerCost)}</span></button>
@@ -121,6 +123,7 @@ function showShop(){setTimeout(()=>sitTry('1-2'),600);
     const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="panel" style="width:min(460px,100%)"><div class="ptext">지금 무기로는 쓸 수 없다</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="plate-btn" id="wBuy">산다</button><button class="plate-btn" id="wNo">그만둔다</button></div></div>`;
     $('#wBuy').onclick=()=>{closeModal();buy()};$('#wNo').onclick=closeModal});
   sc.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{const it=sh.gear[+b.dataset.bg];if(r.gold<it.price||it.sold)return;r.gold-=it.price;it.sold=true;save();gainGear(it.k,showShop)});
+  if($('#sWpn'))$('#sWpn').onclick=()=>{const w=sh.wpn;if(!w||w.sold||r.gold<w.price)return;r.gold-=w.price;w.sold=true;wpnGive(w.k,'장비 보관함으로');showShop()};
   $('#sRer').onclick=()=>{if(r.gold<rerCost||sh.free)return;r.gold-=rerCost;sh.rer++;Object.assign(sh,shopStock(sh.type));save();showShop()};
   $('#sLeave').onclick=showMap;
   tutShow();

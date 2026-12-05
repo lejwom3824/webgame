@@ -30,7 +30,7 @@ function migrateRun(r){
   /* V2.37.78.22: 삭제된 특성 튼튼함으로 오른 체력은 되돌림 */
   if(Array.isArray(r.traits)&&r.traits.includes('hpUp')){if(r.base1)r.base1/=1.1;r.maxHp=Math.max(1,Math.round(r.maxHp/1.1));r.hp=Math.min(r.hp,r.maxHp)}
   /* V2.32.61.14: 문서에서 빠진 특성(고지능·최상의 질병 5위·약화 부여 효과·장기기억증)은 저장 기록에서도 지움 */
-  if(r.traits)r.traits=r.traits.filter(k=>PTRAIT[k]);ensureGear(r);if(r.mode==='human'&&!r.weapon)r.weapon='n_dagger';r.ults=r.ults||[];if(r.pal&&r.pal.k==='nord')r.pal=null;r.flags=r.flags||{events:[]};r.flags.events=r.flags.events||[];
+  if(r.traits)r.traits=r.traits.filter(k=>PTRAIT[k]);ensureGear(r);if(r.mode==='human'&&!r.weapon)r.weapon='n_dagger';r.wbag=r.wbag||[];r.ults=r.ults||[];if(r.pal&&r.pal.k==='nord')r.pal=null;r.flags=r.flags||{events:[]};r.flags.events=r.flags.events||[];
   /* V2.29.48.12: 공방 동료(제바르크·오토·견습생) 롤백 — 건넨 카드·장비는 보관함으로, 리테만 남김 */
   {const OUT=['smith','otto','cadet'],back=p=>{if(!p)return;for(const c of p.cards||[])r.store.push(c);r.bag=r.bag||[];for(const g of p.gear||[])r.bag.push(g)};
     if(r.mates){for(const k of OUT)if(r.mates[k]){back(r.mates[k]);delete r.mates[k]}}
@@ -119,6 +119,7 @@ function genOpts(r,row){
     if(row>=2&&(!r.act||r.act===1)&&r.mode==='human'&&!out.includes('event')&&ch1EvLeft(r).length)w.event=15;
     out.push(wpick(w))}
   if((row===BOSS_ROW-1||ELITE_ROWS.includes(row+1))&&!out.includes('rest'))out[ri(0,2)]='rest';
+  if(r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&row===ch1SpRow(r)&&spLeft(r)&&!out.includes('event'))out[out.indexOf('battle')>=0?out.indexOf('battle'):ri(0,2)]='event';
   return out;
 }
 function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.map=m;m.opts=genOpts(r,1);return m}

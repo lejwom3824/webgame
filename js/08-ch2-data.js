@@ -396,7 +396,7 @@ Object.assign(GEV,{
   w18:NV("N","넘겨받은 일","쓰러진 작업자의 일이 아직 절반 남아 있다.",[{"b": "이어받는다", "s": "최대 체력 -5%, 친호도 +15", "fx": [["maxPct", -5], ["fav", "kriv", 15]]}, {"b": "잠시 멈춰 선다", "s": "친호도 +5", "fx": [["fav", "kriv", 5]]}]),
   w19:NV("N","협업 납품","다른 공방으로 갈 냉매제가 일손이 없어 쌓여 있다.",[{"b": "나른다", "chk": {"s": "atk", "d": "normal"}, "ok": {"s": "실링 +50000 (50단화), 친호도 +10", "fx": [["gold", 50000], ["fav", "kriv", 10]]}, "ng": {"s": "체력 -15%", "fx": [["hpPct", -15]]}}, {"b": "거절한다", "s": "아무 일도 없다", "fx": []}]),
   w20:NV("S","납치","정중한 질문을 거절하자 눈앞이 어두워졌다. 눈을 뜨니 작품 앞이고, 전시가가 설명을 시작한다.",[{"b": "끝까지 듣는다", "s": "체력 -10%, 아쉬부티 카드 1장, 친호도 +10", "fx": [["hpPct", -10], ["wsCardOf", "ash"], ["fav", "ash", 10]]}, {"b": "빠져나간다", "s": "이벤트 전투(곡해파 전시가), 승리 시 실링 +50000 (50단화)", "fx": [["evFight", "interp", [["gold", 50000]]]]}]),
-  w22:NV("S","아카데미 입구","확인되지 않은 신원은 들어갈 수 없다고 한다.",[{"b": "증명한다", "chk": {"s": "acc", "d": "hard"}, "ok": {"s": "아카데미 교재 1장, 친호도 +15", "fx": [["cardN", "아카데미 교재"], ["fav", "ash", 15]]}, "ng": {"s": "실링 -10000 (10단화)", "fx": [["goldRaw", -10000]]}}, {"b": "돌아간다", "s": "아무 일도 없다", "fx": []}]),
+  w22:NV("S","아카데미 입구","확인되지 않은 신원은 들어갈 수 없다고 한다.",[{"b": "증명한다", "chk": {"s": "acc", "d": "hard"}, "ok": {"s": "아카데미 교재, 친호도 +15", "fx": [["keep", "acadbook"], ["fav", "ash", 15]]}, "ng": {"s": "실링 -10000 (10단화)", "fx": [["goldRaw", -10000]]}}, {"b": "돌아간다", "s": "아무 일도 없다", "fx": []}]),
   w23:NV("S","걸린 실","손에 든 물건에 가느다란 실이 걸렸다. 실은 어딘가로 이어져 있다.",[{"b": "실을 따라간다", "s": "실 한 가닥 1장, 친호도 +15", "fx": [["cardN", "실 한 가닥"], ["fav", "ash", 15]]}, {"b": "끊고 간다", "s": "아무 일도 없다", "fx": []}]),
   w24:NV("S","특색 있는 패션","곡해파 사람이 옷 한 벌을 들이민다.",[{"b": "입어 본다", "s": "특색 있는 의상 1장, 친호도 +10", "fx": [["cardN", "특색 있는 의상"], ["fav", "ash", 10]]}, {"b": "거절한다", "s": "이벤트 전투(곡해파 전시가), 승리 시 실링 +50000 (50단화)", "fx": [["evFight", "interp", [["gold", 50000]]]]}]),
   w25:NV("S","피할 수 없는 해설","해설사와 눈이 마주쳤다.",[{"b": "듣는다", "s": "다음 전투 첫 턴 드로우 -1, 친호도 +10", "fx": [["next", "draw0", -1], ["fav", "ash", 10]]}, {"b": "달아난다", "chk": {"s": "acc", "d": "normal"}, "ok": {"s": "아무 일도 없다", "fx": []}, "ng": {"s": "체력 -10%", "fx": [["hpPct", -10]]}}]),
@@ -452,6 +452,7 @@ function runFx(list,done,notes=[]){
       sc.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.sl];if(x.s)takeOff(r,x.s,x.i);else r.bag.splice(r.bag.indexOf(x.k),1);r.gold+=GEAR[x.k].p;notes.push(`「${GEAR[x.k].n}」 +${money(GEAR[x.k].p)}`);save();next()});$('#slNo').onclick=next;return}
     case'fav':favAdd(a,b,notes);return next();
     case'wsCardOf':{if(myth()){deckFixed();return next()}const id=pick(WS2[a].cards.filter(x=>CARD_PRICE2[x]));addToDeck(id);notes.push(`「${CARDS[id].name}」 — 카드 보관함으로`);return next()}
+    case'keep':{const r=S.run;r.keep=r.keep||[];if(!r.keep.includes(a))r.keep.push(a);notes.push(`「${(KEEP_ITEM[a]||{n:a}).n}」 획득`);return next()}
     case'cardN':{if(myth()){deckFixed();return next()}const id=Object.keys(CARDS).find(x=>CARDS[x].name===a);if(id){addToDeck(id);notes.push(`「${a}」 — 카드 보관함으로`)}return next()}
     case'maxPct':{r.maxHp=Math.max(1,r.maxHp+Math.round(r.maxHp*a/100));r.hp=clamp(r.hp,hpFloor(),r.maxHp);return next()}
     case'stock':{const st=ensureStock(r);st.p[a]=Math.round(st.p[a]*(1+b/100));notes.push('주가가 올랐다');return next()}
@@ -511,6 +512,6 @@ function pickFromDeck(title,onPick,onBack,list){
   sc.querySelectorAll('[data-uid]').forEach(b=>b.onclick=()=>onPick(r.deck.find(c=>c.uid===+b.dataset.uid)));
   $('#pkBack').onclick=onBack;
 }
-const RAR_ORDER={ult:-2,mastery:-1,special:0,start:1,common:2,uncommon:3,combo:4,fusion:5,rare:6,curse:7};
+const RAR_ORDER={ult:-2,mastery:-1,special:0,start:1,common:2,adv:2.5,uncommon:3,combo:4,fusion:5,rare:6,curse:7};
 const deckSort=(a,b)=>(RAR_ORDER[CARDS[a.id].rar]-RAR_ORDER[CARDS[b.id].rar])||CARDS[a.id].name.localeCompare(CARDS[b.id].name,'ko');
 

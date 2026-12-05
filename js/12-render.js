@@ -36,16 +36,16 @@ function prepSync(c,out){const C=S.C;if(!C||C.over)return;if(out){for(const p of
 /* 카드를 옮겨 다시 그려도 스크롤 위치 유지 — 보관함→덱은 덱이 늘어난 만큼 보관함 제목 기준으로 맞춤 */
 const prepView=()=>{const a=$('#prepScroll'),d=$('#prepDeck');return a?{top:a.scrollTop,dt:d?d.scrollTop:0}:null};
 /* 장비 보관함 — 왼쪽 사람 그림과 6칸, 오른쪽 빽빽한 칸. 전투 중에는 확인만, 소유 효과는 발동 중(황금빛) */
-const prepTabs=(r,on)=>`<div class="gb-tabs"><button class="gb-tab${on==='card'?' on':''}" data-ptab="card">카드 보관함 ${(r.store||[]).length}</button><button class="gb-tab${on==='gear'?' on':''}" data-ptab="gear">장비 보관함 ${(r.bag||[]).length+(r.equip||[]).length+wornGear(r).length}</button>${isMate(r.pal)?`<button class="gb-tab${on==='pal'?' on':''}" data-ptab="pal">${MATE[r.pal.k].n}</button>`:''}</div>`;
+const prepTabs=(r,on)=>`<div class="gb-tabs"><button class="gb-tab${on==='card'?' on':''}" data-ptab="card">카드 보관함 ${(r.store||[]).length}</button><button class="gb-tab${on==='gear'?' on':''}" data-ptab="gear">장비 보관함 ${(r.bag||[]).length+(r.equip||[]).length+wornGear(r).length+(r.wbag||[]).length}</button>${isMate(r.pal)?`<button class="gb-tab${on==='pal'?' on':''}" data-ptab="pal">${MATE[r.pal.k].n}</button>`:''}</div>`;
 const GB_FIG='<svg viewBox="0 0 150 430"><circle cx="75" cy="38" r="36"/><rect x="26" y="84" width="98" height="166" rx="26"/><rect x="0" y="92" width="24" height="154" rx="12"/><rect x="126" y="92" width="24" height="154" rx="12"/><rect x="34" y="230" width="38" height="196" rx="14"/><rect x="78" y="230" width="38" height="196" rx="14"/></svg>';
 function openGearBag(){bagTalk();const r=ensureGear(S.run),m=$('#modal'),fight=S.screen==='combat'&&S.C&&!S.C.over;m.hidden=false;S.prepTab='gear';S.gearF=S.gearF||'all';
   const pal=isMate(r.pal)?r.pal:null;
   const sel=S.gearSel,slot=(s,x)=>{const k=r.gear[s][0];return`<button class="gb-slot${k?' on':''}${sel&&sel.s===s?' sel':''}" data-gs="${s}" style="${x}"${k&&!fight?` data-duid="s:${s}" data-dsrc="wear" data-dname="${GEAR[k].n}"`:''}><i>${GSLOT[s].n}</i><em>${k?GEAR[k].n:'비어 있음'}</em></button>`};
   const F=S.gearF,bag=r.bag.map((k,i)=>({k,i})).filter(x=>GEAR[x.k]&&(F==='all'||(F==='wp'?['rh','lh'].includes(GEAR[x.k].s):F==='ar'?!['rh','lh'].includes(GEAR[x.k].s):false))),own=(F==='all'||F==='own')?(r.equip||[]).filter(k=>EQUIP[k]):[];
-  const cells=bag.map(x=>`<button class="gb-c${sel&&sel.i===x.i?' sel':''}" data-gi="${x.i}"${fight?'':` data-duid="b:${x.i}" data-dsrc="bag" data-dname="${GEAR[x.k].n}"`}><b>${GSLOT[GEAR[x.k].s].n}</b><span>${GEAR[x.k].n}</span></button>`).join('')+own.map(k=>`<button class="gb-c own${fight?' live':''}${sel&&sel.o===k?' sel':''}" data-go="${k}"><b>${fight?'발동 중':'소유'}</b><span>${EQUIP[k].n}</span></button>`).join('')+'<div class="gb-c e"></div>'.repeat(Math.max(0,32-bag.length-own.length));
-  let tip='';if(sel){const k=sel.s?r.gear[sel.s][0]:sel.o||r.bag[sel.i],e=sel.o?EQUIP[k]:GEAR[k];if(e)tip=`<div class="gb-tip"><h4>${e.n}</h4><p>${e.t}</p>${sel.o?`<small>소유 효과 · 착용하지 않아도 효과가 남</small>`:fight?'<small>전투 중에는 확인만 할 수 있다</small>':`<button class="plate-btn" id="gbAct">${sel.s?'벗기':'착용'}</button>`}</div>`}
+  const cells=bag.map(x=>`<button class="gb-c${sel&&sel.i===x.i?' sel':''}" data-gi="${x.i}"${fight?'':` data-duid="b:${x.i}" data-dsrc="bag" data-dname="${GEAR[x.k].n}"`}><b>${GSLOT[GEAR[x.k].s].n}</b><span>${GEAR[x.k].n}</span></button>`).join('')+own.map(k=>`<button class="gb-c own${fight?' live':''}${sel&&sel.o===k?' sel':''}" data-go="${k}"><b>${fight?'발동 중':'소유'}</b><span>${EQUIP[k].n}</span></button>`).join('')+(F==='all'||F==='wp'?wbagOf(r).map((k,i)=>WEAPON[k]?`<button class="gb-c gwp${sel&&sel.w===i?' sel':''}" data-gw="${i}"><b>무기 · ${GRADE[WEAPON[k].g]||''}</b><span>${WEAPON[k].n}</span></button>`:'').join(''):'')+(r.keep||[]).filter(k=>KEEP_ITEM[k]).map(k=>`<button class="gb-c keep${sel&&sel.k===k?' sel':''}" data-gk="${k}"><b>귀속</b><span>${KEEP_ITEM[k].n}</span></button>`).join('')+'<div class="gb-c e"></div>'.repeat(Math.max(0,32-bag.length-own.length-wbagOf(r).length-(r.keep||[]).filter(k=>KEEP_ITEM[k]).length));
+  let tip='';if(sel&&(sel.w!=null||sel.cw||sel.k)){const k=sel.k?null:sel.cw?r.weapon:wbagOf(r)[sel.w],e=sel.k?KEEP_ITEM[sel.k]:WEAPON[k];if(e)tip=`<div class="gb-tip"><h4>${e.n}</h4><p>${e.t}</p>${sel.k?'<small>귀속 · 버릴 수 없음</small>':sel.cw?'<small>장착 중인 무기</small>':fight?'<small>전투 중에는 확인만 할 수 있다</small>':r.train?'<small>훈련장에서는 바꿀 수 없다</small>':`<button class="plate-btn" id="gbWear">장착 · 쓰던 무기는 보관함으로</button>`}</div>`}else if(sel){const k=sel.s?r.gear[sel.s][0]:sel.o||r.bag[sel.i],e=sel.o?EQUIP[k]:GEAR[k];if(e)tip=`<div class="gb-tip"><h4>${e.n}</h4><p>${e.t}</p>${sel.o?`<small>소유 효과 · 착용하지 않아도 효과가 남</small>`:fight?'<small>전투 중에는 확인만 할 수 있다</small>':`<button class="plate-btn" id="gbAct">${sel.s?'벗기':'착용'}</button>`}</div>`}
   m.innerHTML=`<div class="panel" style="width:min(1300px,100%);height:100%"><div class="maphead">${prepTabs(r,'gear')}<button class="btn-ghost" id="mClose">닫기</button></div>
-   <div class="gb-m"><div class="gb-fig" data-dz="wear">${GB_FIG}${slot('head','left:3%;top:4%')}${slot('body','left:3%;top:36%')}${slot('leg','left:3%;top:68%')}${slot('rh','right:3%;top:4%')}${slot('lh','right:3%;top:36%')}${slot('foot','right:3%;top:68%')}</div>
+   <div class="gb-m"><div class="gb-fig" data-dz="wear">${GB_FIG}${slot('head','left:3%;top:4%')}${slot('body','left:3%;top:36%')}${slot('leg','left:3%;top:68%')}${slot('rh','right:3%;top:4%')}${slot('lh','right:3%;top:36%')}${slot('foot','right:3%;top:68%')}<button class="gb-wslot" id="gbWcur"><i>무기</i>${WEAPON[r.weapon]?WEAPON[r.weapon].n:'없음'}</button></div>
    <div class="gb-r"><div class="gb-fl">${[['all','전체'],['wp','무기'],['ar','방어구']].map(([k,n])=>`<button class="${F===k?'on':''}" data-gf="${k}">${n}</button>`).join('')}</div><div class="gb-g" data-dz="bag">${cells}${(r.keep||[]).includes('nred')?'<button class="gb-c keep" id="gbRed"><b>귀속</b><span>노르드교의 붉은 천</span></button>':''}</div>${tip}
    ${pal?`<div class="ap-h" style="margin-top:12px">${MATE[pal.k].n}의 장비<span class="dzhint">${fight?'전투 중에는 확인만 할 수 있다':'끌어다 놓으면 건네준다'}</span></div><div class="gb-g" data-dz="palgear" style="min-height:64px">${(pal.gear||[]).map((k,i)=>GEAR[k]?`<button class="gb-c"${fight?'':` data-duid="p:${i}" data-dsrc="palgear" data-dname="${GEAR[k].n}"`}><b>${MATE[pal.k].n}</b><span>${GEAR[k].n}</span></button>`:'').join('')||'<div class="hint">비어 있음</div>'}</div>`:''}</div></div></div>`;if($('#gbRed'))$('#gbRed').onclick=e=>{const b=e.currentTarget;b.classList.toggle('open');b.innerHTML=b.classList.contains('open')?'<b>귀속 · 버릴 수 없음</b><span>노르드교의 붉은 천</span><em>동료를 아낀 자의 최후</em>':'<b>귀속</b><span>노르드교의 붉은 천</span>'};
   bindPrepTabs(m);$('#mClose').onclick=()=>{S.gearSel=null;prepClose(fight)};
@@ -53,6 +53,7 @@ function openGearBag(){bagTalk();const r=ensureGear(S.run),m=$('#modal'),fight=S
   m.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>{S.gearSel=r.gear[b.dataset.gs][0]?{s:b.dataset.gs}:null;openGearBag()});
   m.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{S.gearSel={i:+b.dataset.gi};openGearBag()});
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.gearSel={o:b.dataset.go};openGearBag()});
+  m.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>{S.gearSel={w:+b.dataset.gw};openGearBag()});m.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{S.gearSel={k:b.dataset.gk};openGearBag()});if($('#gbWcur'))$('#gbWcur').onclick=()=>{S.gearSel={cw:1};openGearBag()};if($('#gbWear'))$('#gbWear').onclick=()=>{const i=S.gearSel.w;S.gearSel=null;wpnEquip(i);renderTop();openGearBag()};
   if(!fight)bindDrag(m,(from,to,id)=>{const v=id.split(':')[1];
     const GL=s=>{if(jmGearLocked(s)){toast('장비','이 장비는 바꿀 수 없다');return true}return false};
     if(from==='bag'&&to==='wear'){const i=+v,k=r.bag[i];if(!k)return;if(GL(GEAR[k].s))return;r.bag.splice(i,1);const old=wearAt(r,k,GEAR[k].s,0);if(old)r.bag.push(old)}
@@ -91,7 +92,7 @@ const dkTxt=id=>String(CARDS[id].text||'').split('\n').join(' · ');
 const dkGroups=list=>[...list.reduce((m,c)=>{const q=c.id+'|'+(c.mods||[]).join(',');if(!m.has(q))m.set(q,[]);m.get(q).push(c);return m},new Map()).values()];
 const dkRow=(x,lock)=>{const c=x[0],C=CARDS[c.id];return`<div class="dkrow g-${cardGrade(c.id)||'unique'}" data-duid="${c.uid}" data-dsrc="deck" data-dname="${C.name}"><span class="dk-c">${C.cost??''}</span><span class="dk-n"><b>${C.name}${(c.mods||[]).length?' +':''}</b><i>${dkTxt(c.id)}</i></span>${x.length>1?`<span class="dk-k">×${x.length}</span>`:''}<button class="plate-btn" data-out="${c.uid}" ${lock?'disabled':''}>빼기</button></div>`};
 function storeHTML(list){
-  const cat=c=>cardCat(c.id),gr=c=>cardGrade(c.id)||'unique',RK=['common','rare','hero','legend','myth','unique'],GN={common:'일반',rare:'희귀',hero:'영웅',legend:'전설',myth:'신화',unique:'고유'};
+  const cat=c=>cardCat(c.id),gr=c=>cardGrade(c.id)||'unique',RK=['common','adv','rare','hero','legend','myth','unique'],GN={common:'일반',adv:'고급',rare:'희귀',hero:'영웅',legend:'전설',myth:'신화',unique:'고유'};
   return['공격','방어','지원'].map(k=>{const a=list.filter(c=>cat(c)===k);if(!a.length)return'';
     return`<div class="prep-c">${k} ${a.length}장</div>`+RK.map(g=>{const b=a.filter(c=>gr(c)===g);if(!b.length)return'';const m=new Map();for(const c of b){const q=c.id+'|'+(c.mods||[]).join(',');if(!m.has(q))m.set(q,[]);m.get(q).push(c)}
       return`<div class="prep-g">${GN[g]}</div><div class="cardgrid" style="overflow:visible;height:auto;max-height:none">${[...m.values()].map(x=>{const ok=wpnOk(x[0].id);return`<div class="cardpick${x.length>1?' st-stack':''}${ok?'':' off'}" data-duid="${x[0].uid}" data-dsrc="store" data-dname="${CARDS[x[0].id].name}">${x.length>1?`<span class="st-n">×${x.length}</span>`:''}${staticCard(x[0].id,false,x[0])}${CARDS[x[0].id].ranged?'<span class="rtag">원거리 · 동료에게</span>':''}<button class="plate-btn" data-in="${x[0].uid}" ${ok?'':'disabled'}>덱으로</button></div>`}).join('')}</div>`}).join('')}).join('')}
@@ -189,7 +190,7 @@ function renderPlayer(){
   if(C.hold)chips.push(stChip('hold','','버팀'));
   if(C.ashBonus)chips.push(stChip('ash',`+${C.ashBonus}`,`재의 흔적 · 다음 카드 +${C.ashBonus}`));
   if(C.nextEnergy)chips.push(stChip('nextE',`+${C.nextEnergy}`,`다음 턴 불씨 +${C.nextEnergy}`));if(C.nextDraw)chips.push(stChip('nextD',`+${C.nextDraw}`,`다음 턴 드로우 +${C.nextDraw}`));if(C.lockDisc&&C.lockDisc.length){const t=Math.min(...C.lockDisc.map(x=>x.t))-C.turn;chips.push(stChip('fuse',t,`합성 재료 ${t}턴 뒤 복귀`,'steel'))}
-  if(C.pas){if(C.pas.storm!=null)chips.push(stChip('storm','',`몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}`,'#9fdcff',!pasOn('storm')));if(C.pas.legend)chips.push(stChip('legend',legendLv(),`전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}`,'brass',!pasOn('legend')));if(C.pas.trance!=null)chips.push(stChip('trance','',`무아지경${pasOn('trance')?'':' · 다음 턴부터'}`,'#cfe0f0',!pasOn('trance')));for(const[k,n,col]of[['zone','권역','#f1e2c4'],['ilgyeok','일격필살','#ffd27a'],['fixate','필살의 집념','#f6efe2'],['sea','해수면','#9fdcff']])if(C.pas[k]!=null)chips.push(stChip(k,'',`${n}${pasOn(k)?'':' · 다음 턴부터'}`,col,!pasOn(k)))}
+  if(C.pas){if(C.pas.storm!=null)chips.push(stChip('storm','',`몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}`,'#9fdcff',!pasOn('storm')));if(C.pas.legend)chips.push(stChip('legend',legendLv(),`전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}`,'brass',!pasOn('legend')));if(C.pas.trance!=null)chips.push(stChip('trance','',`무아지경${pasOn('trance')?'':' · 다음 턴부터'}`,'#cfe0f0',!pasOn('trance')));for(const[k,n,col]of[['zone','권역','#f1e2c4'],['ilgyeok','일격필살','#ffd27a'],['fixate','필살의 집념','#f6efe2'],['sea','해수면','#9fdcff'],['rot','회전률','#e8d6b0'],['chainF','연쇄골절','#d9c3a5'],['inertia','관성의 법칙','#cfd8e2'],['heavy','천근','#b9a48a']])if(C.pas[k]!=null)chips.push(stChip(k,'',`${n}${pasOn(k)?'':' · 다음 턴부터'}`,col,!pasOn(k)));if(C.rot)chips.push(stChip('rot',C.rot,`회전 ${C.rot} · 공격 +${C.rot*10}% · 회피 -${C.rot*5}`,'#e8d6b0'))}
   if(noBlk())chips.push(stChip('noBlk',C.noBlkT-C.turn+1,`방어도 획득 불가 ${C.noBlkT-C.turn+1}턴`,'bad'));
   if(C.discount)chips.push(stChip('discount','','파편 장식 · 다음 카드 -1'));
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
@@ -342,10 +343,11 @@ function bindStatic(root){fitFront(root);root.querySelectorAll('.scard').forEach
 /* 같은 카드는 한 뭉치로 묶음 (찌르기 ×2) — 뭉치는 한 번에 모두 사용, 행동 포인트도 장수만큼 줄어듦 */
 function stackKey(c){const C=S.C;return[c.id,(c.mods||[]).join(','),c.temp?'t':'',C.seal&&C.seal[c.uid]?'s'+C.seal[c.uid]:'',C.brand&&C.brand.includes(c.uid)?'b':'',c.w||''].join('|')}
 /* 뭉치 합성 (임시) — 같은 카드 3장이 패에 모이면 합성 카드로 바뀜 */
-const FUSE={ms_split:{n:3,into:'f_ryeo'},ms_flash:{n:3,into:'f_dae'},ms_kendo:{n:3,into:'f_shin'},ms_kendo2:{n:3,into:'f_yeon'},sp_push:{n:3,into:'sp_zone'},sp_first:{n:3,into:'sp_tri'},sp_focus:{n:3,into:'sp_pierce'},sp_swirl:{n:3,into:'sp_wave'}};
+const FUSE={hm_spin:{n:3,into:'hf_spin'},hm_lift:{n:3,into:'hf_big'},hm_throw:{n:3,into:'hf_inert'},hm_drop:{n:3,into:'hf_heavy'},ms_split:{n:3,into:'f_ryeo'},ms_flash:{n:3,into:'f_dae'},ms_kendo:{n:3,into:'f_shin'},ms_kendo2:{n:3,into:'f_yeon'},sp_push:{n:3,into:'sp_zone'},sp_first:{n:3,into:'sp_tri'},sp_focus:{n:3,into:'sp_pierce'},sp_swirl:{n:3,into:'sp_wave'}};
 /* 연속절단: 코스트 1 + 합성 뒤 패에 남는 다른 카드 수 */
 const fuseCost=into=>into==='f_yeon'?1+Math.max(0,S.C.hand.length-3):(CARDS[into].cost||0);
-const fusionOpen=()=>!!(S.run&&(S.run.train||(S.run.ms&&S.run.ms.step>=5)));
+const fusionOpen0=()=>!!(S.run&&(S.run.fuseOpen||['ms','msP','msH'].some(k=>S.run[k]&&S.run[k].step>=5)));
+const fusionOpen=()=>!!(S.run&&(S.run.train||fusionOpen0()));
 function handStacks(){const C=S.C,m=new Map();for(const c of C.hand){const k=stackKey(c);if(!m.has(k))m.set(k,[]);m.get(k).push(c)}
   const out=[];for(const[key,cards]of m){const f=S.screen==='combat'&&fusionOpen()&&FUSE[cards[0].id];
     if(f&&cards.length>=f.n&&!(cards[0].mods||[]).length&&!cards[0].temp){out.push({key:key+'|F',cards:cards.slice(0,f.n),fuse:f.into});if(cards.length>f.n)out.push({key,cards:cards.slice(f.n)})}
@@ -437,8 +439,8 @@ function bindCard(el,key){
     if(!drag.moved)return;
     const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs;const pt=stageXY(e);
     el.style.transform=`translate(${pt.x-cw/2}px,${pt.y-ch*.55}px) rotate(0deg)`;
-    const C=S.C,c=first(),fz=el._fuse&&!drag.single,self=!fz&&selfCard(c);
-    let tf=null,hot=null;if(self&&myBarAt(e.clientX,e.clientY))hot=myBar();else{const h=foeBarAt(e.clientX,e.clientY);if(h){if(!self)tf=h.f;hot=h.el}}
+    const C=S.C,c=first(),fz=el._fuse&&!drag.single,dual=hamDual(fz?el._fuse:c&&c.id);let self=!fz&&selfCard(c);
+    let tf=null,hot=null;drag.hs=false;if(dual&&myBarAt(e.clientX,e.clientY)){hot=myBar();self=true;drag.hs=true}else if(self&&myBarAt(e.clientX,e.clientY))hot=myBar();else{const h=foeBarAt(e.clientX,e.clientY);if(h){if(!self)tf=h.f;hot=h.el}}
     const can=c&&C.phase==='player'&&(fz?fuseCanPlay(el._fuse):!canPlay(c))&&!S.busy,ok=!!hot&&can;
     drag.tf=tf;drag.ok=ok;
     el.classList.toggle('armed',ok);{$('#enemy').classList.toggle('target',ok&&!self);dropGlow(can?(self?'self':'foe'):null,ok?hot:null);
@@ -451,7 +453,7 @@ function bindCard(el,key){
     if(!d.moved){if(d.scrolled)return;if(d.long&&!d.zoomed)return;if(d.zoomed){zoomCard(el,false);return}flipCard(el);tutEvent('flip');return}
     if(tutLocked('drag')){layoutHand();return}
     const C=S.C;
-    if(e.type==='pointerup'&&d.ok&&C&&C.phase==='player'&&!S.busy&&!C.over){if(d.tf&&d.tf!==C.E)setTarget(d.tf);if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
+    if(e.type==='pointerup'&&d.ok&&C&&C.phase==='player'&&!S.busy&&!C.over){if(d.tf&&d.tf!==C.E)setTarget(d.tf);C.hamSelf=!!d.hs;if(el._fuse&&!d.single)playFused(el._uids.slice(),el._fuse);else playStack(d.single?el._uids.slice(0,1):el._uids.slice())}
     else layoutHand();
   };
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);

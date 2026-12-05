@@ -34,7 +34,11 @@ const EV1_POOL=['burnnight','extort'];
 function ch1EvLeft(r){const u=(r.flags&&r.flags.ev1Used)||[];return EV1_POOL.filter(k=>!u.includes(k))}
 function ch1TowerOpts(r,row){const M=r.map||{};if(M.ev12==null)M.ev12=ri(12,14);const out=['battle','battle','battle'];
   if(row===M.ev12&&!((r.flags&&r.flags.ev1Used)||[]).includes('whitefire'))out[ri(0,2)]='event';return out}
+/* V2.43.97.32 창 사건: 1장 1~9막 중 무작위 한 막의 갈래 하나가 사건 */
+function ch1SpRow(r){const M=r.map||{};if(M.evSp==null){const L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&i>(M.row||0))L.push(i);M.evSp=L.length?pick(L):0}return M.evSp}
+const spLeft=r=>!(((r.flags&&r.flags.ev1Used)||[]).includes('spear'));
 function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];let k=null;
+  if(row===ch1SpRow(r)&&spLeft(r))k='spear';else
   if(row>=12&&row<=14)k='whitefire';else{const L=ch1EvLeft(r);if(L.length)k=pick(L)}
   if(!k)return{kind:'combat',enemy:makeEnemy('priest')};
   r.flags.ev1Used.push(k);return{kind:'ev1',ev:k,node:'start',shown:1,hist:[]}}
@@ -66,7 +70,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
   draw(true);
 }
 function ev1Pick(at,c){const r=S.run;
-  if(c.fight){const list=c.fight();r.at={kind:'combat',enemies:list,ev1:c.after?{ev:at.ev,node:c.after}:null};save();return transition(resumeAt)}
+  if(c.fight){const list=c.fight();r.at={kind:'combat',enemies:list,noFlee:!!c.spar1,ev1:c.after?{ev:at.ev,node:c.after,spar1:!!c.spar1}:null};save();return transition(resumeAt)}
   let go=c.go;if(c.roll!=null){at.roll=ri(1,100);go=at.roll<=c.roll?c.ok:c.ng}
   at.hist.push(at.node);at.node=go;at.shown=1;save();showEv1(at)}
 

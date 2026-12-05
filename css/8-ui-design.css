@@ -307,3 +307,7 @@
 .dk-pal{margin-top:14px;padding-top:6px;border-top:1px solid #2c333b}
 .port .prep-cols,#stage.port .prep-cols{grid-template-columns:minmax(0,1fr) 42%}
 .port .dk-n b,#stage.port .dk-n b{font-size:19px}.port .dk-n i,#stage.port .dk-n i{font-size:15px}.port .dkrow .plate-btn,#stage.port .dkrow .plate-btn{font-size:17px;padding:6px 12px}
+/* V2.43.97.32 고급 등급 · 무기 */
+.face.gr-adv{--fr:#6a9fd8;--fr2:#6a9fd866}.dkrow.g-adv{border-left-color:#6a9fd8}
+.gb-c.gwp b{color:#e4c48e}.gb-wslot{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);min-width:44%;padding:6px 10px;border:1px solid #8a7550;border-radius:6px;background:#15191e;color:#e8e2d4;text-align:center;font-size:14px}.gb-wslot i{display:block;font-style:normal;color:#e4c48e;font-size:12px}
+.shopwpn{display:flex;align-items:center;gap:14px;padding:10px 14px;margin:6px 0 10px;border:1px solid #3b434d;border-radius:8px;background:#151a20}.shopwpn .sw-i{flex:1}.shopwpn b{font-size:18px;color:#e8e2d4;margin-right:8px}.shopwpn p{margin:4px 0 0;color:#9aa3ad;font-size:14px}

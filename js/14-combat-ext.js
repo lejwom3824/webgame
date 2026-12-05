@@ -13,8 +13,8 @@ function setTarget(f){const C=S.C;if(!C||C.over||!alive(f))return;C.E=f;renderCo
 /* 가중치 (V2.39.89.29): 고른 대상 외에 가장 가까운 인원부터 그 수만큼 함께 공격, 모자라면 남는 가중치 1당 +10%
    개별 가중치 = 한 명씩 차례로(주사위·연출 따로) / 광역 가중치 = 한 번의 공격으로 동시에(주사위 한 번, 연출 한 번, 적중·방어는 적마다)
    대절단 = 광역 가중치 5 */
-const AREA_W=new Set(['f_dae','sp_zone','sp_wave']);
-function cardWeight(c){const id=c.id;let w=id==='t_thunder'?Math.max(0,liveFoes().reduce((a,f)=>a+(f.el||0),0)):id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:0;return w}
+const AREA_W=new Set(['f_dae','sp_zone','sp_wave','h_sweep','hf_spin']);
+function cardWeight(c){const id=c.id;let w=id==='t_thunder'?Math.max(0,liveFoes().reduce((a,f)=>a+(f.el||0),0)):id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:id==='hf_spin'?3:id==='h_sweep'?2:0;return w}
 function weightTargets(c){const C=S.C,w=cardWeight(c);if(!w)return{tg:[C.E],wb:0,area:false};
   const others=liveFoes().filter(f=>f!==C.E),tg=[C.E,...others.slice(0,w)];return{tg,wb:Math.max(0,w-others.length),area:AREA_W.has(c.id)&&tg.length>1}}
 /* 적 그림 — 2장 공방 사람 · 경비원 · 공무원 (임시 실루엣) */
@@ -74,13 +74,15 @@ function foodTurn(who,isP){const C=S.C,o=isP?C:who;if(!o.food)return;
   if(o.food<10&&o.full){o.full=false;o.fullT=0;o.sat=0}foodSync(who,isP)}
 /* 예술적 감각 — 같은 카드 3회 연속 또는 다른 카드 3회 연속 발동 시 1 획득 (턴당 최대 1, 최대 3), 1당 드로우 +1·코스트 +1, 3이면 전부 소모하고 작품 준비 */
 function artOn(){const C=S.C;return!!(C&&C.artOn)}
-function artTrack(id){const C=S.C;if(!artOn())return;const a=C.artSeq||(C.artSeq={last:null,same:0,diff:0});
+/* V2.43.97.33 예술적 감각 패시브는 아카데미 교재(아이템)를 보유해야 해금 — 없으면 카드로 얻은 예술적 감각을 보유만 하고 3이 되어도 작품 준비로 넘어가지 않음 */
+const acadOn=()=>!!(S.run&&(S.run.keep||[]).includes('acadbook'));
+function artTrack(id){const C=S.C;if(!artOn()||!acadOn())return;const a=C.artSeq||(C.artSeq={last:null,same:0,diff:0});
   if(a.last===id){a.same++;a.diff=1}else{a.diff++;a.same=1}a.last=id;
   if((a.same>=3||a.diff>=3)&&C.artGotT!==C.turn){a.same=0;a.diff=0;C.artGotT=C.turn;artAdd(1)}}
 function artAdd(n){const C=S.C;C.art=Math.min(3,(C.art||0)+n);
   if(C.master){C.master=false;for(const a of[C.hand,C.draw,C.disc])for(let i=a.length-1;i>=0;i--)if(a[i].id==='art_done')a.splice(i,1);clog('예술적 감각이 다시 쌓여 작품-완성이 사라짐')}
   fxAt('player',`예술적 감각 ${C.art}`,'info');clog(`예술적 감각 +${n} (현재 ${C.art})`);
-  if(C.art>=3){C.art=0;C.hand.push({uid:UID++,id:'art_wip',temp:true});toast('작품 준비','작품 준비 카드가 생겼다');settleHand()}}
+  if(C.art>=3&&acadOn()){C.art=0;C.hand.push({uid:UID++,id:'art_wip',temp:true});toast('작품 준비','작품 준비 카드가 생겼다');settleHand()}}
 /* 패에 작품-완성이 있는지 */
 const masterOn=()=>{const C=S.C;return!!(C&&C.hand&&C.hand.some(c=>c.id==='art_done'))};
 /* ================= 경비원 재정의 · 공무원 기록 ================= */

@@ -196,14 +196,14 @@ function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.
   const dk=Object.entries(T.deck).filter(([,v])=>v>0);
   m.innerHTML=`<div class="panel trn" style="width:min(1300px,100%);height:100%"><div class="maphead"><div><div class="ptitle">훈련장</div><div class="psub">모든 카드를 쓸 수 있고 쓰러지지 않는다 · 카드를 누르면 뒤집힌다</div></div><button class="btn-ghost" id="trBack">처음으로</button></div>
     <div class="trrow"><span class="trlb">상대</span>${TR_FOES.map(([k,v])=>`<button class="cfb${T.foe===k?' on':''}" data-trf="${k}">${v}</button>`).join('')}</div>
-    <div class="trrow"><span class="trlb">규칙</span><button class="cfb${T.inf?' on':''}" id="trInf">불씨 무한 · ${T.inf?'켬':'끔'}</button><button class="cfb${T.free?' on':''}" id="trFree">사용 조건 무시 · ${T.free?'켬':'끔'}</button><button class="cfb${T.wpn==='t_spear'?' on':''}" id="trWpn">무기 · ${T.wpn==='t_spear'?'창':'단검'}</button></div>
+    <div class="trrow"><span class="trlb">규칙</span><button class="cfb${T.inf?' on':''}" id="trInf">불씨 무한 · ${T.inf?'켬':'끔'}</button><button class="cfb${T.free?' on':''}" id="trFree">사용 조건 무시 · ${T.free?'켬':'끔'}</button><button class="cfb${T.wpn==='t_spear'?' on':''}" id="trWpn">무기 · ${T.wpn==='t_spear'?'창':T.wpn==='t_hammer'?'망치':'단검'}</button></div>
     <div class="trrow trdeck"><span class="trlb">덱 ${n}장</span>${dk.length?dk.map(([id,v])=>`<button class="trchip" data-trm="${id}">${CARDS[id].name} ×${v}</button>`).join(''):'<span class="hint">아래 카드의 + 를 눌러 넣는다</span>'}</div>
     <div class="trrow">${cfBar(T.f)}<button class="cfb" id="trStart8">시작 덱</button><button class="cfb" id="trClear">비우기</button><button class="cfb" id="trFxGo">연출 보기</button><button class="plate-btn trgo" id="trGo">훈련 시작</button></div>
     <div class="cardgrid trgrid">${ids.map(id=>`<div class="trcell">${staticCard(id,false)}<div class="trctl"><button data-trm="${id}">−</button><b>${T.deck[id]||0}</b><button data-trp="${id}">+</button></div></div>`).join('')}</div></div>`;
   bindStatic(m);const re=()=>{trSave();const sc=m.querySelector('.trgrid').scrollTop;openTrain();m.querySelector('.trgrid').scrollTop=sc};
   $('#trBack').onclick=()=>{closeModal();showTitle({menu:true})};
   m.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{T.foe=b.dataset.trf;re()});
-  $('#trInf').onclick=()=>{T.inf=!T.inf;re()};$('#trFree').onclick=()=>{T.free=!T.free;re()};$('#trWpn').onclick=()=>{T.wpn=T.wpn==='t_spear'?'n_dagger':'t_spear';re()};
+  $('#trInf').onclick=()=>{T.inf=!T.inf;re()};$('#trFree').onclick=()=>{T.free=!T.free;re()};$('#trWpn').onclick=()=>{T.wpn=T.wpn==='n_dagger'?'t_spear':T.wpn==='t_spear'?'t_hammer':'n_dagger';re()};
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{T.f=b.dataset.cf;re()});
   m.querySelectorAll('[data-trp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.trp;T.deck[k]=(T.deck[k]||0)+1;re()});
   m.querySelectorAll('[data-trm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.trm;T.deck[k]=Math.max(0,(T.deck[k]||0)-1);if(!T.deck[k])delete T.deck[k];re()});
@@ -336,6 +336,7 @@ function redout(){const el=$('#redout');el.className='';void el.offsetWidth;el.c
 function gameOver(){
   const C=S.C;if(C&&C.dead)return;
   if(C&&C.atInfo&&C.atInfo.shopFight&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;const lost=Math.min(r.gold,5000);r.gold-=lost;a2CombatEnd(C);hideCombatUI();toast('패배',lost>=5000?'체력 1 · 5000실링을 잃고 상점에서 쫓겨났다':'체력 1 · 가진 돈을 전부 잃고 상점에서 쫓겨났다');r.at=null;r.next=null;save();showMap();setTimeout(()=>shopBark('kick'),500);return}
+  if(C&&C.atInfo&&C.atInfo.ev1&&C.atInfo.ev1.spar1&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=Math.min(r.maxHp,10);a2CombatEnd(C);hideCombatUI();r.at={kind:'ev1',ev:C.atInfo.ev1.ev,node:'lose',shown:1,hist:[]};r.next=null;save();return transition(resumeAt)}
   if(C&&C.atInfo&&C.atInfo.spar&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();toast('대련','졌다 — 체력 1로 대련장을 나왔다');r.at=null;r.next=null;save();return showMap()}
   if(C&&C.atInfo&&C.atInfo.evb){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();toast('패배','체력 1로 쫓겨났다');r.at=null;r.next=null;save();return showMap()}
  if(C){C.dead=true;C.over=true}S.busy=false;deathSave();
