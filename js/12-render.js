@@ -32,7 +32,7 @@ function renderTop(){
 /* 정비 시간 — 노드가 끝나고 지도 화면에서 카드 보관함과 덱을 오가며 편성, 덱 최소 5장 */
 const PREP_MIN=5;
 /* 전투 중에도 정비를 열어 카드를 빼고 넣을 수 있음 — 바꾸면 이번 턴을 소모함 */
-function prepSync(c,out){const C=S.C;if(!C||C.over)return;if(out){for(const p of[C.draw,C.disc,C.hand,C.exh]){const i=(p||[]).findIndex(x=>x.uid===c.uid);if(i>=0)p.splice(i,1)}}else C.disc.push(c)}
+function prepSync(c,out){const C=S.C;if(!C||C.over)return;if(out){for(const p of[C.draw,C.disc,C.hand,C.exh]){const i=(p||[]).findIndex(x=>x.uid===c.uid);if(i>=0)p.splice(i,1)}}else C.draw.push(c)}/* V2.42.95.31 전투 중 보관함에서 넣은 카드는 버린 카드 더미가 아니라 뽑을 카드 맨 위 — 다음 턴에 바로 패로 */
 /* 카드를 옮겨 다시 그려도 스크롤 위치 유지 — 보관함→덱은 덱이 늘어난 만큼 보관함 제목 기준으로 맞춤 */
 const prepView=()=>{const a=$('#prepScroll'),h=$('#prepStoreH');return a&&h?{top:a.scrollTop,h:h.offsetTop}:null};
 /* 장비 보관함 — 왼쪽 사람 그림과 6칸, 오른쪽 빽빽한 칸. 전투 중에는 확인만, 소유 효과는 발동 중(황금빛) */
@@ -109,7 +109,7 @@ function openPrep(v,anchor){if(!S.prepOpenT||Date.now()-S.prepOpenT>1500)bagTalk
   bindStatic(m);bindPrepTabs(m);$('#mClose').onclick=()=>prepClose(fight);
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{S.prepF=b.dataset.cf;openPrep()});
   m.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const view=prepView(),c0=r.deck.find(x=>x.uid===+b.dataset.out),c=jmDeckPick(c0);if(c0&&!c)return toast('덱','이 카드는 덱에서 뺄 수 없다');if(!c||r.deck.length<=PREP_MIN)return;r.deck.splice(r.deck.indexOf(c),1);r.store.push(c);if(fight){prepSync(c,true);S.C.prepEdit=true}tutEvent('prepOut');save();openPrep(view)});
-  m.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const view=prepView(),c=r.store.find(x=>x.uid===+b.dataset.in);if(!c||!wpnOk(c.id))return;r.store.splice(r.store.indexOf(c),1);r.deck.push(c);if(fight){prepSync(c,false);S.C.prepEdit=true}tutEvent('prepIn');toast('덱',`「${CARDS[c.id].name}」 덱으로 · 덱 ${r.deck.length}장`);save();openPrep(view,true)});
+  m.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const view=prepView(),c=r.store.find(x=>x.uid===+b.dataset.in);if(!c||!wpnOk(c.id))return;r.store.splice(r.store.indexOf(c),1);r.deck.push(c);if(fight){prepSync(c,false);S.C.prepEdit=true}tutEvent('prepIn');toast('덱',fight?`「${CARDS[c.id].name}」 뽑을 카드 맨 위로 · 다음 턴에 패로`:`「${CARDS[c.id].name}」 덱으로 · 덱 ${r.deck.length}장`);save();openPrep(view,true)});
   m.querySelectorAll('[data-pback2]').forEach(b=>b.onclick=()=>{const view=prepView(),c=palC.cards.find(x=>x.uid===+b.dataset.pback2);if(!c)return;palC.cards.splice(palC.cards.indexOf(c),1);r.store.push(c);save();openPrep(view)});
   bindDrag(m,(from,to,uid)=>{uid=+uid;const view=prepView(),L={deck:r.deck,store:r.store,pal:palC?palC.cards:null},a=L[from],b=L[to];if(!a||!b)return;let c=a.find(x=>x.uid===uid);if(!c)return;if(from==='deck'){c=jmDeckPick(c);if(!c)return toast('덱','이 카드는 덱에서 뺄 수 없다')}
     if(from==='deck'&&r.deck.length<=PREP_MIN){toast('덱',`덱은 최소 ${PREP_MIN}장이어야 한다`);return}
