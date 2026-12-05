@@ -4,36 +4,13 @@
    둔기 거리 규칙: 가까움 = 남은 거리 50% 이하 · 가까울 때만 공격 · 멀 때 쓰면 공격 위력만큼 방어도 · 가까울 때 내 체력바에 놓으면 방어도
    둔기 카드, 둔기 숙련도(자세 4 · 합성 4 · 패시브 4), 창 사건 */
 
-/* ---------- 카드 ---------- */
-Object.assign(CARDS,{
-  h_hit:{name:'때리기',hammer:1,cost:1,type:'atk',rar:'common',d:[A(60,90)],text:'공격 60~90',flavor:''},
-  h_strike:{name:'치기',hammer:1,cost:2,type:'atk',rar:'adv',d:[A(140,200)],text:'공격 140~200',flavor:''},
-  h_break:{name:'깨뜨리기',hammer:1,cost:1,type:'atk',rar:'common',shatter:1,d:[A(80,110)],text:'공격 80~110\n파쇄',flavor:''},
-  h_bone:{name:'뼈 노리기',hammer:1,cost:0,type:'skill',rar:'common',text:'이번 턴 다음 둔기 공격 적중 시 골절',flavor:''},
-  h_shield:{name:'방패째 치기',hammer:1,cost:1,type:'atk',rar:'common',d:[A(70,100)],text:'공격 70~100\n대상에게 방어도가 있으면 적중 시 골절',flavor:''},
-  h_double:{name:'덧치기',hammer:1,cost:2,type:'atk',rar:'adv',d:[A(150,200)],text:'공격 150~200\n골절 대상이면 골절 1턴 연장',flavor:''},
-  h_pierce:{name:'꿰뚫어 부수기',hammer:1,cost:2,type:'atk',rar:'adv',shatter:1,shPass:1,d:[A(140,190)],text:'공격 140~190\n파쇄\n방어도를 전부 깨면 남은 위력의 50%가 체력으로',flavor:''},
-  h_sweep:{name:'휩쓸어 부수기',hammer:1,cost:2,type:'atk',rar:'adv',shatter:1,d:[A(100,140)],text:'공격 100~140\n광역 가중치 2\n파쇄',flavor:''},
-  h_pull:{name:'끌어당기기',hammer:1,cost:1,type:'skill',rar:'adv',text:'대상 남은 거리 -2',flavor:''},
-  h_crush:{name:'분쇄',hammer:1,cost:3,type:'atk',rar:'uncommon',d:[A(280,380)],text:'공격 280~380\n골절 대상이면 깨짐 1단계',flavor:''},
-  h_wall:{name:'성벽 부수기',hammer:1,cost:3,type:'atk',rar:'uncommon',shatter:1,d:[A(300,420)],text:'공격 300~420\n파쇄\n깨뜨린 방어도 100마다 대상 골절 1턴',flavor:''},
-  h_sound:{name:'부서지는 소리',hammer:1,cost:2,type:'atk',rar:'uncommon',d:[A(120,160)],xFn:C=>1+Math.min(.75,.15*(C.fracN||0)),text:'공격 120~160\n이번 전투에서 골절을 건 횟수마다 위력 +15%, 최대 +75%',flavor:''},
-  /* 둔기 숙련도 자세 */
-  hm_spin:{name:'회전 견제',hammer:1,cost:1,type:'atk',rar:'mastery',d:[A(90,130)],text:'공격 90~130\n빗나가면 대상 남은 거리 -1',flavor:''},
-  hm_lift:{name:'들어 올리기',hammer:1,cost:1,type:'atk',rar:'mastery',d:[A(100,140)],text:'공격 100~140',flavor:''},
-  hm_throw:{name:'던져 찍기',hammer:1,cost:1,type:'atk',rar:'mastery',throwAny:1,d:[A(90,130)],text:'공격 90~130\n거리와 상관없이 공격\n턴당 사용 횟수 = 가진 망치 수',flavor:''},
-  hm_drop:{name:'내려부수기',hammer:1,cost:2,type:'atk',rar:'mastery',d:[A(200,260)],text:'공격 200~260',flavor:''},
-  /* 둔기 합성 */
-  hf_spin:{name:'진회전',hammer:1,cost:4,type:'atk',rar:'mastery',d:[A(300,420)],text:'공격 300~420\n광역 가중치 3\n다음 턴부터 회전률',flavor:''},
-  hf_big:{name:'대강타',hammer:1,cost:3,type:'atk',rar:'mastery',d:[A(320,450)],text:'공격 320~450\n다음 턴부터 연쇄골절',flavor:''},
-  hf_inert:{name:'관성 연타',hammer:1,cost:3,type:'atk',rar:'mastery',d:[A(60,90),A(60,90),A(60,90),A(60,90)],text:'공격 60~90 ×4\n다음 턴부터 관성의 법칙',flavor:''},
-  hf_heavy:{name:'천근추',hammer:1,cost:4,type:'atk',rar:'mastery',d:[A(400,560)],text:'공격 400~560\n다음 턴부터 천근',flavor:''}
-});
+/* 둔기 카드 정의는 02-cards.js (카드 목록 순서대로) */
 /* 망치 돌리기 · 뼈와 살의 해체학도 둔기 카드 */
 CARDS.e_spin.hammer=1;CARDS.e_anat.hammer=1;
-Object.assign(CARD_PRICE,{h_hit:45,h_break:70,h_bone:55,h_shield:65,h_strike:170,h_double:180,h_pierce:190,h_sweep:190,h_pull:150,h_crush:320,h_wall:340,h_sound:300});
+/* V2.43.98.33 임시 등급 확정 — 일반 70 · 고급 160 */
+Object.assign(CARD_PRICE,{c_est:160,c_stance:160,n_weak:70,n_tear:70,n_force:160,e_curse:70,e_admon:70,e_excom:160,e_charge:160,e_shatter:160,e_crush:160,e_bash:160,e_rend:70,e_spin:70,tidy:70,sp_butt:70,sp_counter:160,h_hit:45,h_break:70,h_bone:55,h_shield:65,h_strike:170,h_double:180,h_pierce:190,h_sweep:190,h_pull:150,h_crush:320,h_wall:340,h_sound:300});
 /* 카드 등급 고급 (일반과 희귀 사이) */
-CARD_GRADE.adv='adv';GRADE.adv='고급';GRADE_RANK.adv=1.5;TMP_PRICE.adv=160;
+CARD_GRADE.adv='adv';GRADE.adv='고급';GRADE_RANK.adv=1.5;
 const HM_FUSE=new Set(['hf_spin','hf_big','hf_inert','hf_heavy']);
 
 /* ---------- 무기 ---------- */

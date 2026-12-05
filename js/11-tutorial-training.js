@@ -109,7 +109,7 @@ function tbUnaim(){document.querySelectorAll('#hand .card.dragging').forEach(el=
 const tbClose=()=>{closeModal();stSheet(null)};
 /* 튜토리얼 전용 주인공·적 */
 function tbHero(){const r={mode:'human',act:1,fate:'pick',diff:'easy',lvl:1,exp:0,base1:400,hp:400,maxHp:400,atk:10,def:10,talentBonus:0,acc:70,eva:50,traits:[],talent:0,
-  gold:0,deck:[],store:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],dome:0,kills:0,turns:0,at:null,eatHp:0,weapon:'none',ults:[],tutB:true};
+  gold:0,deck:[],store:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],dome:0,kills:0,turns:0,at:null,weapon:'none',ults:[],tutB:true};
   for(const[id,n]of[['slash',4],['gap',2],['guard',2],['breath',1],['c_stance',1]])for(let i=0;i<n;i++)r.deck.push({uid:UID++,id});ensureGear(r);return r}
 const tbDmg=(v,tr)=>formula(v,0,10,tr||[],10).fin;
 function tbFoe(n){const E=makeEnemy('priest');Object.assign(E,{traits:[],lv:1,atk:10,def:10,acc:70,eva:50,tut:true,block:0,dmgMul:1,revenge:0});
@@ -212,7 +212,7 @@ function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.
   $('#trGo').onclick=()=>{if(!trN())return toast('훈련장','카드를 한 장 이상 넣어야 한다');closeModal();trStart()}}
 function trFoe(k){if(k==='dummy'){const E=makeEnemy('priest');Object.assign(E,{name:'허수아비',sub:'',traits:[],noAct:true,dummy:true,maxHp:5000,hp:5000,block:0});return E}const E=makeEnemy(k);E.hp=E.maxHp;return E}
 function trStart(fk,then){const T=trState(),r=tbHero();delete r.tutB;r.train=true;r.tInf=T.inf;r.tFree=T.free;r.weapon=T.wpn||'n_dagger';r.deck=[];
-  for(const[id,v]of Object.entries(T.deck))for(let i=0;i<v;i++)r.deck.push({uid:UID++,id});
+  for(const[id,v]of Object.entries(T.deck))if(CARDS[id])for(let i=0;i<v;i++)r.deck.push({uid:UID++,id});
   let hp=r.hp;Object.defineProperty(r,'hp',{enumerable:true,configurable:true,get(){return hp},set(v){if(v<1){v=r.maxHp;setTimeout(()=>{if(S.C&&!S.C.over){fxAt('player','회복','heal');toast('훈련장','쓰러지지 않는다 · 체력 회복')}},0)}hp=v}});
   if(!r.deck.length)for(const[id,v]of START_DECK)for(let i=0;i<v;i++)r.deck.push({uid:UID++,id});
   S.run=r;const E=trFoe(fk||T.foe);r.at={kind:'combat',enemy:E};transition(()=>{startCombat(E);trFxBtn();if(then)trWhenReady(then)})}
@@ -330,8 +330,6 @@ function openCard(id){
    다인슬레이프 소유 시: 착용자의 HP가 최대 HP의 1% 미만이 되면 화면이 빨갛게 물들며 파육음이 들리고 게임 오버
    일반인(플레이어): 성직자에게 죽으면 '정화되었다', '제물로 바쳐졌다' 중 하나가 무작위로 뜸, 그 외의 적에게 죽으면 기본 게임 오버 화면 */
 const CLERIC_DEATH=['정화되었다','제물로 바쳐졌다'];
-const dainDying=(hp,max)=>hp<max*.01;
-function dainCheck(){const r=S.run,C=S.C;if(!r||!C||C.over||C.dead||r.mode!=='dain')return false;if(dainDying(r.hp,r.maxHp)){gameOver();return true}return false}
 function redout(){const el=$('#redout');el.className='';void el.offsetWidth;el.className=REDUCED?'stay':'on';sfx('gore',1,true)}
 function gameOver(){
   const C=S.C;if(C&&C.dead)return;
@@ -340,16 +338,15 @@ function gameOver(){
   if(C&&C.atInfo&&C.atInfo.spar&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();toast('대련','졌다 — 체력 1로 대련장을 나왔다');r.at=null;r.next=null;save();return showMap()}
   if(C&&C.atInfo&&C.atInfo.evb){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();toast('패배','체력 1로 쫓겨났다');r.at=null;r.next=null;save();return showMap()}
  if(C){C.dead=true;C.over=true}S.busy=false;deathSave();
-  const r=S.run,dain=r.mode==='dain',killer=C&&C.E?C.E.key:null;
-  const title=dain?'쓰러졌다':killer==='priest'?pick(CLERIC_DEATH):'쓰러졌다';
-  if(dain)redout();
+  const r=S.run,killer=C&&C.E?C.E.key:null;
+  const title=killer==='priest'?pick(CLERIC_DEATH):'쓰러졌다';
   if(r.next)r.next=null;
   setTimeout(()=>{hideCombatUI();S.screen='over';renderTop();
     const sc=openScreen('',{dim:true});
-    sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div class="psub">세계수 등반${dain?' · 다인모드':''}</div><div class="ptitle">${title}</div>
-      <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.act===2?`2장 · ${r.floor||0}막`:`${r.floor} / ${ROWS}`}</b></div><div><span>처치</span><b>${r.kills}</b></div><div><span>${r.mode==='dain'?'다인모드':'레벨'}</span><b>${r.mode==='dain'?`공 ${r.atk} · 방 ${r.def}`:r.lvl}</b></div></div>
+    sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div class="psub">세계수 등반</div><div class="ptitle">${title}</div>
+      <div class="lines" style="min-width:min(420px,100%)"><div><span>도달한 막</span><b>${r.act===2?`2장 · ${r.floor||0}막`:`${r.floor} / ${ROWS}`}</b></div><div><span>처치</span><b>${r.kills}</b></div><div><span>레벨</span><b>${r.lvl}</b></div></div>
       ${deathBtns()}</div>`;
-    deathBind();},REDUCED?100:dain?1900:700);
+    deathBind();},REDUCED?100:700);
 }
 function showVictory(gold,lines,loot){
   S.screen='victory';renderTop();

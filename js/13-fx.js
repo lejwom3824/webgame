@@ -245,13 +245,12 @@ const WORLD=['세계수는 꼭대기부터 촛불처럼 타들어 가고 있다.
   '멸망과 리셋. 어울리지 않는 두 단어가 붙어 있었다.','모든 존재는 자신이 무엇을 박탈당했는지도 모른 채, 결핍에 조종당했다.','신들의 이름에, 하나둘 마침표가 찍혔다.','수르트의 검은 신들의 무기 모습을 흉내 냈다.','라그나로크는 끝나야 했다. 세계수가 불타는 것 말고는, 아무것도 끝나지 않았다.','— 드워프님들은 언제 돌아오시냐고.',
   '헬헤임은 유일하게 세계수에서 떨어져 나온 열매다.','하늘에서 떨어지는 마실 수 있는 액체는 \'비\'다.','니다벨리르에서 돈이 없다며 약한 소리를 하면, 아랫지형으로 보내 버리라는 농담이 있다.'];
 /* 다인을 골랐을 때만 로딩 화면에 확률적으로 (V31.17.5) */
-const DAIN_WORLD=['세상에서 가장 많이 거인을 죽인 자는, 끝내 스스로를 먹어치웠다.'];
 let veilT=0;
 let veilTok=0;
 function transition(fn){
   if(!SET.tips||REDUCED){fn();return}
-  const dn=(S.run&&S.run.mode==='dain'&&!['title','modes'].includes(S.screen)),dw=dn&&rnd()<.25,isW=dw||rnd()<.3;
-  const v=$('#veil'),line=dw?pick(DAIN_WORLD):isW?pick(WORLD):pick(TIPS),tok=++veilTok;
+  const isW=rnd()<.3;
+  const v=$('#veil'),line=isW?pick(WORLD):pick(TIPS),tok=++veilTok;
   v.querySelector('.vlbl').textContent=isW?'':'팁';v.querySelector('.vtip').textContent=line;v.classList.toggle('world',isW);
   v.hidden=false;v.classList.remove('in');void v.offsetWidth;v.classList.add('in');
   let ran=false,done=false;clearTimeout(veilT);
@@ -268,5 +267,3 @@ function confirmBox(title,text,okLabel,onOk){
 
 function cardName(id,inst){const rd=inst&&S.C&&S.screen==='combat'&&S.C.redef&&S.C.redef[inst.uid];return (rd&&rd.name||(inst&&inst.nick)||CARDS[id].name)}
 
-/* 신화 빌드 덱 (문서 장수) */
-const MYTH_DECK={odin:[['o_mark',3],['o_pierce',3],['o_mimir',2],['o_recall',1],['o_shatter',1]],thor:[['t_swing',3],['t_throw',1],['t_hunt',3],['t_bolt',2],['t_thunder',1]],surt:[['s_ignite',2],['s_burn',2],['s_chase',2],['s_strike',2],['s_ragnarok',1]]};

@@ -53,7 +53,7 @@ function wlLoad(id,k){const x=k?wlGet(WL_M(id,k)):wlGet(WL_A(id));if(!x)return;c
   if(k){if(x.pre)wlPut(WL_P(id),{t:x.t,data:x.pre},true);else if(!x.data.at)wlPut(WL_P(id),{t:x.t,data:x.data},true)}
   const d=JSON.parse(JSON.stringify(x.data));d.rid=id;S.runDead=null;S.run=migrateRun(d);syncUID();transition(resumeAt)}
 function slotDesc(x){const d=x.data||{};
-  return{n:'세계수 등반',s:`${(CDIFF[d.diff]||CDIFF.easy).n} · ${d.act===2?`2장 니다벨리르 · ${d.floor||0}막`:`1장 · ${d.floor||0} / ${ROWS}막`} · ${d.mode==='dain'?'다인모드':`Lv ${d.lvl||1}`}`}}
+  return{n:'세계수 등반',s:`${(CDIFF[d.diff]||CDIFF.easy).n} · ${d.act===2?`2장 니다벨리르 · ${d.floor||0}막`:`1장 · ${d.floor||0} / ${ROWS}막`} · Lv ${d.lvl||1}`}}
 function slotTime(t){if(!t)return'';const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`}
 /* 새로 시작 — 빈 세계선이 있으면 바로, 10개가 다 찼으면 세계선 삭제로 비운 뒤 시작 */
 function slotStart(go){if(wlCount()<WL_MAX)return go();openSlots('over',null,go)}

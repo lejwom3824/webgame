@@ -38,8 +38,8 @@ function startCombat(E0){try{ultReset()}catch(e){}
   const foeList=Array.isArray(E0)?E0:[typeof E0==='string'?makeEnemy(E0):E0];
   const C={E:foeList[0],foes:foeList,draw,hand:[],disc:[],exh:[],powers:[],
     energy:0,maxE:3,drawN:5,nextEnergy:0,block:0,evaB:0,pWeak:0,pVuln:0,pEl:0,pBurn:0,temper:0,discount:false,
-    pend:[],eat:0,healAcc:0,seal:{},brand:[],turn:0,mk:{lv:0,setT:-9,expT:-9,hitT:-9,lock:-9},fracS:-9,fracEnd:-9,pWkF:0,phase:'player',over:false,select:null,recoil:0,hold:false,ashBonus:0,
-    blockDebt:pt('blockDebt')?5:0,yu:0,yuT:0,freshN:0,sameN:0,noHurtN:0,lastCid:null,hurtR:false,bashPend:0,bashNow:0,hitsTurn:0,log:[],
+    pend:[],seal:{},brand:[],turn:0,mk:{lv:0,setT:-9,expT:-9,hitT:-9,lock:-9},fracS:-9,fracEnd:-9,pWkF:0,phase:'player',over:false,select:null,recoil:0,hold:false,ashBonus:0,
+    blockDebt:pt('blockDebt')?5:0,freshN:0,sameN:0,noHurtN:0,lastCid:null,hurtR:false,bashPend:0,bashNow:0,hitsTurn:0,log:[],
     evaMod:(r.next&&r.next.eva)||0,costMod:(r.next&&r.next.cost)||0,cost1:(r.next&&r.next.cost1)||0};
   if(C.E.tut){C.E.intent=null}
   for(const f of C.foes){if(f.apMax==null){f.apMax=f.boss?10:f.tier==='elite'?6:5}f.ap=f.apMax;f.early=false}
@@ -100,8 +100,6 @@ const leechOn=()=>pt('leech')&&S.run.hp<=S.run.maxHp*.5;
 const trMul=()=>1;
 /* 특성으로 오르는 공격 위력 — 새로운/똑같은 카드 중첩, 아픈건 싫어서, 선택과 집중, 실드로 패기 */
 const trPow=()=>{const C=S.C;if(!C)return 0;return((C.freshN||0)+(C.sameN||0)+(C.noHurtN||0))*2+(C.focusT===C.turn?(C.focusP||0):0)+(C.bashNow||0)+(C.stopNow||0)+(C.climaxNow||0)};
-const berserk=()=>S.run.mode==='dain'&&S.run.hp<=S.run.maxHp*.25;
-/* 다인 육참골단: 방어레벨(장비 포함)이 전부 공격레벨로 */
 /* V2.33.65.16: 무기 — 노르드교 조잡한 단검 (모든 데미지 흡혈 +5% · 공격레벨 +2 · 무기 특수 효과 표식 · 노르드교 전용 카드) */
 /* V2.43.97.32 무기 — 조잡한 일반 · 가공된 고급 · 멋들어진 희귀 (검·창·망치 공통) · 무기 피해 = 공격 주사위마다 더하는 고정 추가 데미지 (공격레벨과 별개)
    노르드교 무기 = 같은 단계 수치 + 표식 + 노르드교 전용 카드 */
@@ -129,9 +127,8 @@ const hammerOn=()=>!!(S.run&&WCLS[S.run.weapon]==='둔기'),nordW=()=>!!(S.run&&
 function wpnOk(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||!CARDS[id])return true;const w=r.weapon,cls=WCLS[w];if(!cls)return true;
   if(MS_IDS.has(id)&&cls!=='검')return false;if(SP_IDS.has(id)&&cls!=='창')return false;if(CARDS[id].hammer&&cls!=='둔기')return false;if(NORD_IDS.has(id)&&!NORD_W.has(w))return false;const a=CARD_WPN[id];return!a||a.includes(cls)}
 const dagger=()=>!!(S.run&&S.run.mode==='human'&&S.run.weapon==='n_dagger');
-const pAtk=()=>S.run.atk+gs('atk')+wpnAtk()+(S.run.mode==='dain'?S.run.def+gs('def'):0),pDef=()=>S.run.mode==='dain'?0:S.run.def+gs('def');
-/* 다인모드는 방어레벨이 공격레벨로 넘어가 0 — 레벨 비율의 분모는 넘기기 전 방어레벨로 씀 */
-const pDefR=()=>S.run.mode==='dain'?Math.max(1,S.run.def+gs('def')):pDef();
+const pAtk=()=>S.run.atk+gs('atk')+wpnAtk(),pDef=()=>S.run.def+gs('def');
+const pDefR=()=>pDef();
 const pAcc=()=>S.run.acc+wpnAcc()+(pt('accUp')?10:0)-(pt('accDown')?10:0)+gs('acc');
 const pEva=()=>S.run.eva+(pt('evaUp')?10:0)-(pt('evaDown')?10:0)+gs('eva')+(S.C&&S.screen==='combat'?S.C.evaB+(S.C.evaMod||0)-(S.C.evaMinus||0)-5*(S.C.rot||0):0);
 function rollDie(d,player){
@@ -154,9 +151,6 @@ function pTraits(o={}){
   if(pt('smite'))t.push({n:'파괴력',v:.25});if(pt('dmgDown'))t.push({n:'데미지 감소',v:-.2});if(pt('pacifist'))t.push({n:'평화주의자',v:-.5});if(leechOn())t.push({n:'광전사',v:.1});
   if(o.wb)t.push({n:`가중치 ${o.wb}`,v:+(.1*o.wb).toFixed(2)});
   if(o.card&&!o.wArea&&pasOn('ilgyeok'))t.push({n:'일격필살',v:.3});
-  if(berserk())t.push({n:'광전사-강화',v:.5});
-  if(C.yu)t.push({n:'유희',v:+(.2*C.yu).toFixed(2)});
-  if(o.giant)t.push({n:'거인 베기',v:.5});
   return t;
 }
 function eTraits(){
@@ -206,12 +200,10 @@ async function startPlayerTurn(){
   /* 코스트·드로우 증가는 전투 안에서만 — 전투가 끝나면 기본값으로 */
   r.turns=(r.turns||0)+1;const gr=growth(C.turn);C.maxE=gr.e;C.drawN=gr.d;if(pt('light')&&r.deck.length<=10)C.drawN++;
   if(pt('proud'))C.maxE++;if(pt('dull'))C.maxE=Math.max(0,C.maxE-1);if(pt('keepUp'))C.drawN++;if(pt('lagBehind'))C.drawN--;if(pt('unready')&&C.turn===1)C.drawN-=2;if(C.drawPen){C.drawN-=C.drawPen;clog(`다음 턴 드로우 -${C.drawPen}`);C.drawPen=0}C.drawN=Math.max(0,C.drawN);
-  C.cardsT=0;C.distT=[];C.pickyT=false;C.atkT=false;C.defT=false;C.improT=false;C.firstAtkT=false;C.lastCost=null;C.stopArm=C.stopNext||0;C.stopNext=0;if(r.mode==='odin'){C.maxE+=2;C.drawN+=3}/* 올파더 */
+  C.cardsT=0;C.distT=[];C.pickyT=false;C.atkT=false;C.defT=false;C.improT=false;C.firstAtkT=false;C.lastCost=null;C.stopArm=C.stopNext||0;C.stopNext=0;
   clog(`${C.turn}턴 · 불씨 ${C.maxE} · 드로우 ${C.drawN}`,'h');markTick();pMarkTick();C.parryN=0;
   C.ultDark=null;for(const f of liveFoes()){f.ultArmed=null;foeRefill(f);if(!f.noAct)clog(`${f.name} · 불씨 ${f.c} / ${f.cMax} · 남은 거리 ${f.apMax}`,'h')}
   a2TurnStart();
-  if(r.mode==='dain'){const loss=Math.floor(r.hp*.1);if(loss>0){r.hp-=loss;fxAt('player',`허기 -${loss}`,'self');clog(`허기: 체력 10% 소모 -${loss}`)}}
-  if(C.yu){C.yuT++;if(C.yuT>=2){C.yuT=0;C.yu--}}
   {const gb=gs('blockTurn')+(C.turn===1?gs('block0')+gs('blockFirst'):0);if(gb>0&&!noBlk()){C.block+=gb;clog(`장비 방어도 +${gb} (현재 ${C.block})`);fxAt('player',`+${gb} 방어도`,'block')}}
   if(C.lockDisc&&C.lockDisc.length){C.disc.push(...C.lockDisc.filter(x=>x.t<=C.turn).map(x=>x.c));C.lockDisc=C.lockDisc.filter(x=>x.t>C.turn)}
   C.energy=Math.max(0,C.maxE+C.nextEnergy+(C.costMod||0)+(C.turn===1?(C.cost1||0)+gs('cost1'):0)+a2EnergyMod());C.nextEnergy=0;
@@ -245,7 +237,7 @@ async function resolvePending(){
     if(p==='burn'&&C.hand.length){const c=pick(C.hand);C.hand.splice(C.hand.indexOf(c),1);C.exh.push(c);toast('백색의 불꽃',`「${CARDS[c.id].name}」이(가) 타 버렸다`)}
     if(p==='steal'){
       const pool=C.hand.filter(c=>!CARDS[c.id].unplayable);
-      if(pool.length){const cost=c=>CARDS[c.id].cost??Math.round((CARDS[c.id].hpCost||0)/5);
+      if(pool.length){const cost=c=>CARDS[c.id].cost||0;
         pool.sort((a,b)=>cost(b)-cost(a));const c=pool[0];C.hand.splice(C.hand.indexOf(c),1);C.stolen=(C.stolen||[]);C.stolen.push(c);
         toast('검날 떼어내기',`「${CARDS[c.id].name}」을(를) 빼앗아 휘둘렀다`);renderCombat();await wait(300);await enemyUseCard(c.id);}
     }
@@ -268,13 +260,6 @@ function costOf(c){
   if(d.unplayable)return{none:true};
   if(d.unplayable)return{hp:0,pct:0};
   const lt=0,up=0;
-  if(r.mode==='dain'){
-    let pct=d.hpCost!=null?d.hpCost:(d.cost||0)*TUNE.humanHpCostPerCost;
-    pct=Math.max(0,pct-lt*TUNE.humanHpCostPerCost)+up*TUNE.humanHpCostPerCost;
-    if(C&&C.discount)pct=Math.max(0,pct-TUNE.humanHpCostPerCost);
-    if(r.hp<=r.maxHp*.05&&pct>0)pct=1;
-    return{hp:Math.ceil(r.maxHp*pct/100),pct,down:C&&C.discount};
-  }
   let e=Math.max(0,(c.id==='f_yeon'&&C?1+C.hand.filter(x=>x!==c).length:(d.cost||0))-lt)+up;if(C&&C.discount)e=Math.max(0,e-1);if(C&&C.talkDisc)e=Math.max(0,e-1);if(c.free)e=0;
   return{e,down:(C&&C.discount&&d.cost>0)||lt>0};
 }
@@ -296,8 +281,6 @@ function canPlay(c){
   if(c.id==='sp_counter'&&!(C.E&&C.E.apMax>0&&C.E.ap===1))return'대상 남은 거리가 1일 때 사용할 수 있습니다';
   if(c.id==='e_anat'&&!(C.E&&C.E.apActN>0))return'상대가 행동 포인트 소모로 한 번 이상 행동해야 사용할 수 있습니다';
   if(c.id==='u_purge'&&(C.pPurge||0)<3)return`아직 쓸 수 없다 · ${Math.min(3,C.pPurge||0)}/3`;
-  if(c.id==='t_recall'&&!C.thrown)return'묠니르를 던진 뒤에만 쓸 수 있습니다';
-  if(c.id==='d_crumble'&&r.hp>r.maxHp*.25)return'체력이 25% 이하일 때만 사용할 수 있습니다';
   if(c.id==='w_s5'&&(C.pSteam||0)<20)return'증기가 20 미만이면 사용할 수 없습니다';
   }
   const k=costOf(c);
@@ -310,8 +293,8 @@ function removeHandEl(uid){const el=stackOf(uid);if(!el)return;el._uids=el._uids
 function cardStrikeOpts(c){
   const C=S.C,E=C.E,r=S.run,d=CARDS[c.id];
   const flat=C.temper*25+(d.type==='atk'?(C.ashBonus||0):0)+(d.flatFn?d.flatFn(C,E):0)+(d.type==='atk'&&C.lateDmg?C.lateDmg*5*C.turn:0)
-    +(c.id==='d_cannibal'?Math.floor(Math.max(0,E.hp)*.1):0)+(c.id==='d_hungry'?C.eat*5:0)+(d.type==='atk'?gs('flat')+((r.flags.actF&&r.flags.actF.atkFlat)||0):0)+(C.sat?Math.round(E.maxHp*.02*C.sat):0)+(d.type==='atk'?wpnDmg():0);
-  return{flat,atk:pAtk(),pierce:!!d.pierce||r.mode==='odin',leech:false,x:(1+.1*(C.rot||0))*((c.id==='hook'&&C.blockGot)?2:1)*(d.xFn?d.xFn(C,E):1)*(gs('dmg2')?2:1),giant:c.id==='d_giant'&&E.hp>r.hp,scale:1};
+    +(d.type==='atk'?gs('flat')+((r.flags.actF&&r.flags.actF.atkFlat)||0):0)+(C.sat?Math.round(E.maxHp*.02*C.sat):0)+(d.type==='atk'?wpnDmg():0);
+  return{flat,atk:pAtk(),pierce:!!d.pierce,leech:false,x:(1+.1*(C.rot||0))*((c.id==='hook'&&C.blockGot)?2:1)*(d.xFn?d.xFn(C,E):1)*(gs('dmg2')?2:1),scale:1};
 }
 /* 카드 사용 중 오류가 나도 조작이 멈추지 않게 (S.busy가 남아 드로우·턴 종료가 막히는 것 방지) */
 async function playCard(uid){const c0=S.C&&S.C.hand.find(x=>x.uid===uid);if(S.tb&&c0){const st=tbStep();if(st&&st.m==='play')S.tb.lock=true}try{return await playCardRaw(uid)}catch(e){console.error(e);clog('오류: '+e.message,'e');toast('오류',e.message)}finally{S.busy=false;if(S.C)S.C.hamSelf=false;if(S.C&&!S.C.over)renderCombat();if(c0&&S.C&&!S.C.hand.includes(c0))setTimeout(()=>tbEv('played',c0.id),60)}}
@@ -366,13 +349,11 @@ async function playCardRaw(uid,o={}){
   const ultFx=U&&d.rar==='ult'&&!nul;if(ultFx)await ultDash(c.id);
   /* V2.39.85.24 치명타: 모든 공격 카드, 적중한 공격마다 굴림 — 치명타 관련 카드 명중률 ÷ 3, 그 밖 ÷ 10, ×1.5 */
   C.critAny=false;const critCard=!!d.crit;C.fxTot=dice.filter(x=>x.t==='atk').length;
-  const onHit=c.id==='d_glutton'?(l=>heal(l*.3)):c.id==='d_cannibal'?(()=>{C.eat++;fxAt('enemy','섭취','info')}):null;
   for(const x of dice){
     if(C.over)break;
     if(x.t==='atk'){hadAtk=true;const W=weightTargets(c),wArea=!!cardWeight(c),aR=W.area&&!masterOn()?rollDie(x,true):null;let aN=0;for(const f of W.tg){if(C.over)break;if(!alive(f))continue;const prev=C.E;C.E=f;const aQ=W.area&&aN++>0;
-        const oh=l=>{if(onHit)onHit(l);if(r.mode==='thor'&&c.id!=='t_recall'&&alive(f))f.el+=c.id==='t_throw'?2:1;if(c.id==='o_mark'&&alive(f)){f.mark=Math.min(10,(f.mark||0)+1);fxAt('enemy',`궁니르-명중 ${f.mark}`,'info')}};
-        if(await pStrike(x,{...so,card:true,wArea,critForce:!!C.firstNow,critAdd:C.firstNow||0,critP:C.critP||0,scale:(so.scale||1)*(x.sc||1)*(storm?2:1),critCard,label:W.area?`${x.lb||'공격'} · 광역 ${W.tg.length}명`:x.lb,r0:aR,quick:aQ,onHit:oh,wb:W.wb,nul,sure:!!d.sure||!!(d.sureFn&&d.sureFn(C,f)),shatter:!!d.shatter,shPass:!!d.shPass,accAdd:(d.acc||0)+shinAcc+(C.accNow||0)})){hitAny=true;if(U&&d.apPush&&alive(f)&&!f.noAct&&f.apMax>0){const a0=f.ap;f.ap=Math.min(f.apMax,f.ap+d.apPush);if(f.ap>a0){clog(`${f.name}: 남은 거리 +${f.ap-a0}`);renderCombat()}}}
-        if(f.dead||f.hp<=0){ctx.killed=true;if(gs('killEat')&&!C.over)foodGain(null,gs('killEat'),true);if(r.mode==='thor'){C.yu=Math.min(5,C.yu+1);toast('전투 중독','유희 +1')}}
+        if(await pStrike(x,{...so,card:true,wArea,critForce:!!C.firstNow,critAdd:C.firstNow||0,critP:C.critP||0,scale:(so.scale||1)*(x.sc||1)*(storm?2:1),critCard,label:W.area?`${x.lb||'공격'} · 광역 ${W.tg.length}명`:x.lb,r0:aR,quick:aQ,wb:W.wb,nul,sure:!!d.sure||!!(d.sureFn&&d.sureFn(C,f)),shatter:!!d.shatter,shPass:!!d.shPass,accAdd:(d.acc||0)+shinAcc+(C.accNow||0)})){hitAny=true;if(U&&d.apPush&&alive(f)&&!f.noAct&&f.apMax>0){const a0=f.ap;f.ap=Math.min(f.apMax,f.ap+d.apPush);if(f.ap>a0){clog(`${f.name}: 남은 거리 +${f.ap-a0}`);renderCombat()}}}
+        if(f.dead||f.hp<=0){ctx.killed=true;if(gs('killEat')&&!C.over)foodGain(null,gs('killEat'),true);}
         if(!C.over&&alive(prev))C.E=prev}}
     else if(x.t==='def')gained+=gainBlock(Math.round((nul?0:(d.defFn?d.defFn(C,rollDie(x)):rollDie(x)))*(dblOn?2:1)*(learnOn?1.5:1)),0,'방어 주사위');
     else{const v=nul?0:rollDie(x),add=Math.min(v,Math.max(0,EVA_DICE_CAP-C.evaB));C.evaB+=add;
@@ -546,7 +527,6 @@ async function pStrike(die,o={}){
   if(gs('coolHit'))a2Hit('cool',1);
   if(gs('drawHit')&&rnd()<.25)drawN(1);
   if(gs('frostCrack')&&(E.frozen||E.frozeSkip)){E.crack=Math.min(3,(E.crack||0)+1);E.crackT=C.turn}
-  if(r.mode==='dain'&&f.fin>0)heal(f.fin*.25);
   if(o.onHit)o.onHit(loss);
   if(pt('elOn')){E.el+=3}
   if(E.frozen||E.frozeSkip){E.crack=Math.min(3,(E.crack||0)+2);E.crackT=C.turn;fxAt('enemy',`깨짐 ${E.crack}단계`,'info')}
@@ -587,10 +567,9 @@ function fixedDmg(n,label,trueD){
   fxAt('enemy',`${label} ${l}`,'info');if(l>0){const o=L[S.orient];sparks(o.ex,o.efeet-o.eh*.55,8);sfx('hit',.7)}hitEnemyAnim(false);renderCombat();checkEnemy();
 }
 function heal(n){
-  const r=S.run,C=S.C;if(C&&C.foes&&r.maxHp<1)return;let a=Math.round(n*(berserk()?1.5:1)*(pt('healDown')?.75:1)*(1+gs('healPct')/100));
+  const r=S.run,C=S.C;if(C&&C.foes&&r.maxHp<1)return;let a=Math.round(n*(1)*(pt('healDown')?.75:1)*(1+gs('healPct')/100));
   const act=Math.min(r.maxHp-r.hp,a);if(act<=0)return;
   r.hp+=act;fxAt('player',`+${act}`,'heal');
-  if(r.mode==='dain'&&C){C.healAcc+=act;const step=r.maxHp*.1;let d=0;while(C.healAcc>=step){C.healAcc-=step;d++}if(d){drawN(d);fxAt('player',`포식 드로우 +${d}`,'info')}}
 }
 function checkEnemy(){
   const C=S.C,E=C.E;if(C.over)return true;
@@ -606,22 +585,21 @@ async function endTurn(){
   clog('턴 종료','h');tutEvent('end');
   inertiaEnd();
   if(E&&(E.boss||E.key==='clerk')&&E.pendPhase)await bossPhaseCut();
-  if(eqW('st_b')&&C.energy>0&&r.mode!=='dain'){C.steinBlock=C.energy*3;clog(`스타인러 공방: 남은 불씨 ${C.energy} → 다음 턴 방어 ${C.steinBlock}`)}
+  if(eqW('st_b')&&C.energy>0){C.steinBlock=C.energy*3;clog(`스타인러 공방: 남은 불씨 ${C.energy} → 다음 턴 방어 ${C.steinBlock}`)}
   if(pt('empty')&&!C.hand.length){C.nextEnergy+=1;clog(`${PTRAIT.empty.n}: 다음 턴 불씨 +1`)}
   if(pt('emptyFear')&&!C.hand.length){C.drawPen=(C.drawPen||0)+1;clog(`${PTRAIT.emptyFear.n}: 다음 턴 드로우 -1`)}
-  if(pt('stopHere')&&C.energy>=1&&r.mode!=='dain'){C.stopNext=1;clog(`${PTRAIT.stopHere.n}: 다음 턴 첫 공격 카드 공격 위력 +20`)}
+  if(pt('stopHere')&&C.energy>=1){C.stopNext=1;clog(`${PTRAIT.stopHere.n}: 다음 턴 첫 공격 카드 공격 위력 +20`)}
   const keepF=x=>!!CARDS[x.id].keep;
   const kept=C.hand.filter(keepF);C.disc.push(...C.hand.filter(x=>!keepF(x)));C.hand=kept;
   buffBreak('player');C.pWeak=0;C.pVuln=0;C.pStr=0;C.pWkF=0;
   for(const k in C.seal){C.seal[k]--;if(C.seal[k]<=0)delete C.seal[k]}
-  C.yuGot=false;
   renderCombat();
   // 전격·소각: 턴이 종료될 때 수치만큼 고정 피해
   for(const f of liveFoes()){if(C.over)break;C.E=f;if(f.el>0){const n=f.el;f.el=0;fixedDmg(n,'전격')}if(!C.over&&alive(f)&&f.burn>0){const n=f.burn;f.burn=Math.max(0,f.burn-5);fixedDmg(n,'소각')}}
   if(!C.over&&!alive(C.E))C.E=liveFoes()[0]||C.E;
   if(C.over){S.busy=false;return}
   for(const[k,lb]of[['pEl','전격'],['pBurn','소각']]){const n0=C[k];if(!n0)continue;
-    let n=eqW('kr_a')?Math.round(n0*.7):n0;if(k==='pEl'&&r.mode==='thor')n=0;if(eq('shell')&&n<5){clog(`막의 껍질: ${lb} ${n} 튕겨냄`);n=0}
+    let n=eqW('kr_a')?Math.round(n0*.7):n0;if(eq('shell')&&n<5){clog(`막의 껍질: ${lb} ${n} 튕겨냄`);n=0}
     const b=Math.min(C.block,n);C.block-=b;r.hp-=n-b;fxAt('player',`${lb} -${n-b}`,'self');clog(`자신의 ${lb} ${n} (고정 피해)${b?` · 방어도 ${b} 흡수`:''} → 피해 ${n-b}`);
     C[k]=k==='pEl'?0:Math.max(0,n-5)}
   renderCombat();
@@ -944,12 +922,6 @@ function winCombatGo(res){
   if((r.act||1)===1&&killed.some(f=>(f.key==='priest'||f.key==='burner')&&!f.tut)&&!r.flags.heresy){r.flags.heresy=1;lines.push(['이단 표식','노른교 신자를 무력화했다'])}
   for(const E of killed){
     r.kills++;if(E.key==='cadet')r.flags.cadetGone=1;
-    if(r.mode==='dain'){
-      /* 섭취: 체력·공방렙 1/3 (V30.15.5 상한 없음) */
-      const h=Math.round(E.maxHp/3),over=0;
-      const a=Math.round(E.atk/3)+Math.floor(over/10),d=Math.round(E.def/3)+Math.floor(over/10);
-      const na=r.atk+a+d,nd=0;r.eatHp=(r.eatHp||0)+h;/* 육참골단: 섭취한 방어레벨도 공격레벨로 */
-      lines.push([`섭취 · ${E.name}`,`최대 체력 +${h}${over?` (상한 · 초과 ${over})`:''}, 공격레벨 +${na-r.atk}, 방어레벨 +${nd-r.def}`]);r.maxHp+=h;r.hp+=h;r.atk=na;r.def=nd;}
     if(pt('killHeal')){const h=Math.min(r.maxHp-r.hp,Math.round(r.maxHp*.05));if(h>0){r.hp+=h;lines.push([PTRAIT.killHeal.n,`체력 +${h}`])}}
   }
   if(killed.length&&eqW('re_a')&&r.hp>0){const h=Math.min(3,r.maxHp-r.hp);if(h>0){r.hp+=h;lines.push(['레미 공방',`체력 +${h}`])}}
@@ -976,7 +948,7 @@ function winCombatGo(res){
   const info=C.atInfo||{};let then=null;
   if(top.key==='bishop')then='fall';else if(top.key==='clerk')then='win2';else if(info.rush!=null)then='rush';else if(info.laev)then='laevWin';else if(info.ev1)then='ev1';
   if(r.act===2&&info.node!=null&&r.m2){const n=r.m2.nodes[info.node];if(n)n.cleared=true}
-  const chase=fled.length&&r.mode!=='dain'?JSON.parse(JSON.stringify(fled)):null;
+  const chase=fled.length?JSON.parse(JSON.stringify(fled)):null;
   setTimeout(()=>{
     hideCombatUI();
     if(then==='win2')return showAct2Victory(gold,lines,loot[0]);

@@ -14,7 +14,7 @@ function setTarget(f){const C=S.C;if(!C||C.over||!alive(f))return;C.E=f;renderCo
    개별 가중치 = 한 명씩 차례로(주사위·연출 따로) / 광역 가중치 = 한 번의 공격으로 동시에(주사위 한 번, 연출 한 번, 적중·방어는 적마다)
    대절단 = 광역 가중치 5 */
 const AREA_W=new Set(['f_dae','sp_zone','sp_wave','h_sweep','hf_spin']);
-function cardWeight(c){const id=c.id;let w=id==='t_thunder'?Math.max(0,liveFoes().reduce((a,f)=>a+(f.el||0),0)):id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:id==='hf_spin'?3:id==='h_sweep'?2:0;return w}
+function cardWeight(c){const id=c.id;let w=id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:id==='hf_spin'?3:id==='h_sweep'?2:0;return w}
 function weightTargets(c){const C=S.C,w=cardWeight(c);if(!w)return{tg:[C.E],wb:0,area:false};
   const others=liveFoes().filter(f=>f!==C.E),tg=[C.E,...others.slice(0,w)];return{tg,wb:Math.max(0,w-others.length),area:AREA_W.has(c.id)&&tg.length>1}}
 /* 적 그림 — 2장 공방 사람 · 경비원 · 공무원 (임시 실루엣) */
@@ -39,7 +39,7 @@ function a2Give(k,n){const C=S.C,r=S.run;if(!C||n<=0)return;
     if(C.pCool>=3&&!C.pFrozen){C.pFrozen=true;C.pFrozenTurn=C.turn+1;toast('냉동','다음 턴 동안 행동할 수 없다');clog('냉매 3 이상 — 냉동 (다음 내 턴 행동 불가)','e')}return}
   if(k==='burn'){if(gs('burnImm')){fxAt('player','단열 외투 — 소각 무효','block');return}if(C.pCool>0){const neu=Math.min(C.pCool,Math.ceil(n/10));C.pCool-=neu;n=Math.max(0,n-neu*10);clog(`자신의 냉매 ${neu}가 소각을 중화`,'e');if(n<=0)return}
     C.pBurn=Math.min(100,(C.pBurn||0)+n);fxAt('player',`소각 +${n}`,'info');return}
-  if(k==='el'){if(r.mode==='thor'){fxAt('player','천둥의 신 — 전격 무시','block');return}C.pEl=(C.pEl||0)+n;fxAt('player',`전격 +${n}`,'info');return}
+  if(k==='el'){C.pEl=(C.pEl||0)+n;fxAt('player',`전격 +${n}`,'info');return}
   if(k==='weak'){C.pWeak=Math.min(10,C.pWeak+n);fxAt('player',`허약 ${n}`,'info');badFx();return}
   if(k==='vuln'){C.pVuln=Math.min(10,C.pVuln+n);fxAt('player',`취약 ${n}`,'info');badFx();return}
 }
@@ -241,31 +241,10 @@ async function a2CardFx(c,ctx){const C=S.C,r=S.run,E=C.E;
     case'm2_bolt':a2Hit('el',1);break;
     case'm2_burn':a2Hit('burn',5);break;
     case'm2_proto':for(let i=0;i<3;i++){const[k,nm,v]=pick(NEGS);a2Hit(k,v);fxAt('enemy',`${nm} ${v}`,'info')}break;
-    /* 토르 (묠니르) — 등반 신화 빌드 */
-    case't_swing':C.energy+=1;break;
-    case't_fist':drawN(1);break;
-    case't_throw':C.thrown=true;thorSwap();C.hand.push({uid:UID++,id:'t_recall',temp:true});break;
-    case't_recall':C.thrown=false;thorSwap();drawN(1);break;
-    case't_hunt':if(ctx.killed){C.yu=Math.min(5,C.yu+1);C.energy+=1;toast('사냥','유희 +1, 불씨 1 반환')}break;
-    case't_bolt':{/* 즉시 전격을 발동(소모)시키고 전격 1당 최대 체력의 10%(최대 100%, 보스 5%·50%) — 명중률 무시, 마비 50% */
-      const W=weightTargets(c);for(const f of W.tg){if(C.over||!alive(f))continue;const n=f.el;if(!n){fxAt('enemy','전격 없음','miss');continue}f.el=0;const bt=f.tier==='boss',per=bt?.05:.1,cap=bt?.5:1;const dmg=Math.round(f.maxHp*Math.min(cap,n*per));
-        const pv=C.E;C.E=f;fixedDmg(dmg,'전격',true);if(!C.over&&alive(f)&&rnd()<.5){f.para=1;fxAt('enemy','마비','info')}if(!C.over&&alive(pv))C.E=pv}
-      drawN(1);C.energy+=1;break}
-    /* V32 오딘 (궁니르) — 등반 신화 빌드 */
-    case'o_mimir':drawN(4);C.energy+=2;C.evaB=(C.evaB||0)-999;fxAt('player','이번 턴 회피 불가','info');break;
-    case'o_shard':{const nx=C.hand.find(x=>x.id==='o_shard'&&x.uid!==c.uid);
-      if(nx){clog('파편: 패에 파편이 있어 재사용');if(!C.over)await playCardRaw(nx.uid,{noTick:true})}
-      else{let n=0;for(const x of r.deck)if(x.id==='o_shard'){x.id=pick(['o_mark','o_pierce']);n++}for(const a of[C.draw,C.disc])for(const x of a)if(x.id==='o_shard')x.id=pick(['o_mark','o_pierce']);if(n){clog(`파편: 패에 파편이 없어 덱의 파편 ${n}장이 무작위 투척 카드로 바뀜`);toast('파편','파편이 투척 카드로 돌아왔다')}}break}
-    case'o_recall':{const f=C.E;if(alive(f)&&f.mark){const m=f.mark,bt=f.tier==='boss',per=bt?.025:.05,cap=bt?.25:.5;fixedDmg(Math.round(f.maxHp*Math.min(cap,m*per)),'궁니르-회수',true);f.mark=0;
-        let back=0;for(let i=0;i<m;i++){let x=C.disc.find(y=>y.id==='o_mark'),from=C.disc;if(!x){x=C.draw.find(y=>y.id==='o_mark');from=C.draw}if(!x)break;from.splice(from.indexOf(x),1);C.hand.push(x);back++}
-        if(back)toast('궁니르-회수',`투척-명중 ${back}장을 돌려받았다`)}break}
-    case'o_shatter':{const f=C.E;const m=alive(f)?(f.mark||0):0;if(m){const per=Math.round(m*15/5);for(let i=0;i<5&&!C.over&&alive(f);i++)fixedDmg(per,'궁니르-파쇄',true);f.mark=0}else fxAt('enemy','궁니르-명중 없음','miss');
-      const isT=x=>x.id==='o_mark'||x.id==='o_pierce';if(r.deck.some(isT)){r.deck=r.deck.filter(x=>!isT(x));for(const a of[C.hand,C.draw,C.disc]){for(let i=a.length-1;i>=0;i--)if(isT(a[i]))a.splice(i,1)}for(let i=0;i<5;i++){const n=addToDeck('o_shard');C.disc.push({uid:n.uid,id:n.id})}toast('궁니르-파쇄','투척 카드가 파편 5장이 되었다')}break}
   }
   if(d2food(c)){foodGain(null,d2food(c),true);if(gs('foodBlock'))gainBlock(gs('foodBlock'),0,'배식 국자')}
 }
 const d2food=c=>CARDS[c.id].food||0;
-function thorSwap(){const C=S.C;for(const a of[C.hand,C.draw,C.disc])for(const c of a){if(C.thrown&&c.id==='t_swing')c.id='t_fist';else if(!C.thrown&&c.id==='t_fist'&&!c.temp)c.id='t_swing'}}
 
 /* ================= 도망치기 (플레이어) — 1턴 소모 후 판정, 성공하면 보상 없이 도망 (노드는 미개척), 실패하면 그 턴만 상대 카드 값 2배 · 정예·보스는 불가 =================
    성공률 = 100 − ((상대 명중 − 20) − ((내 회피 + 20) − 50)) — 두 값을 합치는 식은 문서에 없어 적중률 공식을 뒤집어 씀 (임시), 5~95% */

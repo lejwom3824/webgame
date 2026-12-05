@@ -6,7 +6,6 @@ function showRest(){setTimeout(()=>sitTry('1-2'),600);
   const r=S.run;
   const mul=(pt('healDown')?.75:1)*(eqW('re_b')?1.25:1)*(1+(gs('restPct')+(eq('own_re')?10:0))/100);
   const amt=Math.round(r.maxHp*TUNE.restHeal*mul);
-  const dain=r.mode==='dain';
   const sc=openScreen('',{dim:true});
   const fem=rnd()<.5;
   sc.innerHTML=`<div class="panel restpanel" style="width:min(720px,100%)">
@@ -82,8 +81,7 @@ const ACTS_DUMMY=[{place:'midgard',tut:true,boss:'bishop'},{place:'nidavellir'},
 const CARD_GRADE={start:'common',common:'common',uncommon:'rare',rare:'hero'};
 const cardGrade=id=>CARD_GRADE[CARDS[id].rar]||null;
 const CARD_PRICE={ms_slash:85,f_pi:300,e_anat:300,slash:40,guard:40,breath:30,hardtack:20,stab:60,prayer:65,double:70,gap:75,shield:80,smash:90,ornament:220,steam:260,hook:320,mimic:380,temper:450};
-const TMP_PRICE={common:70,rare:300};/* 임시 카드 가격 — 문서에 없음 */
-const cardPrice=id=>CARD_PRICE[id]!=null?CARD_PRICE[id]:CARDS[id].tmp&&cardGrade(id)?TMP_PRICE[cardGrade(id)]:null;
+const cardPrice=id=>CARD_PRICE[id]!=null?CARD_PRICE[id]:null;
 const UPG_COST={common:70,rare:840,hero:10080};
 const shopMul=()=>1+((S.run.flags&&S.run.flags.shopUp)||0);
 function shopStock(type){
@@ -104,13 +102,13 @@ function genShop(){
 function showShop(){setTimeout(()=>sitTry('1-2'),600);
   S.screen='shop';viewFor('shop');setTimeout(()=>palEv('shop'),350);
   const r=S.run;genShop();renderTop();
-  const sh=r.shop,T=SHOPS[sh.type],dain=myth(),rerCost=30*(sh.rer+1);
+  const sh=r.shop,T=SHOPS[sh.type],rerCost=30*(sh.rer+1);
   if(sh.free){for(const it of[...(sh.cards||[]),...(sh.gear||[])])it.price=0}
   const sc=openScreen('',{dim:true});
   sc.innerHTML=`<div class="panel shoppanel" style="width:min(1320px,100%)">
     <div class="maphead"><div><div class="psub">상점 · ${GRADE[T.g]} 등급 이하${(r.flags.shopUp||0)?' · 가격 +25%':''}</div><div class="ptitle">${T.n}</div></div><div class="purse">보유 <b>${money(r.gold)}</b></div></div>
     <div class="shoplay"><div class="shopmain"><div class="ap-h">카드</div>
-    ${dain?'<div class="hint">신화덱은 고정되어 있어 카드를 사지 않는다</div>':`<div class="cardrow shoprow">${sh.cards.map((it,i)=>`<div class="cardpick${wpnOk(it.id)?'':' off'}">${staticCard(it.id,false)}<span class="eqtag">${GRADE[cardGrade(it.id)]}</span>${it.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn" data-bc="${i}" ${r.gold<it.price?'disabled':''}>구매 <span class="price">${it.price}</span></button>`}</div>`).join('')}</div>`}
+    <div class="cardrow shoprow">${sh.cards.map((it,i)=>`<div class="cardpick${wpnOk(it.id)?'':' off'}">${staticCard(it.id,false)}<span class="eqtag">${GRADE[cardGrade(it.id)]}</span>${it.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn" data-bc="${i}" ${r.gold<it.price?'disabled':''}>구매 <span class="price">${it.price}</span></button>`}</div>`).join('')}</div>
     ${sh.wpn&&WEAPON[sh.wpn.k]?`<div class="ap-h">무기</div><div class="shopwpn"><div class="sw-i"><b>${WEAPON[sh.wpn.k].n}</b><span class="eqtag">${GRADE[WEAPON[sh.wpn.k].g]}</span><p>${WEAPON[sh.wpn.k].t}</p></div>${sh.wpn.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn" id="sWpn" ${r.gold<sh.wpn.price?'disabled':''}>구매 <span class="price">${money(sh.wpn.price)}</span></button>`}</div>`:''}
     </div><div class="shopside">
       <div class="ap-h">상점</div>

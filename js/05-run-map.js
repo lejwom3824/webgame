@@ -5,7 +5,7 @@ const talentBonus=h=>Math.max(0,heroTalentLeft(h));
 function newRun(hero){
   const tb=talentBonus(hero),base1=hero.base1*hpMulOf(hero.traits)*(1+.05*tb),hp=hpAt(base1,1);
   const run={mode:'human',act:1,fate:hero.fate||'pick',diff:hero.diff||'easy',lvl:1,exp:0,base1,hp,maxHp:hp,atk:hero.atk+tb,def:hero.def+tb,talentBonus:tb,acc:hero.acc,eva:hero.eva,traits:hero.traits.slice(),talent:hero.talent,
-    gold:TUNE.startGold,deck:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],dome:0,kills:0,turns:0,at:null,eatHp:0,tut:false,tutStep:0,weapon:'n_dagger',ults:[]};
+    gold:TUNE.startGold,deck:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],dome:0,kills:0,turns:0,at:null,tut:false,tutStep:0,weapon:'n_dagger',ults:[]};
   for(const[id,n]of(hero.deck||START_DECK))for(let i=0;i<n;i++)if(CARDS[id])run.deck.push({uid:UID++,id});
   ensureGear(run);run.map=newMap(run);
   return run;
@@ -30,7 +30,7 @@ function migrateRun(r){
   /* V2.37.78.22: 삭제된 특성 튼튼함으로 오른 체력은 되돌림 */
   if(Array.isArray(r.traits)&&r.traits.includes('hpUp')){if(r.base1)r.base1/=1.1;r.maxHp=Math.max(1,Math.round(r.maxHp/1.1));r.hp=Math.min(r.hp,r.maxHp)}
   /* V2.32.61.14: 문서에서 빠진 특성(고지능·최상의 질병 5위·약화 부여 효과·장기기억증)은 저장 기록에서도 지움 */
-  if(r.traits)r.traits=r.traits.filter(k=>PTRAIT[k]);ensureGear(r);if(r.mode==='human'&&!r.weapon)r.weapon='n_dagger';r.wbag=r.wbag||[];r.ults=r.ults||[];if(r.pal&&r.pal.k==='nord')r.pal=null;r.flags=r.flags||{events:[]};r.flags.events=r.flags.events||[];
+  if(r.traits)r.traits=r.traits.filter(k=>PTRAIT[k]);ensureGear(r);/* V2.43.98.33 신화 빌드 삭제 — 예전 저장의 다인·토르·오딘 모드는 일반인으로 */if(r.mode&&r.mode!=='human')r.mode='human';if(r.mode==='human'&&!r.weapon)r.weapon='n_dagger';r.wbag=r.wbag||[];r.ults=r.ults||[];if(r.pal&&r.pal.k==='nord')r.pal=null;r.flags=r.flags||{events:[]};r.flags.events=r.flags.events||[];
   /* V2.29.48.12: 공방 동료(제바르크·오토·견습생) 롤백 — 건넨 카드·장비는 보관함으로, 리테만 남김 */
   {const OUT=['smith','otto','cadet'],back=p=>{if(!p)return;for(const c of p.cards||[])r.store.push(c);r.bag=r.bag||[];for(const g of p.gear||[])r.bag.push(g)};
     if(r.mates){for(const k of OUT)if(r.mates[k]){back(r.mates[k]);delete r.mates[k]}}
@@ -60,7 +60,7 @@ function lvHpSum(L0){let s=0;for(let t=2;t<=L0;t++)s+=1.3*zoneOf(t);return s}
 /* 레벨 L 체력 = 1레벨 체력 × (1 + 누적 LvHP% / 100) + 10 × (L − 1) */
 const hpAt=(base1,L0)=>Math.round(base1*(1+lvHpSum(L0)/100)+10*(L0-1));
 function gainExp(n,lines){
-  const r=S.run;if((r.mode!=='human'&&r.mode!=='thor'&&r.mode!=='odin')||n<=0)return;
+  const r=S.run;if(r.mode!=='human'||n<=0)return;
   if(TUNE.cb.expCap>0){const cap=Math.round(expNeed(r.lvl)*TUNE.cb.expCap);if(n>cap)n=cap}
   r.exp+=n;lines.push(['경험치',`+${n.toLocaleString()}`]);
   const l0=r.lvl;
@@ -95,8 +95,8 @@ function nodeIcon(t,x,y,s){if(t==='rift')t='elite';
    12~15막은 한 길: 12 전투 · 13 휴식 · 14 전투 · 15 보스 (다인모드 제외) */
 const ROWS=15,ELITE_ROWS=[5,10],BOSS_ROW=15,SHOP_MAX=3;
 const FIX_ROWS={};/* V2.42.94.29 12~14막은 무작위 갈래 (전투·사건만) */
-const fixRow=(r,row)=>r.mode!=='dain'&&(!r.act||r.act===1)&&FIX_ROWS[row];
-const tow12=(r,row)=>r.mode!=='dain'&&(!r.act||r.act===1)&&row>=12&&row<=14;
+const fixRow=(r,row)=>(!r.act||r.act===1)&&FIX_ROWS[row];
+const tow12=(r,row)=>(!r.act||r.act===1)&&row>=12&&row<=14;
 /* 12~14막 적: 성직자 셋(말뿐인 저주 대신 내려찍기) · 에인헤랴르+성직자 둘 · 에인헤랴르+성직자 · 에인헤랴르 둘 중 하나 — 보상은 일반 전투 */
 const PRIEST3_DECK={'막기':3,'내려찍기':3,'훈계':3,'파문 선고':1};
 function tower12(){const ein=()=>{const e=makeEnemy('inquisitor');e.name='에인헤랴르';e.sub='';e.rwNormal=1;return e},
@@ -108,7 +108,6 @@ function genOpts(r,row){
   if(ELITE_ROWS.includes(row))return['elite'];
   if(fixRow(r,row))return[fixRow(r,row)];
   if(r.mode==='human'&&(!r.act||r.act===1)&&row===11)return['rift'];
-  if(r.mode==='dain')return[0,1,2].map(()=>rnd()<.25?'elite':'battle');
   if(row===1)return['battle','battle','battle'];
   if(tow12(r,row))return ch1TowerOpts(r,row);
   /* 튜토리얼: 휴식과 상점에 한 번씩 꼭 들름 (건너뛰면 일반 지도) */
@@ -147,7 +146,7 @@ function showMap(){if(S.run&&S.run.act===2)return showA1End();setTimeout(()=>{if
   const bossLbl=`<text class="mrow" x="${VW/2}" y="${Y(BOSS_ROW)-58}" text-anchor="middle">순수유물주의자 (주교)</text>`;
   const sc=openScreen('');
   sc.innerHTML=`<div class="panel mappanel">
-    <div class="maphead"><div><div class="ptitle">세계수 등반 · 미드가르드</div><div class="psub">${r.floor} / ${ROWS}막 · ${r.mode==='dain'?'다인모드 — 모든 막이 전투 또는 정예':`상점 ${M.shops} / ${SHOP_MAX}`} — 세 갈래 중 하나를 골라 위로 오른다</div></div>
+    <div class="maphead"><div><div class="ptitle">세계수 등반 · 미드가르드</div><div class="psub">${r.floor} / ${ROWS}막 · ${`상점 ${M.shops} / ${SHOP_MAX}`} — 세 갈래 중 하나를 골라 위로 오른다</div></div>
     <div class="legend">${['battle','elite','rest','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
     <div class="mapscroll" id="mapscroll"><svg viewBox="0 0 ${VW} ${VH}">${rowlbl}${edges}${nodes}${bossLbl}</svg></div></div>`;
   const ms=$('#mapscroll');

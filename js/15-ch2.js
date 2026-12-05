@@ -50,7 +50,7 @@ function showDirPick(sel){const r=S.run;r.at={kind:'dir'};save();S.screen='event
     ${sel?`<div class="dinfo"><b>${DIR2[sel].n} · ${WS2[DIR2[sel].ws].n}</b><span>${DIR_DESC[sel]}</span><div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="dGo">이쪽으로 내려간다</button><button class="btn-ghost" id="dNo">다른 곳을 본다</button></div></div>`:''}</div>`;
   sc.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>showDirPick(b.dataset.d));
   if(sel){$('#dGo').onclick=()=>startDir(sel);$('#dNo').onclick=()=>showDirPick()}}
-function startDir(dir){const r=S.run;r.dir=dir;r.m2=genMap2(dir);r.hostile=r.mode==='dain';r.contract=null;r.quiet=0;r.at=null;save();
+function startDir(dir){const r=S.run;r.dir=dir;r.m2=genMap2(dir);r.hostile=false;r.contract=null;r.quiet=0;r.at=null;save();
   toast('2장 · 니다벨리르',`${DIR2[dir].n} · ${WS2[DIR2[dir].ws].n}에서 시작`);if(r.mode==='human'&&!r.flags.sA2){r.flags.sA2=1;r.flags.a2New=1;r.at={kind:'shop2',node:r.m2.cur,intro:1};save();return showScene(sceneA2(dir),()=>transition(resumeAt),{sky:true})}transition(()=>showMap())}
 /* 2장 지도 (웹게임 문서: 2장 니다벨리르 · 맵 항목 무작위 배치)
    원 안에 계단식 피라미드, 꼭짓점 넷에 공방(북 크리뷔스 · 동 스타인러 · 남 아쉬부티 · 서 레미), 꼭대기(가운데)에 중앙정부
@@ -99,7 +99,7 @@ const m2Node=id=>S.run.m2.nodes[id];
 const regWS=reg=>reg==='C'?'krim':DIR2[reg].ws;
 /* 막 종류 — 숫자를 그 지도의 '만약에' 규칙으로 읽음 */
 function m2Type(n){const r=S.run;if(n.kind==='center')return'rush';if(n.kind==='ws')return r.m2&&n.id===r.m2.start?'start':'ws';if(n.isStart)return'begin';if(n.cleared)return'empty';
-  if(r.mode==='dain')return n.v===2?'elite':'combat';if(r.hostile&&!isFriend(regWS(n.reg)))return'combat';
+  if(r.hostile&&!isFriend(regWS(n.reg)))return'combat';
   let v=n.v;if(!A2RULE.combat&&v<=1)v=2;else if(!A2RULE.elite&&v>=2)v=1;return['combat','event','shop','elite'][v]}
 const M2N={begin:'시작 지점',mate:'동료',shop:'상점',event:'사건',combat:'전투',elite:'정예',empty:'빈 칸',start:'시작',ws:'공방',rush:'중앙정부 · 정예 러시',gate:'중앙정부 입구',boss:'보스'};
 const M2IC={begin:'<path class="ic" d="M-5 9 V-9 L8 -5 L-5 -1"/>',mate:'<circle class="ic" cy="-4" r="4.5"/><path class="ic" d="M-8 10 C-8 2 8 2 8 10"/>',shop:'<path class="ic" d="M-9 -1 L0 -9 L9 -1 M-6 -1 V8 H6 V-1"/>',event:'<text class="ic" x="0" y="7" text-anchor="middle">?</text>',
@@ -147,7 +147,7 @@ function showMap2(full){const r0=S.run;heavySync(r0);if(r0.m2)r0.m2.wsNeed=null;
   const IN=M.inside,cur=IN?null:m2Node(M.cur),t=IN?(IN.cur===0?'gate':IN.cur===5?'boss':'elite'):m2Type(cur);
   const where=IN?`중앙정부 안 · ${IN.cur===0?'입구':IN.cur>=5?'보스':'정예 '+IN.cur}`:`${cur.kind==='ws'?WS_LAB[cur.reg]:(cur.reg!=='C'?DIR2[cur.reg].n+' · ':'')+M2N[t]}`;
   const lockC=!IN&&M.wsNeed!=null&&!M.wsDone,DIST=IN?null:lockC?m2Dist(M.wsNeed):m2Dist(),tg=lockC?m2Node(M.wsNeed):{x:0,y:0};
-  const what=IN?'앞으로만 간다 — 정예 1 → 2 → 3 → 4 → 보스, 사이에 회복 없음':r.mode==='dain'?'다인모드 — 모든 막이 전투 또는 정예':r.hostile?'모든 공방이 적대 — 모든 막이 전투':`전투 없이 지난 막 ${r.quiet||0}${r.contract?` · 계약: ${WS2[r.contract].n}`:''}`;
+  const what=IN?'앞으로만 간다 — 정예 1 → 2 → 3 → 4 → 보스, 사이에 회복 없음':r.hostile?'모든 공방이 적대 — 모든 막이 전투':`전투 없이 지난 막 ${r.quiet||0}${r.contract?` · 계약: ${WS2[r.contract].n}`:''}`;
   const guide=IN?'':lockC?`먼저 <b>${WS_LAB[r.dir]}</b>까지 최소 <b>${DIST[M.cur]}막</b> · ${m2Bearing({x:tg.x-cur.x,y:tg.y-cur.y})}쪽 · 그다음 중앙정부`:`중앙정부까지 최소 <b>${DIST[M.cur]}막</b> · ${m2Bearing({x:-cur.x,y:-cur.y})}쪽 방향`;
   const FL=!IN&&FIELD[cur.reg],fld=FL?`${FL.n} — ${FL.t}${cur.reg==='E'?` · 지금 증기 ${r.fSteam||0} / 10`:''}`:'';
   const optBtn=(attr,type,name,note,cls)=>`<button class="m2opt ${type}${cls||''}" ${attr}><svg viewBox="-15 -15 30 30" aria-hidden="true">${M2IC[type]}</svg><b>${name}</b>${note?`<small>${note}</small>`:''}</button>`;
@@ -292,7 +292,7 @@ function showShop2(){
   const r=S.run,n=m2Node(r.at.node),sh=genShop2(n),W=WS2[sh.ws];S.screen='shop';viewFor('shop');renderTop();
   setTimeout(()=>palEv('shop'),350);
   if(r.flags.actF&&r.flags.actF.nextShop30&&!sh.disc30){sh.disc30=true;r.flags.actF.nextShop30=0}S.run.shopDiscNow=!!sh.disc30;
-  const my=myth(),freeR=(eq('u_pass')&&!sh.rer)||(r.flags.actF&&r.flags.actF.freeRer>0);
+  const freeR=(eq('u_pass')&&!sh.rer)||(r.flags.actF&&r.flags.actF.freeRer>0);
   const rerCost=freeR?0:Math.round(1500*(sh.rer+1)*(eq('u_key')?.7:1));
   const gd=r.guild&&(r.guild===sh.ws||r.guild===regWS(n.reg))?.8:1;
   /* V2.30.51.14: 카드 값은 이전의 12분의 1 · 수입품(마지막 칸, 다른 공방 카드)은 20% 더 받음 */
@@ -302,8 +302,8 @@ function showShop2(){
   sc.innerHTML=`<div class="panel shoppanel" style="width:min(1320px,100%)">
     <div class="maphead"><div><div class="psub">공방 상점 · 영웅 등급 이하${(r.flags.actF&&r.flags.actF.shopUp)?` · 가격 +${Math.round(r.flags.actF.shopUp*100)}%`:''}${sh.disc30?' · 영업부서 계약 -30%':''}${FAV_WS.includes(sh.ws)?` · 친호도 ${favOf(sh.ws)}${isFriend(sh.ws)?' · 친우':''}`:''}${gd<1?' · 입단 -20%':''}</div><div class="ptitle">${W.n}</div></div><div class="purse">보유 <b>${money(r.gold)}</b></div></div>
     <div class="shoplay"><div class="shopmain"><div class="ap-h">카드</div>
-    ${my?'<div class="hint">신화덱은 고정되어 있어 카드를 사지 않는다</div>':`<div class="cardrow shoprow">${sh.cards.map((it,i)=>{const p=cPrice(it);return`<div class="cardpick">${staticCard(it.id,false)}<span class="eqtag">${GRADE[cardGrade(it.id)]}${it.imp?' · 수입품':''}</span>${it.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn${r.gold<p?' dis':''}" data-bc="${i}">구매 <span class="price">${money(p)}</span></button>`}</div>`}).join('')}</div>`}
-    ${my?'':`<div class="ap-h">장비</div><div class="eqgrid shopgear">${sh.gear.length?'':'<div class="hint">진열된 장비가 없다</div>'}${sh.gear.map((it,i)=>{const p=gPrice(it),act=`<div class="eqact">${it.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn${r.gold<p?' dis':''}" data-bg="${i}">구매 ${money(p)}</button>`}</div>`;return it.type==='gear'?gearCardHTML(it.k,act):`<div class="eqcard g-hero"><span class="eqtag">소유 효과</span><b>${EQUIP[it.k].n}</b><div class="eqt">${EQUIP[it.k].t}</div>${act}</div>`}).join('')}</div>`}
+    <div class="cardrow shoprow">${sh.cards.map((it,i)=>{const p=cPrice(it);return`<div class="cardpick">${staticCard(it.id,false)}<span class="eqtag">${GRADE[cardGrade(it.id)]}${it.imp?' · 수입품':''}</span>${it.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn${r.gold<p?' dis':''}" data-bc="${i}">구매 <span class="price">${money(p)}</span></button>`}</div>`}).join('')}</div>
+    <div class="ap-h">장비</div><div class="eqgrid shopgear">${sh.gear.length?'':'<div class="hint">진열된 장비가 없다</div>'}${sh.gear.map((it,i)=>{const p=gPrice(it),act=`<div class="eqact">${it.sold?'<span class="hint">판매됨</span>':`<button class="plate-btn${r.gold<p?' dis':''}" data-bg="${i}">구매 ${money(p)}</button>`}</div>`;return it.type==='gear'?gearCardHTML(it.k,act):`<div class="eqcard g-hero"><span class="eqtag">소유 효과</span><b>${EQUIP[it.k].n}</b><div class="eqt">${EQUIP[it.k].t}</div>${act}</div>`}).join('')}</div>
     </div><div class="shopside">
       <div class="ap-h">상점</div>
       <button class="svc${r.gold<rerCost?' dis':''}" id="sRer" title="카드"><b>새로고침</b><span class="price">${rerCost?money(rerCost):'무료'}</span></button>
@@ -392,18 +392,10 @@ function showJoin(){const r=S.run,ws=r.pendJoin,W=WS2[ws];r.pendJoin=null;r.join
 function showContract(){const r=S.run,ws=DIR2[r.dir].ws,W=WS2[ws],then=r.at.then;S.screen='event';renderTop();viewFor('map');
   eventPanel('계약-공방',`특수 이벤트 · ${W.n}`,`전투 없이 ${r.quiet}곳을 지났다. ${W.n}이(가) 계약을 제안한다.`,[
     {b:'계약한다',s:`${W.n} 카드 1장과 공방 장비 1개를 지원받는다 — 정예 러시 세 번째 상대가 ${ENEMY[CONTRACT_P[ws]].name}(계약 파기 전투)가 되고, 그 전투에서는 ${W.n} 카드를 쓸 수 없다`,f:()=>{
-      r.contract=ws;const cid=pick(W.cards.filter(id=>!myth()));if(cid&&!myth())addToDeck(cid);
-      const gk=pick(Object.keys(GEAR).filter(k=>GEAR[k].ws2===ws));save();toast('계약',`${W.n}와(과) 계약했다${cid&&!myth()?` · 「${CARDS[cid].name}」`:''}`);
+      r.contract=ws;const cid=pick(W.cards);if(cid)addToDeck(cid);
+      const gk=pick(Object.keys(GEAR).filter(k=>GEAR[k].ws2===ws));save();toast('계약',`${W.n}와(과) 계약했다${cid?` · 「${CARDS[cid].name}」`:''}`);
       gainGear(gk,()=>{r.at=then;save();then?resumeAt():showMap()})}},
     {b:'계약하지 않는다',s:'지원 없음',f:()=>{r.at=then;save();then?resumeAt():showMap()}}])}
-/* 신화 빌드 — 묠니르(토르): 일반 카드 없이 토르의 고유 카드로만 덱을 구성 (1레벨 기준 체력 210 · 공 11 · 방 11 · 명중 70(-20) · 회피 50(+20)) · 레벨은 이어 감 (임시 해석) */
-function becomeThor(){const r=S.run;const ratio=r.hp/r.maxHp;
-  const mc=mythCarry(r,11+(r.lvl-1),11+(r.lvl-1),hpAt(210,r.lvl));Object.assign(r,{mode:'thor',base1:Math.max(210,r.base1||0),atk:mc.atk,def:mc.def,acc:50,eva:70});r.maxHp=mc.maxHp;r.hp=Math.max(1,Math.round(r.maxHp*ratio));
-  r.deck=[];for(const[id,n]of MYTH_DECK.thor)for(let i=0;i<n;i++)addToDeck(id);r.hostile=true;r.flags.mjolnir=true;save();toast('묠니르','신화 빌드 · 모든 공방이 적대')}
-/* 신화 빌드 — 궁니르(오딘): 1레벨 기준 체력 130(외안 -10%) · 공 11 · 방 4 · 명중 70(+999) · 회피 50(+20, 외안 -10) · 레벨은 이어 감 */
-function becomeOdin(){const r=S.run;const ratio=r.hp/r.maxHp;
-  const mc=mythCarry(r,11+(r.lvl-1),4+(r.lvl-1),hpAt(117,r.lvl));Object.assign(r,{mode:'odin',base1:Math.max(117,r.base1||0),atk:mc.atk,def:mc.def,acc:1069,eva:60});r.maxHp=mc.maxHp;r.hp=Math.max(1,Math.round(r.maxHp*ratio));
-  r.deck=[];for(const[id,n]of MYTH_DECK.odin)for(let i=0;i<n;i++)addToDeck(id);r.flags.gungnir=true;save();toast('궁니르','신화 빌드 · 필중과 관통')}
 /* 정예 러시 — 정예 → 정예 → 정예 → 정예 → 보스, 정예 사이에 회복 없음 */
 for(const k in GEAR)if(GEAR[k].s==='arm')GEAR[k].s='rh';
 /* 첫 자리는 삭제된 아랫지형 송출관 — 싸움 없이 지나감 */
