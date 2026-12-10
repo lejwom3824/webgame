@@ -250,7 +250,7 @@ function runFx(list,done,notes=[]){
 }
 function showEventKey(k){setTimeout(()=>sitTry('1-2'),600);
   const r=S.run;if(!GEV[k]){k=pickEvent();if(!k)return showMap();r.at={kind:'event',ev:k};save()}
-  S.screen='event';renderTop();viewFor('map');const ev=GEV[k];ev._rr=0;setTimeout(()=>palEv('event'),350);
+  S.screen='event';renderTop();viewFor('map');const ev=GEV[k];ev._rr=0;
   const sc=openScreen('',{dim:true});
   sc.innerHTML=`<div class="panel evpanel" style="width:min(800px,100%)"><div><div class="psub">사건 · ${PLACE[ev.place]}${ev.zone?` · ${ev.zone==='C'?'공통':zoneName(ev.zone)}`:''}</div><div class="ptitle">${ev.title}</div></div>
     <div class="ptext">${ev.text}</div><div class="choices">${ev.choices.map((c,i)=>{const L=c.chk&&luck(c.chk),poor=c.cost&&r.gold<c.cost;

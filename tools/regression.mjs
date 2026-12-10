@@ -398,11 +398,15 @@ async function scenarios() {
     check(r.flags.events.includes(key), 'Event choice recorded');
   });
 
-  await test('Disabled companion recruitment skips the scene', () => {
+  await test('Companions removed: old save companions give their cards back', () => {
     const r = run(2);
-    const node = {fix: 'smith'};
-    mateVisit(node);
-    check(node.fixDone && !r.pal && !r.mates?.smith && S.screen !== 'a1end', 'Recruitment still skipped, back on the chapter 2 map (got ' + S.screen + ')');
+    r.store = r.store || [];
+    const count = r.store.length;
+    r.pal = {k: 'girl', cards: [{uid: 990001, id: r.deck[0].id}], gear: [], away: false};
+    r.mates = {smith: {k: 'smith', cards: [{uid: 990002, id: r.deck[0].id}], gear: []}};
+    migrateRun(r);
+    check(!r.pal && !r.mates && r.store.length === count + 2, 'Companion cards returned to storage');
+    check(typeof palEv === 'undefined' && typeof mateJoin === 'undefined', 'Companion code is gone');
   });
 
   await test('Chapter 2 target selection, card damage, multiple enemy turns and C.E restoration', async () => {

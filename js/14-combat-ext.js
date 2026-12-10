@@ -253,7 +253,7 @@ function nulled(c){const C=S.C;if(!C||!C.nullKinds||!C.nullKinds.length)return f
 function a2CombatStart(C){
   const r=S.run;C.baseMax=r.maxHp;C.ember=0;C.forge=0;C.heat=0;C.full=0;C.food=0;
   if(r.fSteam){const v=r.fSteam;r.fSteam=0;a2Give('steam',v);clog(`열기 필드: 쌓인 증기 ${v}`,'h')}
-  setTimeout(()=>palEv('start'),650);
+  
   C.artOn=r.deck.some(c=>CARDS[c.id]&&CARDS[c.id].ws2==='ash')||!!(r.next&&r.next.art);
   ashCombatStart(C);
   if(eq('own_st'))a2Give('steam',5);if(eq('own_as')){C.artOn=true;artAdd(1)}if(r.next&&r.next.draw0)C.drawN0=r.next.draw0;
@@ -265,7 +265,6 @@ function a2CombatStart(C){
 }
 function a2EnergyMod(){const C=S.C;let e=0;if(C.art)e+=C.art;if(masterOn())e+=2;if(C.turn===1&&eq('u_boiler'))e+=2;return e}
 function a2AfterDraw(){const C=S.C;
-  {const cd=liveFoes().find(f=>f.key==='cadet');if(cd&&cd.hp<=cd.maxHp*.7&&!C.hand.some(c=>c.id==='persuade'||c.id==='opinion')){const id=(C.art||0)>0?'opinion':'persuade';C.hand.push({uid:UID++,id,temp:true});clog(`견습생이 흔들린다 — 패에 ${CARDS[id].name}`,'h')}}
   let more=(C.art||0)+(masterOn()?3:0)+(mpOn()?1:0)+(C.turn===1&&eq('u_memo')?2:0);if(more)drawN(more);
   watchDrawNow();ashAfterDraw();
   if(C.threadAuto)threadMake(C.threadAuto,'선택받은 실');

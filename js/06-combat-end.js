@@ -8,7 +8,7 @@ function winCombat(res){const C=S.C,r=S.run;if(C.over)return;
 function winCombatGo(res){
   const C=S.C,r=S.run;C.over=true;C.phase='over';
   if(r.tutB){S.busy=false;$('#enemy').classList.add('dead');setTimeout(()=>{hideCombatUI();tbAfterWin()},REDUCED?100:1100);return}
-  S.busy=false;a2CombatEnd(C);setTimeout(()=>palEv('win'),500);
+  S.busy=false;a2CombatEnd(C);
   const lines=[];r.next=null;
   $('#enemy').classList.add('dead');$('#foebar').hidden=true;
   if(C.select){C.select=null;$('#prompt').hidden=true}

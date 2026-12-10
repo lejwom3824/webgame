@@ -241,7 +241,6 @@ function m3Where(){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[L.cur],t=m3Type(n,L);
   if(n.kind==='ws')return zoneKnown(n.reg)?WS_LAB[n.reg]+' 건물':'??? 공방 건물';if(n.kind==='center')return'중앙정부 문';return`${zoneName(n.reg)} 구역 · ${M2N[t]}`}
 function showMap2(full){const r0=S.run;heavySync(r0);
   if(r0.artNext){const a=r0.artNext;r0.artNext=null;save();return m2Arrive(a.id,a.first)}
-  if(r0.flags&&r0.flags.cadetJoin===1){r0.flags.cadetJoin=2;save();return cadetJoinScene()}
   if(S.run.pendJoin)return showJoin();if(S.run.pendZone){const z=S.run.pendZone;S.run.pendZone=null;save();return showScene([ZONE_TXT[z]],()=>showMap2())}if(S.run.pendFav){S.run.pendFav=false;setTimeout(()=>a2Guide('fav'),0)}
   const r=S.run;if(!r.m2||r.m2.v!==3)r.m2=m3Migrate(r);const M=r.m2,L=m3L();S.screen='map';viewFor('map');hideCombatUI();closeModal();r.at=null;renderTop();save();
   const cur=L.nodes[L.cur],t=m3Type(cur,L),ring=L===M,deep=L===M.D;
@@ -290,7 +289,6 @@ function showMap2(full){const r0=S.run;heavySync(r0);
   $('#m2me').onclick=()=>{V.x=me.x;V.y=me.y;V.w=620;draw()};$('#m2all').onclick=()=>{V.x=0;V.y=0;V.w=MAX;draw()};
   $('#m2close').onclick=()=>{box.hidden=true};
   if(full)openFull();
-  palRender();palIdle();
 }
 function m2Bearing2(a,b){return m2Bearing({x:b.x-a.x,y:b.y-a.y})}
 function a2Group(shopWs){const n=ri(1,3),o=[];for(let i=0;i<n;i++)o.push(pick(A2_NORMAL));const staff=shopWs&&SHOP_STAFF[shopWs];if(staff)o[0]=staff;return o.map(k=>makeEnemy(k))}
@@ -310,7 +308,7 @@ function enterNode2(id){
     {const dn=jmMoveDeny(from,id);if(dn)return toast('안내',dn)}
     if(n.kind==='center')return confirmBox('중앙정부','중앙정부 안으로 들어간다 — 문을 넘으면 바깥 고리로 돌아올 수 없다.','들어간다',()=>{const a=Math.min(from,id),b=Math.max(from,id);M.walked.push(a+'-'+b);M.cur=id;M.G=genGov();M.layer='gov';M.inside={layer:'gov'};timeAdd(T2.move);save();transition(()=>showMap());a2Guide('gov','krim')})}
   const a=Math.min(from,id),b=Math.max(from,id);L.walked=L.walked||[];if(!L.walked.includes(a+'-'+b))L.walked.push(a+'-'+b);
-  L.cur=id;const first=!n.vis;n.vis=true;r.floor=(r.floor||0)+1;timeAdd(T2.move);if(L===M){m3Reveal(M,id);jmDoor()}palEv('map');
+  L.cur=id;const first=!n.vis;n.vis=true;r.floor=(r.floor||0)+1;timeAdd(T2.move);if(L===M){m3Reveal(M,id);jmDoor()}
   if(L===M&&patrolStep(n))return;
   m2Arrive(id,first)}
 function m2Arrive(id,first){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[id],lay=M.layer==='ring'?null:M.layer;
@@ -348,30 +346,6 @@ const PATROL_CH=[0,.06,.12,.2];
 function patrolStep(n){const r=S.run,s=t2Stage();if(!s||n.kind!=='room'||rnd()>=PATROL_CH[s])return false;
   toast('순찰','중앙정부 순찰과 마주쳤다');r.at={kind:'combat',enemies:s>=3?[makeEnemy(pick(ELITE_REG.C))]:[...Array(ri(1,2))].map(()=>makeEnemy('demo')),node:null,patrol:true};save();transition(resumeAt);return true}
 
-/* ================= 동료 영입 막 (11/6, 위치 고정) ================= */
-function mateVisit(n){n.fixDone=true;save();return showMap();const k=n.fix;if(hasMate(k)){n.fixDone=true;save();return showMap()}if(k==='smith')return smithVisit(n);if(k==='otto')return ottoVisit(n);if(k==='cadet')return cadetVisit(n);showMap()}
-const sceneDone=()=>{save();transition(()=>showMap())};
-function smithVisit(n){const r=S.run,F=r.flags,SB='제바르크',price=Math.round(GEAR.x_sbh.p*.1);S.screen='event';renderTop();
-  const buyF=()=>{if(r.gold<price){toast(SB,'돈이 모자라다');return}r.gold-=price;renderTop();gainGear('x_sbh')};
-  const buy={b:`산다 (${money(price)})`,f:buyF,then:[[SB,'부서지면 가져와. 아, 고치는 건 안 해. 새로 줄게.']]},no={b:'안 산다',then:[[SB,'그래. 다음에 와.']]};
-  if(F.sbMet&&wornGear(r).includes('x_sbh'))return showScene(['망치 소리가 멈춘다. 장인이 내 오른손을 본다.',[SB,'그거, 내 거잖아.'],[SB,'…써 주는구나.'],{c:[{b:'고개를 끄덕인다'}]},[SB,'좋아, 따라간다. 부서지면 바로 말해. 고치진 않아. 새로 만들어 줄게.'],{c:[{b:'함께 간다',f:()=>mateJoin('smith')}]}],sceneDone);
-  if(F.sbMet)return showScene(['망치 소리가 여전하다.',[SB,'또 왔냐. 내 거 쓸 거야?'],{c:[buy,no]}],sceneDone);
-  F.sbMet=1;const w=(r.gear&&r.gear.rh&&r.gear.rh[0])||null;
-  const breakW=()=>{if(w){takeOff(r,'rh',0);toast(SB,`「${GEAR[w].n}」이(가) 산산조각 났다`);renderTop()}};
-  const nope={b:'아뇨 딱히?',f:breakW,then:[w?'(망치가 무기를 내리꽂아 산산조각낸다)':'(망치가 허공을 내리찍는다. 내 손에는 부술 무기가 없었다.)',{c:[{b:w?'으악 내 무기!':'…방금 뭘 하려던 겁니까?'}]},[SB,'내 거 써. 90% 할인해 줄 테니깐.'],{c:[buy,no]}]};
-  const yes={b:'네, 저한테 아주 소중한 거예요',then:[[SB,'그럼 나 말고 다른 장인한테 가 봐. 난 소중한 건 안 건드려. 아니, 못 건드려.']]};
-  showScene(['증기 사이로 망치 소리가 울린다. 작업대 앞의 장인이 고개도 들지 않고 손을 내민다.',[SB,'이거 소중한 거야?'],{c:[{b:'왜요?',then:[[SB,'소중한 거냐고.'],{c:[nope,yes]}]},nope,yes]}],sceneDone)}
-function ottoVisit(n){const r=S.run,F=r.flags,O='오토';S.screen='event';renderTop();
-  const st=F.ottoSt||0,glove=(r.bag||[]).includes('x_otg')||wornGear(r).includes('x_otg');
-  if(st===0){F.ottoSt=1;return showScene(['눈보라 속, 냉각기 옆에서 노인 하나가 혼자 냉매통을 나르고 있다.',{c:[{b:'조수로 받아 달라고 한다'}]},[O,'안 받는다.'],'노인은 다시 통을 들어 올린다. 더 말을 붙일 틈이 없다.'],sceneDone)}
-  if(st===1){F.ottoSt=2;return showScene(['작업장에 아무도 없다. 냉각기만 웅웅거린다.','작업대 위에 두꺼운 장갑 한 켤레가 놓여 있다. 누군가 일부러 꺼내 둔 것처럼.'],()=>gainGear('x_otg',sceneDone))}
-  if(glove&&r.hp<=r.maxHp*.5)return showScene(['노인이 내 꼴을 위아래로 훑는다.',[O,'…또 이러는군.'],[O,'자네 같던 사람이 이전에 넷 있었지.'],{c:[{b:'지금은 어디 있는데요?'}]},[O,'전부 얼어붙었네.'],{c:[{b:'아...'}]},[O,'저놈 혼자 두면 얼어 죽겠다.'],'노인이 장갑 낀 손으로 내 어깨를 툭 친다.',[O,'조수는 아니다. 따라가는 것뿐이야.'],{c:[{b:'함께 간다',f:()=>mateJoin('otto')}]}],sceneDone);
-  showScene(['노인은 눈길도 주지 않는다.',[O,'어이, 신입. 여긴 놀러 오는 데 아니다.'],...(glove?[]:['장갑을 어디 두고 왔는지, 노인이 혀를 찬다.'])],sceneDone)}
-function cadetVisit(n){const r=S.run,F=r.flags,CD='견습생';S.screen='event';renderTop();
-  if(F.cadetGone){n.fixDone=true;save();return showScene(['아카데미 앞 계단이 비어 있다.'],sceneDone)}
-  showScene(['아카데미 앞 계단에 생도 하나가 끝나지 않은 작품을 끌어안고 앉아 있다.',[CD,'이방인이시죠? 제 작품, 어느 파벌 것 같아요?'],[CD,'보존파 선배는 고증이 틀렸대요. 곡해파 선배는 너무 얌전하대요. 방직파는… 아직 실이 안 닿았대요.'],[CD,'말로는 모르겠어요. 직접 부딪혀 봐야 알 것 같아요.'],
-    {c:[{b:'상대해 준다',f:()=>{F.cadetFight=1}},{b:'지나간다'}]}],()=>{if(F.cadetFight){F.cadetFight=0;r.at={kind:'combat',enemies:[makeEnemy('cadet')],evb:[],node:n.id};save();toast(CD,'체력이 70% 아래로 떨어지면 설득하기 카드가 생긴다');return transition(resumeAt)}sceneDone()})}
-function cadetJoinScene(){const CD='견습생';showScene(['생도가 붓을 내려놓고, 다 된 작품을 한참 바라본다.',[CD,'…아직 어느 파벌인지는 모르겠어요.'],[CD,'그래도 처음으로 끝까지 그렸어요. 이방인 덕분이에요.'],[CD,'따라가도 돼요? 보관함에 뭘 넣고 다니시는지 보면, 제 방향도 정해질 것 같아요.'],{c:[{b:'함께 간다',f:()=>mateJoin('cadet')}]}],()=>{save();showMap()})}
 /* 아쉬부티 공방 바로 옆 가판대 — 곡해파 예술가 (동료 아님, 대화할 수 있는 NPC, 이름 미정) */
 const GOK_TALK=['오늘의 작품은 『붉은 망토의 등』. 천둥신이 등을 보이고 달아나는 그림이지. 다들 화를 내더군.','『자비라는 이름의 망치』. 그 망치가 연민이 아니라 질투였다면? 아, 그냥 해석이야.','『빛에게 먹힌 빛』. 빛의 신은 살해당한 게 아니라 자기 빛에 삼켜진 거라네.','『겁 많은 왕』. 주신은 지혜로웠던 게 아니라, 세상이 무서웠던 거지.','방직파도 보존파도 날 싫어하지. 그런데 매일 이 앞을 지나가면서 꼭 한 번씩은 보고 가더군.','고장 난 시계도 하루에 두 번은 맞는다네. 나는 그 두 번을 위해 하루 종일 틀리는 거고.'];
 function gokStall(){const r=S.run,F=r.flags,G='곡해파 예술가',i=(F.gokTalk||0)%GOK_TALK.length;S.screen='event';renderTop();
