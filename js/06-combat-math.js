@@ -12,7 +12,7 @@ const holdF=E=>!!(E&&ENEMY[E.key]&&ENEMY[E.key].fieldHold);
 const spearOn=()=>!!(S.run&&WCLS[S.run.weapon]==='창');
 const pAccD=E=>spearOn()?10*distOf(E):distB(E);
 const pAccX=E=>{const C=S.C;return(E&&E.fixAcc||0)+(C&&C.spAccT&&C.spAccT.t===C.turn?C.spAccT.v:0)};
-const pHit=(E,add)=>hitChance(pAcc()+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-distB(E));
+const pHit=(E,add)=>hitChance(pAcc()+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-distB(E)-(E.numb||0));
 const eAccNow=(E,add)=>holdF(E)?E.acc:enemyAcc()+(add||0)+distB(E);
 const eHit=(E,add,evX)=>hitChance(eAccNow(E,add),pEva()+(evX||0)-distB(E));
 /* V2.39.85.24 최종 데미지 = 반올림((위력 + 고정 추가) × 기본 배율 1.5 × 레벨 비율(공격레벨 ÷ 방어레벨) × (1 + 공격 % 합) × (1 + 취약·증기·깨짐 합) × 그 밖의 배율(표식·치명타 등))
@@ -63,10 +63,10 @@ const hammerOn=()=>!!(S.run&&WCLS[S.run.weapon]==='둔기'),nordW=()=>!!(S.run&&
 function wpnOk(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||!CARDS[id])return true;const w=r.weapon,cls=WCLS[w];if(!cls)return true;
   if(MS_IDS.has(id)&&cls!=='검')return false;if(SP_IDS.has(id)&&cls!=='창')return false;if(CARDS[id].hammer&&cls!=='둔기')return false;if(NORD_IDS.has(id)&&!NORD_W.has(w))return false;const a=CARD_WPN[id];return!a||a.includes(cls)}
 const dagger=()=>!!(S.run&&S.run.mode==='human'&&S.run.weapon==='n_dagger');
-const pAtk=()=>S.run.atk+gs('atk')+wpnAtk(),pDef=()=>S.run.def+gs('def');
+const pAtk=()=>S.run.atk+gs('atk')+wpnAtk()+(S.C&&S.screen==='combat'?(S.C.forge||0)*2:0),pDef=()=>S.run.def+gs('def');
 const pDefR=()=>pDef();
 const pAcc=()=>S.run.acc+wpnAcc()+(pt('accUp')?10:0)-(pt('accDown')?10:0)+gs('acc');
-const pEva=()=>S.run.eva+(pt('evaUp')?10:0)-(pt('evaDown')?10:0)+gs('eva')+(S.C&&S.screen==='combat'?S.C.evaB+(S.C.evaMod||0)-(S.C.evaMinus||0)-5*(S.C.rot||0):0);
+const pEva=()=>S.run.eva+(pt('evaUp')?10:0)-(pt('evaDown')?10:0)+gs('eva')+(S.C&&S.screen==='combat'?S.C.evaB+(S.C.evaMod||0)-(S.C.evaMinus||0)-5*(S.C.rot||0)-(S.C.pNumb||0):0);
 function rollDie(d,player){
   if(S.run&&S.run.tutB)return Math.round((d.a+d.b)/2);
   let a=d.a,b=d.b;
@@ -83,6 +83,7 @@ function pTraits(o={}){
   if(E.vuln>0&&true)t.push({n:`취약 ${Math.min(10,E.vuln)}`,v:+(.1*Math.min(10,E.vuln)).toFixed(2),r:1});
   if(E.steam)t.push({n:`증기 ${E.steam}`,v:+Math.min(2,.1*E.steam).toFixed(2),r:1});
   if(E.crack)t.push({n:`깨짐 ${E.crack}단계`,v:.5*E.crack,r:1});
+  if(C.heat>0)t.push({n:`열기 ${C.heat}`,v:2});
   if(pt('atkUp'))t.push({n:'폭력',v:.2});if(pt('atkDown'))t.push({n:'공격 주사위 데미지 감소',v:-.2});
   if(pt('smite'))t.push({n:'파괴력',v:.25});if(pt('dmgDown'))t.push({n:'데미지 감소',v:-.2});if(pt('pacifist'))t.push({n:'평화주의자',v:-.5});if(leechOn())t.push({n:'광전사',v:.1});
   if(o.wb)t.push({n:`가중치 ${o.wb}`,v:+(.1*o.wb).toFixed(2)});
@@ -96,6 +97,8 @@ function eTraits(){
   if(C.showT===C.turn)t.push({n:'전시 개막',v:.5});
   if(C.pSteam&&!gs('steamImm'))t.push({n:`증기 ${C.pSteam}`,v:+Math.min(2,.1*C.pSteam).toFixed(2),r:1});
   if(C.pCrack)t.push({n:`깨짐 ${C.pCrack}단계`,v:.5*C.pCrack,r:1});
+  if(thrV('thrDef'))t.push({n:'실 — 막',v:-thrV('thrDef')});
+  if(mpOn())t.push({n:'걸작',v:-.25});
   if(has(E,'용기')&&E.hp<=E.maxHp*.5)t.push({n:'용기',v:.2});
   if(has(E,'광기'))t.push({n:'광기',v:.2});
   if(has(E,'빈털터리'))t.push({n:'빈털터리',v:.1});

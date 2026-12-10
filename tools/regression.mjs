@@ -411,10 +411,13 @@ async function scenarios() {
     const energy = S.C.energy;
     await playCard(card.uid);
     check(first.hp === 1000 && chosen.hp < 1000 && S.C.energy < energy, 'Attack hit only selected foe');
-    first.el = 3;
-    chosen.burn = 5;
+    /* V2.44 전격은 턴 종료 때 피해 없이 마비로 바뀜(다음 턴 시작 -5) · 소각은 간접 피해 후 -10, 타다 남은 불씨를 남김 */
+    const hp1 = first.hp, hp2 = chosen.hp;
+    first.el = 30;
+    chosen.burn = 50;
+    chosen.block = 0;
     await endTurn();
-    check(first.hp < 1000 && !first.el && !chosen.burn && S.C.turn === 2 && S.C.E === chosen && !S.busy, 'Status and turn: ' + JSON.stringify({hp:first.hp, el:first.el, burn:chosen.burn, turn:S.C.turn, target:S.C.E.key, busy:S.busy}));
+    check(first.hp === hp1 && !first.el && first.numb === 25 && chosen.hp <= hp2 - 50 && chosen.burn === 40 && S.C.ember >= 5 && S.C.turn === 2 && S.C.E === chosen && !S.busy, 'Status and turn: ' + JSON.stringify({hp:first.hp, el:first.el, numb:first.numb, burn:chosen.burn, ember:S.C.ember, turn:S.C.turn, target:S.C.E.key, busy:S.busy}));
     try {
       await withFoe(first, async () => {await Promise.resolve(); throw Error('test rejection')});
     } catch (error) {
@@ -461,12 +464,58 @@ async function scenarios() {
     check($('#goT') && !!wlGet(WL_A(r.rid)), 'Victory screen and world line kept');
   });
 
-  await test('Chapter 2 damage over time gives no kill experience', async () => {
+  await test('Chapter 2 workshop keywords: heat/forge, cool/freeze, food/fullness, thread weave, lore chain, bleed', async () => {
+    const r = run(2);
+    r.maxHp = r.hp = 10000;
+    const [foe] = battle(['porter']);
+    foe.hp = foe.maxHp = 100000;
+    const give = id => {const c = {uid: UID++, id}; S.C.hand.push(c); S.C.energy = 99; return c};
+    check(Object.keys(CARDS).every(k => !/^(s2|k2|a2|r2|m2)_|^w_[skar][0-9]/.test(k)), 'Old chapter 2 cards removed');
+    a2Give('steam', 12);
+    await playCard(give('ns_over').uid);
+    check(S.C.heat === 2 && pTraits().some(t => t.v === 2), 'Heat gives +200%');
+    await playCard(give('ns_quench').uid);
+    check(S.C.forge === 2 && pAtk() === r.atk + gs('atk') + wpnAtk() + 4, 'Forge adds attack level');
+    S.C.pSteam = 0;
+    heatEnd();
+    check(S.C.heat === 0 && S.C.forge === 0, 'Heat ends without steam and resets forge');
+    const ap0 = foe.ap;
+    await playCard(give('nk_pipe').uid);
+    check(foe.cool === 2 && (foe.ap > ap0 || foe.ap === foe.apMax), 'Coolant pushes distance');
+    await playCard(give('nk_wall').uid);
+    check(foe.frozen && !foe.cool, 'Coolant 3 freezes');
+    foodGain(null, 12, true);
+    check(S.C.full === 1 && S.C.food === 2, 'Food 10 becomes fullness');
+    S.C.hand.push({uid: UID++, id: 'thr_e'}, {uid: UID++, id: 'thr_d'}, {uid: UID++, id: 'thr_a'});
+    const e0 = S.C.energy = 5;
+    await playCard(give('na_weave').uid);
+    check(S.C.energy === 99 + 1 && !S.C.hand.some(c => THREAD.has(c.id)) && thrV('thrAtk') > 0, 'Thread weave applies three threads');
+    S.C.loreOn = true; S.C.lore = 0; S.C.loreStep = 0;
+    await playCard(give('na_p1').uid);
+    await playCard(give('na_p2').uid);
+    check(S.C.lore === 2, 'Lore chain counts');
+    await playCard(give('ns_tap').uid);
+    check(S.C.lore === 0, 'Wrong card breaks the chain');
+    foe.bleed = 5;
+    const hp0 = foe.hp;
+    bleedFoe(foe);
+    check(foe.hp <= hp0 && foe.bleed === 6, 'Bleed triggers and grows');
+  });
+
+  await test('Chapter 2 indirect damage stops at 1 HP; non-hit kills give no kill experience', async () => {
     const r = run(2);
     const [foe] = battle(['porter']);
-    foe.el = foe.hp;
+    foe.block = 0;
+    foe.hp = 40;
+    foe.burn = 300;
+    foe.bleed = 30;
+    bleedFoe(foe);
     await endTurn();
-    await until(() => S.screen === 'reward', 'Damage-over-time reward');
+    check(foe.hp === 1 && alive(foe), 'Indirect floor: ' + JSON.stringify({hp:foe.hp}));
+    foe.block = 0;
+    foe.weath = 10;
+    weathBlast(foe, 15);
+    await until(() => S.screen === 'reward', 'Detonation kill reward');
     check(foe.dotKill && r.at.killEx === 0 && !$('#rwKill') && r.exp === 0, 'No direct-kill experience');
   });
 

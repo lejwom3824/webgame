@@ -193,12 +193,13 @@ function renderPlayer(){
   if(noBlk())chips.push(stChip('noBlk',C.noBlkT-C.turn+1,`방어도 획득 불가 ${C.noBlkT-C.turn+1}턴`,'bad'));
   if(C.discount)chips.push(stChip('discount','','파편 장식 · 다음 카드 -1'));
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
-  if(C.pSteam)chips.push(kwChip('steam',C.pSteam,`증기 ${C.pSteam}`));if(C.heat)chips.push(kwChip('heat',C.heat,`열기 ${C.heat}`));
-  if(C.pCool)chips.push(kwChip('cool',C.pCool,`냉매 ${C.pCool} · 불씨 -${C.pCool}`));if(C.pFrozen)chips.push(kwChip('freeze','','냉동'));if(C.pCrack)chips.push(kwChip('crack',C.pCrack,`깨짐 ${C.pCrack}단계`));
-  if(C.art)chips.push(kwChip('art',C.art,`예술적 감각 ${C.art}`));if(masterOn())chips.push(kwChip('work','','작품-완성'));
-  if(C.food)chips.push(`<span class="chip good">먹기 ${C.food}${C.full?' · 배부름':''}${C.sat?` · 포화 ${C.sat}`:''}</span>`);
+  if(C.pSteam)chips.push(kwChip('steam',C.pSteam,`증기 ${C.pSteam}`));if(C.heat)chips.push(kwChip('heat',C.heat,`열기 ${C.heat} · 데미지 +200% · 턴 종료 때 증기 10 이상이어야 유지`));if(C.forge)chips.push(`<span class="chip brass">단조 ${C.forge} · 기본 카드 +${C.forge*5}% · 공격레벨 +${C.forge*2}</span>`);
+  if(C.pCool)chips.push(kwChip('cool',C.pCool,`냉매 ${C.pCool} · 불씨 -${C.pCool} · 턴마다 -1`));if(C.pFrozen)chips.push(kwChip('freeze','','냉동'));if(C.pCrack)chips.push(kwChip('crack',C.pCrack,`깨짐 ${C.pCrack}단계`));
+  if(C.art)chips.push(kwChip('art',C.art,`예술적 감각 ${C.art}`));if(masterOn())chips.push(kwChip('work','',mpOn()?'걸작':'작품-완성'));if(C.drain)chips.push(`<span class="chip bad">고갈 ${C.drain}턴</span>`);
+  if(C.pEl)chips.push(kwChip('shock',C.pEl,`전격 ${C.pEl}`));if(C.pNumb)chips.push(kwChip('numb',C.pNumb,`마비 ${C.pNumb} · 회피 -${C.pNumb}`));if(C.pBurn)chips.push(kwChip('burn',C.pBurn,`소각 ${C.pBurn} (체력 1까지)`));if(C.pBleed)chips.push(`<span class="chip bad">출혈 ${C.pBleed} · 카드를 낼 때마다 피해</span>`);if(C.pWeath)chips.push(`<span class="chip bad">풍화 ${C.pWeath}</span>`);
+  if(C.ember)chips.push(`<span class="chip brass">타다 남은 불씨 ${C.ember}</span>`);if(C.lore)chips.push(`<span class="chip good">고증 ${C.lore} · 다음 연계 ${'①②③'[(C.loreStep||0)%3]}</span>`);if(C.watchN)chips.push(`<span class="chip good">관망 ${C.watchN}</span>`);if(thrV('thrAtk'))chips.push(`<span class="chip good">실 · 데미지 +${Math.round(thrV('thrAtk')*100)}%</span>`);if(thrV('thrDef'))chips.push(`<span class="chip good">실 · 받는 피해 -${Math.round(thrV('thrDef')*100)}%</span>`);
+  if(C.food||C.full)chips.push(`<span class="chip good">먹기 ${C.food||0}/10${C.full?` · 포만감 ${C.full}`:''}</span>`);
   if(C.nullKinds&&C.nullKinds.length)chips.push(`<span class="chip bad">무효: ${C.nullKinds.map(k=>KIND_N[k]).join('·')}</span>`);
-  if(C.talkDisc)chips.push(`<span class="chip good">해설 · 다음 카드 ${C.talkDisc}장 -1</span>`);
   const pct=clamp(r.hp/r.maxHp*100,0,100);
   $('#ppanel').innerHTML=`${gapBarHTML()}<div class="pp-name">일반인<small>Lv ${r.lvl}</small></div>
     <div class="pp-hp"><div class="pbar${pct<=25?' low':''}"><i style="width:${pct}%"></i><span>${Math.max(0,r.hp)} / ${r.maxHp}</span></div></div>

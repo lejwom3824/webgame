@@ -193,7 +193,7 @@ async function execAct(name){
   if(name==='은빛 소환'&&E.boss){if(!knAlive(E).length)summonKnights();else{knAlive(E).forEach(k=>k.hp=k.max);fxAt('enemy','은빛 기사 회복','info')}}
   else if(a.k==='def'){for(const x of a.d){const v=rollDie(x);E.block+=v;fxAt('enemy',`+${v} 방어도`,'block');clog(`방어 주사위 ${v} → 방어도 +${v} (현재 ${E.block})`,'e')}}
   if(a.fx&&!C.over&&r.hp>0)await a.fx(hit);
-  E.actX=1;E.actFlat=0;a2AfterAct(E,name);
+  E.actX=1;E.actFlat=0;a2AfterAct(E,name);a2FoeAct(E);
   if(a.pend)C.pend.push(a.pend);
   if(ENEMY[E.key].order||E.boss)E.idx++;
   E.last.push(name);if(E.last.length>2)E.last.shift();

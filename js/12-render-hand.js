@@ -21,7 +21,6 @@ function cardPower(c,x){const o=cardStrikeOpts(c),[a,b]=pDieRange(x),sc=atkScale
 /* 카드 앞면 수치 — 전투 중 패에 있으면 적용된 값, 그 밖에는 기본 값 */
 function frontVals(id,inst){const live=liveCard(inst),dice=((live?cdef(inst):CARDS[id]).d)||[];if(!dice.length)return'';
   const g=[];for(const x of dice){const l=g[g.length-1];if(l&&l.t===x.t&&l.a===x.a&&l.b===x.b)l.n++;else g.push({...x,n:1})}
-  if(live&&id==='s2_piston'&&(S.C.heat||0)>0)g.forEach(x=>{if(x.t==='atk')x.n=5});
   return g.map(x=>{let lo=x.a,hi=x.b,cls='';
     if(live){if(x.t==='atk')[lo,hi]=atRef(()=>cardPower(inst,x));else if(x.t==='def'){const f=v=>Math.round(v*(pt('defUp')?1.25:1)*(pt('defDown')?.75:1));lo=f(x.a);hi=f(x.b)}
       cls=lo+hi>x.a+x.b?' up':lo+hi<x.a+x.b?' dn':''}

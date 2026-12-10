@@ -306,7 +306,7 @@ function palWatch(){const C=S.C,r=S.run;if(!C||!r||!r.pal||C.over)return;if(isMa
   if(C.pSteam)palBark('steam','숨이 막혀요... 몸이 눅눅해지는 것 같아요.','증기');if(C.heat)palBark('heat','뜨거워요! 뭔가 힘이 나는데요? 금방 식을 것 같아요.','열기');
   if(C.pCool)palBark('cool','차가워요... 몸이 잘 안 움직여요.','냉매');if(C.pFrozen)palBark('frozen','얼었어요! 움직일 수가 없어요!','냉동');if(C.pCrack)palBark('crack','언 부분을 맞았더니 엄청 아파요..!','깨짐');
   if(C.art)palBark('art','방금 그거, 왠지 멋있었어요. 왜인지는 모르겠어요.','예술적');if(C.hand.some(c=>c.id==='art_wip'))palBark('wip','뭔가 만들어지고 있어요.');if(typeof masterOn==='function'&&masterOn())palBark('done','다 됐어요! 잘은 모르겠는데 대단해요!','작품');
-  if(C.food)palBark('food','뭔가 엄청난 맛! 맛있어요!','먹기');if(C.full)palBark('full','배불러요, 이제 열심히 해 볼게요!','배부름');if(C.sat)palBark('sat','뭔가 더 강하게 내려칠 수 있을 것 같아요! 하지만.. 이제 조금 속이 안 좋네요.','포화');
+  if(C.food)palBark('food','뭔가 엄청난 맛! 맛있어요!','먹기');if(C.full)palBark('full','배불러요, 이제 열심히 해 볼게요!','포만감');if(C.sat)palBark('sat','뭔가 더 강하게 내려칠 수 있을 것 같아요! 하지만.. 이제 조금 속이 안 좋네요.','포화');
   if(E){const g=gimOf(E);if(g==='guard')palBark('g_guard','위험해 보여요!','행동');if(g==='read')palBark('g_read','저 사람, 어디를 칠지 보고 있어요!','행동');if(g==='stagger')palBark('g_stag','뭔가 더 아플 것 같아요!','행동');}}
 async function palHit(){const r=S.run,C=S.C,p=r.pal;if(!palUp())return;const E=C.E;if(!E||!alive(E))return;const Q=MATE[p.k]||MATE.girl;
   const atkC=(p.cards||[]).filter(c=>(CARDS[c.id].d||[]).some(x=>x.t==='atk'));if(!atkC.length&&!Q.die)return;
