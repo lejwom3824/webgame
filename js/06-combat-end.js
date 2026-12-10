@@ -16,6 +16,7 @@ function winCombatGo(res){
   const top=all.find(f=>f.tier==='boss')||all.find(f=>f.tier==='elite')||all[0];
   if(r.act===2&&killed.length&&!(C.atInfo&&C.atInfo.evb))r.flags.a2Felled=1;
   if((r.act||1)===1&&killed.some(f=>(f.key==='priest'||f.key==='burner')&&!f.tut)&&!r.flags.heresy){r.flags.heresy=1;lines.push(['이단 표식','노른교 신자를 무력화했다'])}
+  const curseBy=(r.act||1)===1&&!r.flags.curseSeen?killed.find(f=>f.key==='priest'&&!f.tut):null;if(curseBy)r.flags.curseSeen=1;
   for(const E of killed){
     r.kills++;if(E.key==='cadet')r.flags.cadetGone=1;
     if(pt('killHeal')){const h=Math.min(r.maxHp-r.hp,Math.round(r.maxHp*.05));if(h>0){r.hp+=h;lines.push([PTRAIT.killHeal.n,`체력 +${h}`])}}
@@ -48,6 +49,7 @@ function winCombatGo(res){
     hideCombatUI();
     if(then==='win2')return showAct2Victory(gold,lines,loot[0]);
     if(evb)runFx(evb,()=>{});r.at={kind:'reward',gold,lines,loot,then,fledAll:!killed.length&&fled.length>0,rush:info.rush,chase,node:info.node,ev1:info.ev1||null,killEx,cards:evb?[]:info.bdeep?wsRewardCards(info.bdeep,true):rewardCards()};save();
+    if(curseBy&&typeof cineCurse==='function')return cineCurse(curseBy.name,()=>showReward(gold,lines,loot));
     showReward(gold,lines,loot);
   },REDUCED?100:900);
 }
