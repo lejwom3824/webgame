@@ -194,6 +194,7 @@ function renderPlayer(){
   if(C.discount)chips.push(stChip('discount','','파편 장식 · 다음 카드 -1'));
   if(C.blockDebt)chips.push(stChip('blockDebt',`-${C.blockDebt}`,`방어도 감소 -${C.blockDebt}`,'bad'));
   if(C.pSteam)chips.push(kwChip('steam',C.pSteam,`증기 ${C.pSteam}`));if(C.heat)chips.push(kwChip('heat',C.heat,`열기 ${C.heat} · 데미지 +200% · 턴 종료 때 증기 10 이상이어야 유지`));if(C.forge)chips.push(`<span class="chip brass">단조 활성화 · 공방 카드가 아닌 카드 +25% · 공격레벨 +5</span>`);
+  if(C.pViewT>=C.turn)chips.push(`<span class="chip bad">감상 강요 · ${C.pViewT===C.turn?'이번':'다음'} 턴 행동 불가</span>`);
   if(C.pCool)chips.push(kwChip('cool',C.pCool,`냉매 ${C.pCool} · 카드를 쓰면 막힘 (남은 거리만 쓰고 냉매 -1) · ${3+(C.pFrzN||0)}이면 빙결 · 턴마다 -1`));if(C.pFrozen)chips.push(kwChip('frozen','','빙결 — 냉동: 행동할 수 없음'));if(C.pCrack)chips.push(kwChip('crack',C.pCrack,`깨짐 ${C.pCrack}단계`));
   if(C.art)chips.push(kwChip('art',C.art,`예술적 감각 ${C.art}`));if(masterOn())chips.push(kwChip('work','',mpOn()?'걸작':'작품-완성'));if(C.drain)chips.push(`<span class="chip bad">고갈 ${C.drain}턴</span>`);
   if(C.pEl)chips.push(kwChip('shock',C.pEl,`전격 ${C.pEl}`));if(C.pNumb)chips.push(kwChip('numb',C.pNumb,`마비 ${C.pNumb} · 회피 -${C.pNumb}`));if(C.pBurn)chips.push(kwChip('burn',C.pBurn,`소각 ${C.pBurn} (체력 1까지)`));if(C.pBleed)chips.push(`<span class="chip bad">출혈 ${C.pBleed} · 카드를 낼 때마다 피해</span>`);if(C.pWeath)chips.push(`<span class="chip bad">풍화 ${C.pWeath}</span>`);

@@ -79,6 +79,7 @@ function canPlay(c){
   if(C.seal[c.uid]>0)return'봉인된 카드입니다';
   {const jw=jcDeny(c);if(jw)return jw}
   if(C.pFrozen&&C.turn>=C.pFrozenTurn)return'냉동 — 이번 턴에는 행동할 수 없습니다';
+  if(C.pViewT===C.turn)return'감상 강요 — 이번 턴에는 작품을 감상합니다';
   if(C.noWs&&CARDS[c.id].ws2===C.noWs)return'계약 파기 전투 — 계약한 공방의 카드는 사용할 수 없습니다';
   const trF=!!(r&&r.train&&r.tFree);
   if(!trF){
@@ -317,7 +318,7 @@ async function pStrike(die,o={}){
   if(hit&&C.lastStorm&&!C.stormFx){C.stormFx=true;stormWhirl()}
   const spA=!!E.spAtk;if(o.card)E.spAtk=true;
   if(!hit){fxAt('enemy','빗나감','miss');sfx('miss');clog(`${lb} 주사위 ${vs} · 적중률 ${ch}% · 판정 ${roll} → 빗나감`,'miss');palEv('miss');renderCombat();await wait(C.yeonFast||o.quick?0:170);return false}
-  E.block-=bl;E.hp-=loss;E.dmgTurn=(E.dmgTurn||0)+loss;ashLinkHit(E,loss);C.cardDmg=(C.cardDmg||0)+loss;C.cardHit=(C.cardHit||0)+bl+loss;hurtFace(loss);if(bl)knightCheck();
+  E.block-=bl;E.hp-=loss;E.dmgTurn=(E.dmgTurn||0)+loss;ashLinkHit(E,loss);mobHit(E,loss,bl);C.cardDmg=(C.cardDmg||0)+loss;C.cardHit=(C.cardHit||0)+bl+loss;hurtFace(loss);if(bl)knightCheck();
   if(crit){C.critAny=true;fxAt('enemy','치명타','info');critFx()}
   if(o.card)hamHit(E);
   if(o.card&&pasOn('fixate')&&spA){const a0=E.fixAcc||0;E.fixAcc=Math.min(50,a0+5);if(E.fixAcc>a0)clog(`필살의 집념: ${E.name}에 대한 명중률 +${E.fixAcc}%p`)}
