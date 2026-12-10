@@ -14,7 +14,7 @@ function setTarget(f){const C=S.C;if(!C||C.over||!alive(f))return;C.E=f;renderCo
    개별 가중치 = 한 명씩 차례로(주사위·연출 따로) / 광역 가중치 = 한 번의 공격으로 동시에(주사위 한 번, 연출 한 번, 적중·방어는 적마다)
    대절단 = 광역 가중치 5 */
 const AREA_W=new Set(['f_dae','sp_zone','sp_wave','h_sweep','hf_spin']);
-function cardWeight(c){const id=c.id;if(CARDS[id]&&CARDS[id].allFoes)return 1;let w=id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:id==='hf_spin'?3:id==='h_sweep'?2:0;return w}
+function cardWeight(c){const id=c.id;if(CARDS[id]&&CARDS[id].allFoes)return 1;if(CARDS[id]&&CARDS[id].wgt)return CARDS[id].wgt;let w=id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:id==='hf_spin'?3:id==='h_sweep'?2:0;return w}
 function weightTargets(c){const C=S.C,w=cardWeight(c);if(CARDS[c.id]&&CARDS[c.id].allFoes){const tg=[C.E,...liveFoes().filter(f=>f!==C.E)];return{tg,wb:0,area:tg.length>1}}if(!w)return{tg:[C.E],wb:0,area:false};
   const others=liveFoes().filter(f=>f!==C.E),tg=[C.E,...others.slice(0,w)];return{tg,wb:Math.max(0,w-others.length),area:AREA_W.has(c.id)&&tg.length>1}}
 /* 적 그림 — 2장 공방 사람 · 경비원 · 공무원 (임시 실루엣) */
@@ -37,7 +37,7 @@ function heatCap(isP){return isP?HEAT_CAP+(gs('heatMax')||0)+(S.C.heatCapAdd||0)
 function neutCool(o,bk,n){const u=Math.min(n,Math.floor((o[bk]||0)/100));if(u){o[bk]-=u*100;clog(`냉매 ${u} — 소각 ${u*100} 중화`)}return n-u}
 function neutBurn(o,ck,n){const u=Math.min(o[ck]||0,Math.floor(n/100));if(u){o[ck]-=u;clog(`소각 ${u*100} — 냉매 ${u} 중화`)}return n-u*100}
 /* 플레이어에게 부여 */
-function a2Give(k,n){const C=S.C;if(!C||n<=0)return;
+function a2Give(k,n){const C=S.C;if(!C||n<=0)return;if((k==='el'||k==='burn')&&C.kmGloveT===C.turn){n=Math.ceil(n/2);clog('절연 장갑: 절반만 걸린다')}
   if(k==='steam'){n*=gs('steam2')?2:1;C.pSteam=(C.pSteam||0)+n;fxAt('player',`증기 +${n}`,'info');clog(`플레이어에게 증기 ${n} (현재 ${C.pSteam})`,'e');return}
   if(k==='cool'){if(gs('coolImm')){fxAt('player','보온 장갑 — 냉매 무시','block');return}n=neutCool(C,'pBurn',n);if(n<=0)return;
     C.pCool=(C.pCool||0)+n;fxAt('player',`냉매 +${n}`,'info');clog(`플레이어에게 냉매 ${n} (현재 ${C.pCool})`,'e');
@@ -174,8 +174,8 @@ function stTurnStart(){const C=S.C;if(C.forge)C.forgeTurns=(C.forgeTurns||0)+1;
   if(C.stAnvil){if(C.stAnvil.n>0&&!C.stAnvil.loss){clog('모루 받치기: 다 막았다 — 증기 5, 다음 망치질 위력 +30');a2Give('steam',5);C.hamNext=(C.hamNext||0)+30}C.stAnvil=null}
   if(C.lidNext){clog('화덕 뚜껑 덮기: 뚜껑을 다시 연다');a2Give('steam',C.lidNext);C.lidNext=0}
   C.stHide=0;C.stCounter=0;C.stBoiler=0;C.hamNextT=0}
-function stDodge(E){const C=S.C;kvDodge(E);ashDodge(E);if(C.stHide&&E&&alive(E)){clog('김 속으로 숨기: 피했다 — 대상에게 증기 5, 드로우 1');a2Hit('steam',5,E);drawN(1)}}
-function stFoeHit(E,loss,hadBlk){const C=S.C;kvFoeHit(E,loss,hadBlk);ashFoeHit(E,loss,hadBlk);
+function stDodge(E){const C=S.C;kvDodge(E);ashDodge(E);rkDodge(E);if(C.stHide&&E&&alive(E)){clog('김 속으로 숨기: 피했다 — 대상에게 증기 5, 드로우 1');a2Hit('steam',5,E);drawN(1)}}
+function stFoeHit(E,loss,hadBlk){const C=S.C;kvFoeHit(E,loss,hadBlk);ashFoeHit(E,loss,hadBlk);rkFoeHit(E,loss,hadBlk);
   if(C.stAnvil){C.stAnvil.n++;C.stAnvil.loss+=loss}
   if(C.stCounter){a2Give('steam',2);if(!C.hamFree){C.hamFree=1;clog('맞받아치는 김: 다음 망치질은 남은 거리가 줄지 않음')}}
   if(C.stBoiler&&hadBlk&&C.block<=0){C.stBoiler=0;const n=C.pSteam||0;C.pSteam=0;if(n&&E&&alive(E)){clog(`터지는 보일러: 증기 ${n}을 터뜨린다`);withE(E,()=>fixedDmg(n*8,'터지는 보일러',false,true))}}}
@@ -275,7 +275,7 @@ function a2AfterDraw(){const C=S.C;
   if(C.redefMore)redefine(C.redefMore),C.redefMore=0;
 }
 /* 턴 시작 (불씨 계산 전) — 냉매·마비·풍화 감소, 포만감 방어 */
-function a2TurnStart(){const C=S.C;C.tmpE=0;stTurnStart();kvTurnStart();ashTurnStart();
+function a2TurnStart(){const C=S.C;C.tmpE=0;stTurnStart();kvTurnStart();ashTurnStart();rkTurnStart();
   if(C.coldAuto&&alive(C.E))a2Hit('cool',C.coldAuto);if(C.foodAuto)foodGain(null,C.foodAuto,true);if(eq('own_kr')&&C.turn>=3)gainBlock(15,0,'오래된 근속 배지');
   if(C.pCool>0)C.pCool--;if(C.pNumb>0)C.pNumb=Math.max(0,C.pNumb-NUMB_DECAY);
   for(const f of liveFoes()){if(f.numb>0)f.numb=Math.max(0,f.numb-NUMB_DECAY);if(f.weathDecay&&f.weath>0)f.weath=Math.floor(f.weath*(1-WEATH_DECAY))}
@@ -299,7 +299,7 @@ async function a2EndTurn(){const C=S.C;kvFlushAll();ashEndTurn();
   return false;
 }
 /* 적이 카드를 쓸 때 — 출혈 (행동 반격), 플레이어의 풍화 누적 */
-function a2FoeAct(E){const C=S.C;bleedFoe(E);if(C.pWeath>0)C.pWeath++}
+function a2FoeAct(E){const C=S.C;bleedFoe(E);rkFoeAct(E);if(C.pWeath>0)C.pWeath++}
 /* 적의 턴 시작·끝 (그 적이 C.E일 때) */
 function a2EnemyTurnStart(E){
   if(E.frozen){E.frozen=false;E.frozeSkip=true}

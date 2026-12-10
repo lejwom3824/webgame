@@ -106,7 +106,7 @@ function cardStrikeOpts(c){
   const C=S.C,E=C.E,r=S.run,d=CARDS[c.id];
   const flat=C.temper*25+(d.type==='atk'?(C.ashBonus||0):0)+(d.flatFn?d.flatFn(C,E):0)+hamFlat(d)+(d.type==='atk'&&C.lateDmg?C.lateDmg*5*C.turn:0)
     +(d.type==='atk'?gs('flat')+((r.flags.actF&&r.flags.actF.atkFlat)||0):0)+(d.type==='atk'?wpnDmg():0);
-  return{flat,atk:pAtk(),pierce:!!d.pierce,leech:false,onHit:d.onHitBleed||d.onHitEl?()=>{if(d.onHitBleed)a2Hit('bleed',d.onHitBleed);if(d.onHitEl)a2Hit('el',d.onHitEl)}:null,x:(1+.1*(C.rot||0))*loreX(C,d)*(1+thrV('thrAtk'))*(C.forge&&basicCard(c.id)?1.25:1)*((c.id==='hook'&&C.blockGot)?2:1)*(d.xFn?d.xFn(C,E):1)*ashX()*(gs('dmg2')?2:1)*linkDmgX(),scale:1};
+  return{flat,atk:pAtk(),pierce:!!d.pierce,leech:false,onHit:d.onHitBleed||d.onHitEl||d.onHitFn?()=>{if(d.onHitBleed)a2Hit('bleed',d.onHitBleed);if(d.onHitEl)a2Hit('el',d.onHitEl);if(d.onHitFn)d.onHitFn(S.C)}:null,x:(1+.1*(C.rot||0))*loreX(C,d)*(1+thrV('thrAtk'))*(C.forge&&basicCard(c.id)?1.25:1)*((c.id==='hook'&&C.blockGot)?2:1)*(d.xFn?d.xFn(C,E):1)*ashX()*(gs('dmg2')?2:1)*linkDmgX(),scale:1};
 }
 /* 카드 사용 중 오류가 나도 조작이 멈추지 않게 (S.busy가 남아 드로우·턴 종료가 막히는 것 방지) */
 async function playCard(uid){const c0=S.C&&S.C.hand.find(x=>x.uid===uid);if(S.tb&&c0){const st=tbStep();if(st&&st.m==='play')S.tb.lock=true}try{return await playCardRaw(uid)}catch(e){console.error(e);clog('오류: '+e.message,'e');toast('오류',e.message)}finally{S.busy=false;if(S.C)S.C.hamSelf=false;if(S.C&&!S.C.over)renderCombat();if(c0&&S.C&&!S.C.hand.includes(c0))setTimeout(()=>tbEv('played',c0.id),60)}}
@@ -167,7 +167,7 @@ async function playCardRaw(uid,o={}){
   for(const x of dice){
     if(C.over)break;
     if(x.t==='atk'){hadAtk=true;const W=weightTargets(c),wArea=!!cardWeight(c),aR=W.area&&!masterOn()?rollDie(x,true):null;let aN=0;for(const f of W.tg){if(C.over)break;if(!alive(f))continue;const prev=C.E;C.E=f;const aQ=W.area&&aN++>0;
-        if(await pStrike(x,{...so,card:true,wArea,critForce:!!C.firstNow,critAdd:C.firstNow||0,critP:C.critP||0,scale:(so.scale||1)*(x.sc||1)*(storm?2:1),critCard,label:W.area?`${x.lb||'공격'} · 광역 ${W.tg.length}명`:x.lb,r0:aR,quick:aQ,wb:W.wb,nul,sure:!!d.sure||!!(d.sureFn&&d.sureFn(C,f)),shatter:!!d.shatter,shPass:!!d.shPass,accAdd:(d.acc||0)+(d.accFn?d.accFn(C,ctx):0)+shinAcc+(C.accNow||0)})){hitAny=true;if(U&&d.apPush&&alive(f)&&!f.noAct&&f.apMax>0){const a0=f.ap;f.ap=Math.min(f.apMax,f.ap+d.apPush);if(f.ap>a0){clog(`${f.name}: 남은 거리 +${f.ap-a0}`);knockFx(f,f.ap-a0);renderCombat()}}}
+        if(await pStrike(x,{...so,card:true,wArea,critForce:!!C.firstNow,critAdd:C.firstNow||0,critP:C.critP||0,scale:(so.scale||1)*(x.sc||1)*(storm?2:1),critCard,label:W.area?`${x.lb||'공격'} · 광역 ${W.tg.length}명`:x.lb,r0:aR,quick:aQ,wb:W.wb,nul,sure:!!d.sure||!!(d.sureFn&&d.sureFn(C,f))||!!C.rkSureN,shatter:!!d.shatter,shPass:!!d.shPass,accAdd:(d.acc||0)+(d.accFn?d.accFn(C,ctx):0)+shinAcc+(C.accNow||0)})){hitAny=true;if(U&&d.apPush&&alive(f)&&!f.noAct&&f.apMax>0){const a0=f.ap;f.ap=Math.min(f.apMax,f.ap+d.apPush);if(f.ap>a0){clog(`${f.name}: 남은 거리 +${f.ap-a0}`);knockFx(f,f.ap-a0);renderCombat()}}}
         if(f.dead||f.hp<=0){ctx.killed=true;if(gs('killEat')&&!C.over)foodGain(null,gs('killEat'),true);}
         if(!C.over&&alive(prev))C.E=prev}}
     else if(x.t==='def')gained+=gainBlock(Math.round((nul?0:(d.defFn?d.defFn(C,rollDie(x)):rollDie(x)))*(dblOn?2:1)*(learnOn?1.5:1)),0,'방어 주사위');
@@ -219,7 +219,7 @@ async function playCardRaw(uid,o={}){
   else if(exhaust){C.exh.push(c);clog(`「${CARDS[c.id].name}」 소멸`);tutEvent('exh');}
   else if(c._back){delete c._back;C.hand.push(c);clog(`「${CARDS[c.id].name}」 패로 돌아옴`)}
   else{C.disc.push(c)}
-  if(U){stAfter(c,d);kvAfter(c,d,ctx);ashAfter(c,d,ctx);linkAfter();a2AfterPlay(c,d);C.lastKind=cardKind(d)||d.type;C.useN=C.useN||{};C.useN[c.id]=(C.useN[c.id]||0)+1}
+  if(U){stAfter(c,d);kvAfter(c,d,ctx);ashAfter(c,d,ctx);rkAfter(c,d,ctx);linkAfter();a2AfterPlay(c,d);C.lastKind=cardKind(d)||d.type;C.useN=C.useN||{};C.useN[c.id]=(C.useN[c.id]||0)+1}
   S.busy=false;
   if(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))tutEvent('atk');
   if((d.d||[]).some(x=>x.t==='def'))tutEvent('def');
