@@ -6,6 +6,11 @@ function makeEnemy(key){
   if(!d.hpR&&HPR2[key])d.hpR=HPR2[key];
   /* 문서에 체력 범위가 따로 적힌 적은 그 범위를 레벨에 맞춰 나눔 (이단심문관 308~422) */
   let maxHp=HPF2[key]||(d.hpR?Math.round(d.hpR[0]+(d.hpR[1]-d.hpR[0])*(lv-d.lv[0])/(d.lv[1]-d.lv[0])):hpAt(d.st?ri(d.st.hp[0],d.st.hp[1]):d.hp1,lv));
+  /* V3.0 2장 체력 (소유자 지시 12월 10일) — 확정 체력 공식 그대로: 레벨 L 체력 = 1레벨 체력 × (1 + 누적 LvHP% / 100) + 10 × (L − 1)
+     공식은 안 건드리고 레벨(일반 40~59, 정예 60~80)과 적마다의 1레벨 체력만 올림. 옛 고정 체력표(HPR2·HPF2)는 2장 일반·정예에 안 씀 */
+  if(d.act2&&d.tier!=='boss')maxHp=hpAt(d.hp1,lv);
+  /* 보스: 35레벨 몸(체력 공식) + 장비 체력 */
+  const gearHp=d.gear?Math.round(d.gear.reduce((n,g)=>n+g.hp,0)*(d.gearX?d.gearX():1)):0;
   const E={key,name:d.names?pick(d.names):d.name,sub:d.sub||'',tier:d.tier,lv,maxHp,hp:0,atk:d.st?ri(d.st.atk[0],d.st.atk[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),def:d.st?ri(d.st.def[0],d.st.def[1])+lvAB(lv):d.atkFix||lvAB(lv)+(d.ab||0),acc:d.acc,eva:d.eva,nord:!!d.nord,block:0,evaB:0,weak:0,vuln:0,el:0,burn:0,traits:[],
     frost:false,revenge:0,firstAtk:true,turn:0,prosth:false,coward:false,fled:false,intent:null,idx:0,last:[],boss:key==='bishop',steam:0,heat:0,cool:0,crack:0,food:0};
   const nT=d.tier==='normal'?ri(0,1):d.tier==='elite'?ri(1,2):0;
@@ -24,7 +29,7 @@ function makeEnemy(key){
     E.maxHp=Math.round(E.maxHp*mk((tb.hp[a]||{})[t]));E.dmgMul=Math.round(((a===1?(tb.dmg[a]||{})[t]:mk((tb.dmg[a]||{})[t]))||1)*1000)/1000}
   /* 기입관: 페이즈당 체력은 난이도별 고정값 (V2.29.49.12) */
   if(key==='bishop')E.maxHp=Math.round(BISHOP_HP*diffEm());/* 순수유물주의자: 페이즈당 3000 */
-  if(key==='clerk')E.maxHp=CLERK_HP[(S.run&&S.run.diff)||'easy']||CLERK_HP.easy;
+  if(key==='clerk'){E.bodyHp=hpAt(d.hp1,lv);E.gearHp=gearHp;E.maxHp=E.bodyHp+gearHp}
   E.hp=E.maxHp;
   if(E.boss){Object.assign(E,{phase:1,anger:0,human:0,p2turns:0,mercyCD:-1,wfSkip:false,said:{},baseAcc:E.acc,kn:null,pendPhase:0});
   }
@@ -43,7 +48,7 @@ function startCombat(E0){try{ultReset()}catch(e){}
     evaMod:(r.next&&r.next.eva)||0,costMod:(r.next&&r.next.cost)||0,cost1:(r.next&&r.next.cost1)||0};
   if(C.E.tut){C.E.intent=null}
   for(const f of C.foes){if(f.apMax==null){f.apMax=f.boss?10:f.tier==='elite'?6:5}f.ap=f.apMax;f.early=false}
-  C.atInfo={rush:r.at&&r.at.rush!=null?r.at.rush:null,laev:!!(r.at&&r.at.laev),node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,spar:(r.at&&r.at.spar)||null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}palStart();C.noWs=C.rush===2&&r.rushWs?r.rushWs:null;
+  C.atInfo={rush:r.at&&r.at.rush!=null?r.at.rush:null,laev:!!(r.at&&r.at.laev),node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight),layer:(r.at&&r.at.layer)||null,bfight:(r.at&&r.at.bfight)||null,bdeep:(r.at&&r.at.bdeep)||null,bws:r.at&&r.at.bfight?regWS(r.at.bfight):null,patrol:!!(r.at&&r.at.patrol)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}palStart();C.noWs=C.rush===2&&r.rushWs?r.rushWs:null;
   C.eqUsed={};C.wsUse={};
   if(eqW('km_b')){const pool=EQ_ALL.filter(k=>!EQUIP[k].ws&&!EQUIP[k].held&&!(r.equip||[]).includes(k));if(pool.length)C.tempEq=pick(pool)}
   S.C=C;S.screen='combat';viewFor('combat');

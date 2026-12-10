@@ -311,3 +311,9 @@
 .face.gr-adv{--fr:#6a9fd8;--fr2:#6a9fd866}.dkrow.g-adv{border-left-color:#6a9fd8}
 .gb-c.gwp b{color:#e4c48e}.gb-wslot{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);min-width:44%;padding:6px 10px;border:1px solid #8a7550;border-radius:6px;background:#15191e;color:#e8e2d4;text-align:center;font-size:14px}.gb-wslot i{display:block;font-style:normal;color:#e4c48e;font-size:12px}
 .shopwpn{display:flex;align-items:center;gap:14px;padding:10px 14px;margin:6px 0 10px;border:1px solid #3b434d;border-radius:8px;background:#151a20}.shopwpn .sw-i{flex:1}.shopwpn b{font-size:18px;color:#e8e2d4;margin-right:8px}.shopwpn p{margin:4px 0 0;color:#9aa3ad;font-size:14px}
+/* 등급 색 (소유자 2026-12-10): 일반 흰색 · 희귀 초록 · 고급 파랑 · 영웅 보라 · 전설 노랑 · 고유 주황 */
+.face.gr-common{--fr:#e9e5dc;--fr2:#e9e5dc55}.face.gr-rare{--fr:#58c46a;--fr2:#58c46a66}.face.gr-adv{--fr:#5a9be6;--fr2:#5a9be666}
+.face.gr-hero{--fr:#a86ce4;--fr2:#a86ce477}.face.gr-legend{--fr:#f2c94c;--fr2:#f2c94c88}.face.gr-unique{--fr:#f08a3c;--fr2:#f08a3c77}
+.dkrow.g-common{border-left-color:#e9e5dc}.dkrow.g-rare{border-left-color:#58c46a}.dkrow.g-adv{border-left-color:#5a9be6}.dkrow.g-hero{border-left-color:#a86ce4}.dkrow.g-legend{border-left-color:#f2c94c}.dkrow.g-unique{border-left-color:#f08a3c}
+.eqcard.g-adv,.gslot.g-adv{border-color:#5a9be6aa;box-shadow:inset 0 0 0 1px #5a9be622}.g-adv .eqtag,.eqcard.g-adv b,.gslot.g-adv b{color:#8dbbf0}
+.eqcard.g-unique,.gslot.g-unique{border-color:#f08a3cbb;box-shadow:inset 0 0 0 1px #f08a3c33}.g-unique .eqtag,.eqcard.g-unique b,.gslot.g-unique b{color:#f6a866}

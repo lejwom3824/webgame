@@ -1,5 +1,4 @@
 "use strict";
-const INN_COST=5000,INN_HEAL=.15,INN_HOURS=8;
 /* ================= 자명종의 강제 · 기입관의 고정 · 노트 (V2.29.48.12) =================
    자명종(시간): 니다벨리르에 온 뒤 10시간마다 강제가 하나 걸림. 굳지 않은 강제는 다음 10시간에 사라지고 새 강제가 생김.
      중앙정부 문이 열린 뒤에는 사라지지 않고 10시간마다 하나씩 겹쳐 쌓임.
@@ -9,7 +8,7 @@ const INN_COST=5000,INN_HEAL=.15,INN_HOURS=8;
 const JM_KIND=['noGo','mustGo','noBuy','noStock','gearLock','cardLock','noRefresh'];
 const JM_MUST=new Set(['mustGo','gearLock','cardLock']);
 const ORD_N=['첫째','둘째','셋째','넷째','다섯째','여섯째'];
-function jmOn(){const r=S.run;return!!(r&&r.act===2&&r.m2&&r.m2.v===2)}
+function jmOn(){const r=S.run;return!!(r&&r.act===2&&r.m2&&r.m2.v===3)}
 function jmS(){const r=S.run;if(!r.jm)r.jm={acts:0,list:[],need:ri(10,20),open:false,note:[],noteNew:false,seq:0};return r.jm}
 const jmList=()=>jmOn()?jmS().list:[];
 const jmHas=k=>jmList().some(x=>x.k===k);
@@ -61,7 +60,7 @@ const jmNoBuy=(t,i)=>jmList().some(x=>x.k==='noBuy'&&x.t===t&&x.i===i);
 const jmNoStock=ws=>jmList().some(x=>x.k==='noStock'&&x.ws===ws);
 const jmKeepSlots=()=>jmList().filter(x=>x.k==='noRefresh').map(x=>x.i);
 function jmLine(x){
-  if(x.k==='noGo')return x.reg?`${DIR2[x.reg].n}쪽 구역에 들어가는 것`:`지도에 표시된 막에 들어가는 것`;
+  if(x.k==='noGo')return x.reg?`${zoneName(x.reg)} 구역에 들어가는 것`:`지도에 표시된 막에 들어가는 것`;
   if(x.k==='mustGo')return'가야 할 곳에 가까워지는 쪽으로만 걷는 것';
   if(x.k==='noBuy')return`상점 ${x.t==='card'?'카드':'장비'} 진열대 ${ORD_N[x.i]} 칸의 물건을 사는 것`;
   if(x.k==='noStock')return`${WS2[x.ws].n} 주식을 사고파는 것`;
@@ -246,3 +245,38 @@ function jcMark(c){if(!jcOn())return null;const J=jcS(),id=c.id,T=S.C.turn;
   if(J.weak[id]>=T)return{cls:'jc-lock',m:'<span class="mark jclock">잠김</span>'};
   if((J.use[id]||0)>=2)return{cls:'jc-warn',m:'<span class="mark jcwarn">경고</span>'};return null}
 
+
+/* ================= 우편함 (V3.0) — 통합본 19-4-2 =================
+   막을 이동할 때마다 기송관으로 서신이 하나 내려옴. 종류: 제한 통보 · 금액 · 스팸 (동료 편지는 소유자 보류).
+   읽기만 하는 서신 — 효과 없음. 최근 30통만 보관. */
+const MAIL_MAX=30;
+const MAIL_SPAM=[
+ ['스타인러 공방','새 동력 장치 입고. 고장 나면 고치러 오십시오. 고치는 값은 따로 받습니다.'],
+ ['크리뷔스 공방','냉각기 점검 기간입니다. 점검 기간에는 문을 닫습니다. 점검 기간은 늘 입니다.'],
+ ['아쉬부티 공방','이번 달 작품 전시. 입장료 없음. 나갈 때 받습니다.'],
+ ['레미 공방','굴뚝 청소 인부 모집. 경력 무관. 숨은 참을 수 있어야 함.'],
+ ['크리밀라 공방','사시는 곳이 기록과 다르면 기록이 맞습니다.'],
+ ['중앙정부','기송관에 이물질을 넣지 마십시오. 넣은 사람은 기록됩니다.'],
+ ['중앙정부','이 서신은 발신 전용입니다. 답장은 관을 막습니다.'],
+ ['(발신인 없음)','당첨을 축하드립니다. 수령은 중앙정부 문이 열린 뒤 가능합니다.']];
+function mailS(){const r=S.run;return r.mail||(r.mail={l:[],nw:0,seq:0})}
+function mailArrive(){if(!jmOn()||S.run.mode!=='human')return;const r=S.run,B=mailS(),J=jmS(),opt=[];
+  if(J.list.length)opt.push(['lim',35]);opt.push(['amt',25],['spam',40]);
+  let w=rnd()*opt.reduce((a,o)=>a+o[1],0),k='spam';for(const o of opt){if((w-=o[1])<0){k=o[0];break}}
+  const h=Math.floor(t2Now()/60),m={no:++B.seq,h,k};
+  if(k==='lim'){const x=pick(J.list);m.from='중앙정부';m.t=`다음을 알립니다. 「${jmLine(x)}」 — ${x.fixed?'기입되었습니다.':'아직 기입되지 않았습니다.'}`}
+  else if(k==='amt'){const mul=t2PriceMul();m.from='중앙정부 회계';m.t=`이방인 소지금 ${money(r.gold)}. 현재 물가 ×${mul.toFixed(2)}.${jmS().open?' 문이 열린 뒤로 물가는 오르기만 합니다.':` 중앙정부 ${t2DoorLeft()}.`}`}
+  else{const s=pick(MAIL_SPAM);m.from=s[0];m.t=s[1]}
+  B.l.unshift(m);if(B.l.length>MAIL_MAX)B.l.length=MAIL_MAX;B.nw++}
+function openMail(){if(S.modalLock||S.busy)return;const B=mailS(),m=$('#modal');m.hidden=false;const nw=B.nw;B.nw=0;
+  const K={lim:'제한 통보',amt:'금액',spam:'스팸'};
+  m.innerHTML=`<div class="panel jm-note" style="width:min(680px,100%)"><div class="maphead"><div><div class="psub">막을 옮길 때마다 기송관으로 내려온다</div><div class="ptitle">우편함</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+    <ul class="mail-l">${B.l.map((x,i)=>`<li class="${i<nw?'nw ':''}${x.k}"><div><b>${x.from}</b><em>${K[x.k]} · ${x.h}시간째 · ${String(x.no).padStart(3,'0')}</em></div><span>${x.t}</span></li>`).join('')||'<li class="none">아직 온 서신이 없다</li>'}</ul></div>`;
+  $('#mClose').onclick=()=>{closeModal();renderTop()};save()}
+
+/* ================= 시각적 정보 최소화 (V3.0) — 지도에서 상점·주택 기송관, 돔 윤곽, 바닥 선, 받침대를 숨김 ================= */
+function applyMinVis(){stage.classList.toggle('minvis',!!SET.minVis)}
+function askMinVis(next){const m=$('#modal');m.hidden=false;
+  m.innerHTML=`<div class="panel" style="width:min(560px,100%);text-align:center;align-items:center"><div class="ptitle">시각적 정보 최소화</div><div class="ptext" style="text-align:center">니다벨리르 지도에는 기송관과 돔 윤곽이 함께 그려진다.<br>켜면 공방으로 가는 관만 남기고 나머지 선을 숨긴다. 설정 → 환경 설정에서 언제든 바꿀 수 있다.</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="btn-ghost" id="mvNo">그대로 보기</button><button class="btn-main" id="mvOk">최소화 켜기</button></div></div>`;
+  const go=v=>{SET.minVis=v;saveSet();applyMinVis();closeModal();next()};$('#mvNo').onclick=()=>go(false);$('#mvOk').onclick=()=>go(true)}

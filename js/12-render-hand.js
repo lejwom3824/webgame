@@ -37,7 +37,7 @@ const CARD_COND=[
   [/대상의 현재 체력이 더 높으면/,(c,C,E,r)=>E.hp>r.hp],
   [/체력 25% 이하일 때/,(c,C,E,r)=>r.hp<=r.maxHp*.25],
   [/열기가 있으면/,(c,C)=>(C.heat||0)>0],
-  [/대상이 냉동이면/,(c,C,E)=>!!(E.frozen||E.frozeSkip)],
+  [/대상이 냉동이면/,(c,C,E)=>!!(isFroz(E))],
   [/(\d+)턴째부터/,(c,C,E,r,m)=>C.turn>=+m[1]],
   [/세 번째 사용시/,(c,C)=>((C.useN&&C.useN[c.id])||0)===2],
   [/작품-완성이나 작품-준비가 있으면/,(c,C)=>C.hand.some(x=>x.id==='art_wip'||x.id==='art_done')],
@@ -57,8 +57,8 @@ function facesHTML(id,costBlock,inst,n=1){
   const txt=(rd?`<span class="modline">재정의${rd.dc?` · 불씨 ${rd.dc>0?'+1':'-1'}`:''}${rd.swap?' · 공격↔방어':''}</span><br>`:'')+(inst&&S.C&&S.C.nullKinds&&S.screen==='combat'&&S.C.hand&&S.C.hand.includes(inst)&&nulled(inst)?'<span class="modline">무효로 정의됨 — 주사위 값 0</span><br>':'')+kwDeco(cardLines(d,inst));const dense=false;
   const tl=(RAR_LABEL[d.rar]?`${RAR_LABEL[d.rar]} · ${TYPE_LABEL[d.type]}`:TYPE_LABEL[d.type]);
   return`<div class="lift"><div class="inner">
-    <div class="face front r-${d.rar} gr-${cardGrade(id)||'none'} t-${d.type}">${costBlock}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:''}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d))}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
-    <div class="face back r-${d.rar} gr-${cardGrade(id)||'none'} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div></div>
+    <div class="face front r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}">${costBlock}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:''}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d))}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
+    <div class="face back r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div></div>
   </div></div>`;
 }
 /* 카드 앞면 주사위 — 전투 중이면 예상 피해 범위와 적중률을 함께 표시 */
@@ -122,6 +122,7 @@ function renderHand(){
     if(C.brand.includes(c.uid))marks.push(`<span class="mark brand">낙인</span>`);
     if(c.temp)marks.push(`<span class="mark temp">복제</span>`);
     {const jm=!fuse&&jcMark(c);if(jm)marks.push(jm.m);el.classList.toggle('jc-warn',!!jm&&jm.cls==='jc-warn');el.classList.toggle('jc-lock',!!jm&&jm.cls==='jc-lock')}
+    {const lg=fuse?'':linkGlow(c);el.classList.toggle('lk-on',lg==='lk-on');el.classList.toggle('lk-deep',lg==='lk-deep')}
     {const pk=C.select&&C.select.pick?cards.filter(x=>C.select.pick.includes(x.uid)).length:0;if(pk)marks.push(`<span class="mark temp">버림 ${pk}</span>`);el.classList.toggle('picked',pk>0)}
     el.querySelector('.marks').innerHTML=marks.join('');
     el.classList.toggle('sealed',!!C.seal[c.uid]);

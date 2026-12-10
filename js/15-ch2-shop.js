@@ -1,7 +1,7 @@
 "use strict";
 function shop2Price(base,kind){const r=S.run;let disc=0;if(eq('u_contract'))disc=Math.max(disc,.3);if(kind==='card'&&eq('u_plan'))disc=Math.max(disc,.4);if(kind==='food'&&eq('u_ticket'))disc=Math.max(disc,.5);
   if(r.flags.actF&&r.flags.actF.nextShop30&&S.run.shopDiscNow)disc=Math.max(disc,.3);
-  return Math.round(base*.5*(1-disc)*(1+((r.flags.actF&&r.flags.actF.shopUp)||0)))}/* 2장 물가 50% 인하 */
+  return Math.round(base*.5*(1-disc)*(1+((r.flags.actF&&r.flags.actF.shopUp)||0))*t2PriceMul())}/* 2장 물가 50% 인하 */
 function genShop2(n){const r=S.run;if(n.shop)return n.shop;
   const ws=regWS(n.reg||'C');const W=WS2[ws];/* 그 구역 공방 카드만 판매 */
   const nc=5+(eq('u_case')?1:0),ng=5+(eq('u_case')?1:0);
@@ -21,12 +21,12 @@ function showBark(who,tx){let b=$('#mbark');if(!b){b=document.createElement('div
 function shopBark(k,line){const r=S.run;if(k==='rich'||k==='cheap')palEv('buy');else if(k==='quit')palEv('leave');if(!r||r.act!==2||r.mode!=='human')return;const l=line||(k&&MEL_BARK[k]?mpick(MEL_BARK[k]):'');if(!l)return;showBark('멜헬름',l);const p=r.pal;if(k&&p&&p.k==='girl'&&!p.away&&RIT_BARK[k]&&Math.random()<.6)setTimeout(()=>showBark('리테',mpick(RIT_BARK[k])),1300)}
 function melRegion(n,delay){const r=S.run,F=r.flags,reg=n&&n.reg;if(!reg||reg==='C'||(r.pal&&r.pal.k==='girl')||!F.melIntro)return;F.melReg=F.melReg||{};F.reg=F.reg||{};
   if(F.melReg[reg]===1||!F.reg[reg]){F.melReg[reg]=2;F.reg[reg]=1;save();setTimeout(()=>shopBark(null,MEL_REGION[reg]),delay||1800)}}
-function shopOnEnter(n){const r=S.run,key=(r.at&&r.at.node)+'|'+(r.floor||0);if(S.shopVisit===key)return;S.shopVisit=key;S.shopLook=false;S.shopBought=false;jmAct();jmNoteSync();save();if(r.mode!=='human')return;
+function shopOnEnter(n){const r=S.run,key=(r.at&&r.at.node)+'|'+(r.floor||0);if(S.shopVisit===key)return;S.shopVisit=key;S.shopLook=false;S.shopBought=false;jmAct();jmNoteSync();save();if(r.mode!=='human')return;if(jmOn())setTimeout(()=>toast('기송관 음성','어서 오십시오, 이방인.'),700);
   const st=r.stock;if(st&&st.own){st.seen=st.seen||{};let best=0;for(const k in st.own){const p=st.p[k],s0=st.seen[k];if(s0){const ch=(p-s0)/s0;if(Math.abs(ch)>Math.abs(best))best=ch}}for(const k in st.own)st.seen[k]=st.p[k];
     if(best>=.15)setTimeout(()=>shopBark('sup'),600);else if(best<=-.15)setTimeout(()=>shopBark('sdown'),600)}
   melRegion(n)}
 function showShop2(){
-  const r=S.run,n=m2Node(r.at.node),sh=genShop2(n),W=WS2[sh.ws];S.screen='shop';viewFor('shop');renderTop();
+  const r=S.run,n=m3NodeOf(r.at)||m2Node(r.at.node);if(!r.at.layer&&n.reg&&n.reg!=='C'&&r.m2&&!(r.m2.known||{})[n.reg]){r.m2.known=r.m2.known||{};r.m2.known[n.reg]=1;a2GuideRegion(n.reg)}const sh=genShop2(n),W=WS2[sh.ws];S.screen='shop';viewFor('shop');renderTop();
   setTimeout(()=>palEv('shop'),350);
   if(r.flags.actF&&r.flags.actF.nextShop30&&!sh.disc30){sh.disc30=true;r.flags.actF.nextShop30=0}S.run.shopDiscNow=!!sh.disc30;
   const freeR=(eq('u_pass')&&!sh.rer)||(r.flags.actF&&r.flags.actF.freeRer>0);

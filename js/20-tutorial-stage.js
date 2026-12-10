@@ -90,9 +90,10 @@ function openTutMenu(){const m=$('#modal');m.hidden=false;const D=tbLDone();
 function openOutMenu(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div class="ptitle">게임 외</div><button class="btn-ghost" id="ogX">닫기</button></div><div class="choices">
     <button class="choice" id="mTut"><b>튜토리얼</b><span>0 기초 · 1 미드가르드 — 골라서 진행</span></button>
-    <button class="choice" id="mTrain"><b>훈련장</b><span>모든 카드를 써 볼 수 있다 · 본 게임과 별개</span></button>
+    <button class="choice" id="mTrain"><b>훈련장</b><span>모든 카드를 써 볼 수 있다 · 봇 상태 조절 · 정예 처치 · 본 게임과 별개</span></button>
+    <button class="choice" id="mLinks"><b>연계</b><span>${Object.keys(linkSeen()).length?`${Object.keys(linkSeen()).length}개 발견`:'아직 발견한 연계가 없다'}</span></button>
     <button class="choice" id="mVault"><b>보관함</b><span>${memoSeen().length?`${memoSeen().length}장`:'아직 모은 것이 없다...'}</span></button></div></div>`;
-  $('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;$('#mTrain').onclick=()=>{closeModal();endTitleScene();openTrain()};$('#mVault').onclick=()=>{closeModal();openVault(openOutMenu)}}
+  $('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;$('#mTrain').onclick=()=>{closeModal();endTitleScene();openTrain()};$('#mVault').onclick=()=>{closeModal();openVault(openOutMenu)};$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
 /* 세계수 등반: 처음인 것 같을 때만 튜토리얼로 넘어갈지 물음 */
 const tbAsked=()=>{try{return localStorage.getItem(TBASK_KEY)==='no'}catch(e){return false}};
 function climbStart(){if(tutDone()||tbAsked()){S.sitOn=sitTutOn();S.tutRun=false;return transition(showClimbPrep)}tbAsk()}

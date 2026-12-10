@@ -14,7 +14,7 @@ function winCombatGo(res){
   if(C.select){C.select=null;$('#prompt').hidden=true}
   const all=foes(),killed=all.filter(f=>(f.dead||f.hp<=0)&&!f.fled),fled=all.filter(f=>f.fled&&!f.spared),spared=all.filter(f=>f.spared);
   const top=all.find(f=>f.tier==='boss')||all.find(f=>f.tier==='elite')||all[0];
-  if(r.act===2&&killed.length&&!(C.atInfo&&(C.atInfo.evb||C.atInfo.spar)))r.flags.a2Felled=1;
+  if(r.act===2&&killed.length&&!(C.atInfo&&C.atInfo.evb))r.flags.a2Felled=1;
   if((r.act||1)===1&&killed.some(f=>(f.key==='priest'||f.key==='burner')&&!f.tut)&&!r.flags.heresy){r.flags.heresy=1;lines.push(['이단 표식','노른교 신자를 무력화했다'])}
   for(const E of killed){
     r.kills++;if(E.key==='cadet')r.flags.cadetGone=1;
@@ -37,23 +37,23 @@ function winCombatGo(res){
   if(fled.length&&!killed.length)lines.unshift(['도망','도망쳤다 — 보상 실링 없음']);
   else if(fled.length)lines.push(['도망',`${fled.map(f=>f.name).join(', ')} — 도망친 몫은 보상 없음`]);
   const evb=C.atInfo&&C.atInfo.evb;if(evb){gold=0;lines.push(['이벤트 전투','적대로 이어지지 않는다'])}
-  const spar=C.atInfo&&C.atInfo.spar;if(spar){gold=spar.elite?ri(3000,5000):ri(500,1000);lines.push(['대련','누구도 다치지 않았다']);if(spar.elite){r.flags.sparWon=r.flags.sparWon||{};r.flags.sparWon[spar.ws]=1}}
   r.gold+=gold;
-  let killEx=0;if(!evb&&!spar&&r.act===2&&r.mode==='human'){const dir=killed.filter(E=>!E.dotKill);killEx=dir.reduce((s,E)=>s+expFor(E.lv,r.lvl),0)}
+  let killEx=0;if(!evb&&r.act===2&&r.mode==='human'){const dir=killed.filter(E=>!E.dotKill);killEx=dir.reduce((s,E)=>s+expFor(E.lv,r.lvl),0)}
   const loot=[];
   const info=C.atInfo||{};let then=null;
   if(top.key==='bishop')then='fall';else if(top.key==='clerk')then='win2';else if(info.rush!=null)then='rush';else if(info.laev)then='laevWin';else if(info.ev1)then='ev1';
-  if(r.act===2&&info.node!=null&&r.m2){const n=r.m2.nodes[info.node];if(n)n.cleared=true}
+  if(r.act===2&&info.node!=null&&r.m2){const n=m3NodeOf({node:info.node,layer:info.layer});if(n)n.cleared=true}
   const chase=fled.length?JSON.parse(JSON.stringify(fled)):null;
   setTimeout(()=>{
     hideCombatUI();
     if(then==='win2')return showAct2Victory(gold,lines,loot[0]);
-    if(evb)runFx(evb,()=>{});r.at={kind:'reward',gold,lines,loot,then,fledAll:!killed.length&&fled.length>0,rush:info.rush,chase,node:info.node,ev1:info.ev1||null,killEx,cards:evb?[]:spar?sparCards(spar.ws,spar.elite):rewardCards()};save();
+    if(evb)runFx(evb,()=>{});r.at={kind:'reward',gold,lines,loot,then,fledAll:!killed.length&&fled.length>0,rush:info.rush,chase,node:info.node,ev1:info.ev1||null,killEx,cards:evb?[]:info.bdeep?wsRewardCards(info.bdeep,true):rewardCards()};save();
     showReward(gold,lines,loot);
   },REDUCED?100:900);
 }
 function rewardCards(){const pool=Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});return shuffle(pool).slice(0,3)}
-function sparCards(ws,elite){const W=WS2[ws];if(!W)return[];let pool=W.cards.slice();if(elite){pool.sort((a,b)=>(CARD_PRICE2[b]||0)-(CARD_PRICE2[a]||0));pool=pool.slice(0,6)}return shuffle(pool).slice(0,3)}
+/* 공방 건물 깊은 층 보상 — 그 공방 카드 중 비싼 6장에서 3장 */
+function wsRewardCards(ws,elite){const W=WS2[ws];if(!W)return[];let pool=W.cards.slice();if(elite){pool.sort((a,b)=>(CARD_PRICE2[b]||0)-(CARD_PRICE2[a]||0));pool=pool.slice(0,6)}return shuffle(pool).slice(0,3)}
 function showReward(gold,lines,loot){setTimeout(()=>sitTry('1-3'),700);
   S.screen='reward';renderTop();viewFor('map');
   const loots=(Array.isArray(loot)?loot:[loot]).filter(k=>typeof k==='string'&&GEAR[k]);/* V15 저장(카드 보상)은 무시 */

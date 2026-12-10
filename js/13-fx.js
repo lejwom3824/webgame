@@ -11,6 +11,10 @@ function hitEnemyAnim(big){const en=$('#enemy');en.classList.remove('hit');void 
 function flashHurt(big){const v=$('#vignette');v.classList.add('on');setTimeout(()=>v.classList.remove('on'),big?140:70);
   const pp=$('#ppanel');if(pp){pp.classList.remove('jolt');void pp.offsetWidth;pp.classList.add('jolt')}
   sfx('hurt',big?1.3:.8);if(big)shake(.9)}
+/* 넉백 (V3.0) — 적의 남은 거리(행동 포인트)를 늘리는 카드에만: 밀려났다가 돌아옴, 늘어난 양만큼 멀리 */
+function knockFx(E,n){const C=S.C;if(!C||!E||n<=0||E!==C.E)return;const en=$('#enemy');if(!en)return;en.style.setProperty('--kb',Math.min(3,n));en.classList.remove('knock');void en.offsetWidth;en.classList.add('knock');setTimeout(()=>en.classList.remove('knock'),560)}
+/* 치명타 (V3.0) — 적이 하얗게 크게 번쩍이고 금빛 테가 번짐 · 설정 '번쩍임 연출'을 켰을 때만 */
+function critFx(){const en=$('#enemy');if(!en||REDUCED||!SET.flash)return;en.classList.remove('critfl');void en.offsetWidth;en.classList.add('critfl');setTimeout(()=>en.classList.remove('critfl'),520)}
 function shake(k=1){if(REDUCED||!SET.shake)return;stage.style.setProperty('--sh',k);stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
 /* ================= 타격감 ================= */
 function fxEl(cls,x,y,vars,life){const el=document.createElement('div');el.className=cls;el.style.left=x+'px';el.style.top=y+'px';
@@ -22,9 +26,12 @@ function sparks(x,y,n,col,tier=1,sc=1){if(REDUCED)return;for(let i=0;i<n;i++){co
 function ringFx(x,y,tier){if(REDUCED)return;fxEl('shock',x,y,{'--rs':tier>=3?5:3.5},450)}
 /* 효과음 — 브라우저에서 직접 합성 (파일 없음) */
 let AC=null;
+/* 음량 (환경설정) — 모든 효과음이 지나는 출구. SET.vol 0~100, 기본 100 */
+const sfxVol=()=>Math.max(0,Math.min(100,SET.vol==null?100:SET.vol))/100;
+function sfxOut(a){if(!sfxOut.g||sfxOut.a!==a){sfxOut.g=a.createGain();sfxOut.g.connect(a.destination);sfxOut.a=a}sfxOut.g.gain.value=sfxVol();return sfxOut.g}
 function sfx(kind,amt=1){
   if(!SET.sound)return;let a;try{a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume()}catch(e){return}
-  const t=a.currentTime,out=a.destination,v=Math.min(1.5,amt);
+  const t=a.currentTime,out=sfxOut(a),v=Math.min(1.5,amt);
   if(!sfx.nb){const b=a.createBuffer(1,a.sampleRate*.4|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;sfx.nb=b}
   const noise=(dur,f,q,vol,type='bandpass')=>{const s=a.createBufferSource();s.buffer=sfx.nb;
     const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+dur+.02)};
@@ -75,7 +82,7 @@ const cutKind=id=>CUT_SWORD[id]||(CARDS[id]&&CARDS[id].ws2&&CUT[CARDS[id].ws2]?C
 function sndKit(pr=1){
   if(!SET.sound)return null;let a;try{a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume()}catch(e){return null}
   if(!sfx.nb){const b=a.createBuffer(1,a.sampleRate*.4|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;sfx.nb=b}
-  const t=a.currentTime,out=a.destination;
+  const t=a.currentTime,out=sfxOut(a);
   const N=(dl,dur,f0,f1,q,vol,type='bandpass',atk)=>{const s=a.createBufferSource();s.buffer=sfx.nb;s.loop=true;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f0*pr,t+dl);fl.frequency.exponentialRampToValueAtTime(Math.max(40,f1*pr),t+dl+dur);fl.Q.value=q;
     const g=a.createGain();g.gain.setValueAtTime(.0001,t+dl);g.gain.linearRampToValueAtTime(vol,t+dl+(atk||Math.min(.012,dur*.3)));g.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);s.connect(fl).connect(g).connect(out);s.start(t+dl,rnd()*.2);s.stop(t+dl+dur+.03)};
   const W=(dl,dur,f0,f1,vol,q=1.2,type='bandpass')=>N(dl,dur,f0,f1,q,vol,type,dur*.5);

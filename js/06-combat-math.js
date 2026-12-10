@@ -63,7 +63,7 @@ const hammerOn=()=>!!(S.run&&WCLS[S.run.weapon]==='둔기'),nordW=()=>!!(S.run&&
 function wpnOk(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||!CARDS[id])return true;const w=r.weapon,cls=WCLS[w];if(!cls)return true;
   if(MS_IDS.has(id)&&cls!=='검')return false;if(SP_IDS.has(id)&&cls!=='창')return false;if(CARDS[id].hammer&&cls!=='둔기')return false;if(NORD_IDS.has(id)&&!NORD_W.has(w))return false;const a=CARD_WPN[id];return!a||a.includes(cls)}
 const dagger=()=>!!(S.run&&S.run.mode==='human'&&S.run.weapon==='n_dagger');
-const pAtk=()=>S.run.atk+gs('atk')+wpnAtk()+(S.C&&S.screen==='combat'?(S.C.forge||0)*2:0),pDef=()=>S.run.def+gs('def');
+const pAtk=()=>S.run.atk+gs('atk')+wpnAtk()+(S.C&&S.screen==='combat'?(S.C.forge?5:0)+(S.C.kvAtk||0):0),pDef=()=>S.run.def+gs('def');
 const pDefR=()=>pDef();
 const pAcc=()=>S.run.acc+wpnAcc()+(pt('accUp')?10:0)-(pt('accDown')?10:0)+gs('acc');
 const pEva=()=>S.run.eva+(pt('evaUp')?10:0)-(pt('evaDown')?10:0)+gs('eva')+(S.C&&S.screen==='combat'?S.C.evaB+(S.C.evaMod||0)-(S.C.evaMinus||0)-5*(S.C.rot||0)-(S.C.pNumb||0):0);
@@ -81,7 +81,8 @@ function pTraits(o={}){
   const C=S.C,E=C.E,t=[];
   if(C.pWeak>0)t.push({n:`허약 ${Math.min(10,C.pWeak)}`,v:+(-.1*Math.min(10,C.pWeak)).toFixed(2)});
   if(E.vuln>0&&true)t.push({n:`취약 ${Math.min(10,E.vuln)}`,v:+(.1*Math.min(10,E.vuln)).toFixed(2),r:1});
-  if(E.steam)t.push({n:`증기 ${E.steam}`,v:+Math.min(2,.1*E.steam).toFixed(2),r:1});
+  /* V3.0 증기는 합연산 (소유자 결정 12월 10일): 받는 쪽 괄호가 아니라 열기와 같은 괄호에 더함 */
+  if(E.steam)t.push({n:`증기 ${E.steam}`,v:+Math.min(2,.1*E.steam).toFixed(2)});
   if(E.crack)t.push({n:`깨짐 ${E.crack}단계`,v:.5*E.crack,r:1});
   if(C.heat>0)t.push({n:`열기 ${C.heat}`,v:2});
   if(pt('atkUp'))t.push({n:'폭력',v:.2});if(pt('atkDown'))t.push({n:'공격 주사위 데미지 감소',v:-.2});
@@ -95,7 +96,7 @@ function eTraits(){
   if(E.weak>0&&true)t.push({n:`허약 ${Math.min(10,E.weak)}`,v:+(-.1*Math.min(10,E.weak)).toFixed(2)});
   if(C.pVuln>0)t.push({n:`취약 ${Math.min(10,C.pVuln)}`,v:+(.1*Math.min(10,C.pVuln)).toFixed(2),r:1});
   if(C.showT===C.turn)t.push({n:'전시 개막',v:.5});
-  if(C.pSteam&&!gs('steamImm'))t.push({n:`증기 ${C.pSteam}`,v:+Math.min(2,.1*C.pSteam).toFixed(2),r:1});
+  if(C.pSteam&&!gs('steamImm')&&stVulnX()>0)t.push({n:`증기 ${C.pSteam}${stVulnX()<1?' (절반)':''}`,v:+(Math.min(2,.1*C.pSteam)*stVulnX()).toFixed(2)});
   if(C.pCrack)t.push({n:`깨짐 ${C.pCrack}단계`,v:.5*C.pCrack,r:1});
   if(thrV('thrDef'))t.push({n:'실 — 막',v:-thrV('thrDef')});
   if(mpOn())t.push({n:'걸작',v:-.25});

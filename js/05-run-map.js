@@ -122,7 +122,7 @@ function genOpts(r,row){
   return out;
 }
 function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.map=m;m.opts=genOpts(r,1);return m}
-function showMap(){if(S.run&&S.run.act===2)return showA1End();setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
+function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
   if(S.run&&storyMap())return;
   S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
@@ -187,7 +187,7 @@ function gokFirst(at){const r=S.run;r.flags.gokMet=true;at.gokDone=true;save();
   const shell=(body)=>`<div class="panel viewask gokask"><div class="gokfig">${a2SVG('w_ash')}</div><div class="ptitle">${E.name}</div>${body}</div>`;
   const pass=()=>{closeModal();at.enemies=at.enemies.filter(f=>f!==E);
     if(at.enemies.length){save();return startCombat(JSON.parse(JSON.stringify(at.enemies)))}
-    if(r.act===2&&at.node!=null&&r.m2){const n=r.m2.nodes[at.node];if(n)n.cleared=true}
+    if(r.act===2){const n=m3NodeOf(at);if(n)n.cleared=true}
     r.at=null;save();showMap()};
   const fight=()=>{closeModal();save();startCombat(JSON.parse(JSON.stringify(at.enemies)))};
   m.innerHTML=shell(`<p class="vq">「${GOK_FIRST.q}」</p><div class="vopts">${GOK_FIRST.c.map((o,i)=>`<button class="plate-btn vopt" data-gok="${i}">${o.b}</button>`).join('')}</div>`);
@@ -197,7 +197,7 @@ function gokFirst(at){const r=S.run;r.flags.gokMet=true;at.gokDone=true;save();
     /* 입단 제의 — 수락 · 거절의 효과는 정해지면 넣음 (지금은 둘 다 전투 없이 지나감) */
     m.innerHTML=shell(`<p class="vq">「${o.yes}」</p><div class="vopts"><button class="plate-btn vopt" data-join="1">수락한다</button><button class="plate-btn vopt" data-join="0">거절한다</button></div>`);
     m.querySelectorAll('[data-join]').forEach(x=>x.onclick=()=>{if(x.dataset.join==='1'){r.flags.gokJoin=true;toast('곡해파','곡해파에 입단했다')}else toast('곡해파','입단을 거절했다');pass()})})}
-/* 2장은 업데이트 대기 (V2.32.58.14) — 1장 보스를 쓰러뜨리면 여기서 끝 */
+/* V2.45: 2장 열림 — 예전에 1장 끝 화면(a1end)에 멈춘 저장은 세계수 아래로 이어짐 */
 const A2_KINDS=['fall','land','dir','a2first','a2rain','shop2','contract','inn','a1end'];
 function showA1End(){const r=S.run;if(r){r.at={kind:'a1end'};save()}S.screen='a1end';try{hideCombatUI()}catch(e){}renderTop();
   const sc=openScreen('',{full:true});sc.innerHTML=`<div class="panel" style="align-items:center;text-align:center;max-width:720px;margin:auto"><div class="psub">1장 · 미드가르드</div><div class="ptitle">순수유물주의자를 넘어섰다</div>
@@ -216,7 +216,7 @@ function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';
     M.path=M.path.slice(0,n-1);M.row=n-1;r.floor=n-1;M.shops=M.path.filter(p=>p.t==='shop').length;M.bossDone=false;M.opts=genOpts(r,n);
     delete r.mapUndo;r.shop=null;r.at=null;save();toast('막 골라 이어하기',`${n}막부터 다시 오른다`);transition(showMap)})}
 function resumeAt(){
-  const r=S.run,at=r.at;if(r.act===2||(at&&A2_KINDS.includes(at.kind)))return showA1End();if(!at)return showMap();
+  const r=S.run,at=r.at;if(at&&at.kind==='a1end')return r.act===2?showMap():showFall();if(!at)return showMap();
   if(at.kind==='combat'&&!at.gokDone&&!(r.flags&&r.flags.gokMet)&&(at.enemies||[]).some(f=>f.key==='interp'))return gokFirst(at);
   if(at.kind==='combat')return startCombat(JSON.parse(JSON.stringify(at.enemies||at.enemy)));
   if(at.kind==='shopAsk')return eventPanel('상점','','길가에 상점이 열려 있다.',[{b:'상점에 입장한다',s:'물건을 둘러본다',f:()=>{r.at={kind:'shop'};r.shop=null;genShop();save();transition(resumeAt)}},{b:'지나간다',s:'들르지 않고 다음 막으로',f:()=>{r.at=null;save();showMap()}}]);
@@ -233,7 +233,7 @@ function resumeAt(){
   if(at.kind==='rest')return showRest();
   if(at.kind==='shop')return r.act===2?showShop2():showShop();
   if(at.kind==='ev1')return showEv1(at);
-  if(at.kind==='event'){if(at.node!=null&&r.m2){const n=r.m2.nodes[at.node];if(n)n.cleared=true}return showEventKey(at.ev)}
+  if(at.kind==='event'){if(r.act===2){const n=m3NodeOf(at);if(n)n.cleared=true}return showEventKey(at.ev)}
   if(at.kind==='reward')return showReward(at.gold,at.lines,at.loot);
   showMap();
 }

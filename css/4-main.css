@@ -745,6 +745,8 @@ svg .pt{transform-box:view-box}
 .mapscroll.m2{overflow:auto}
 .mapscroll.m2 svg{max-width:none;width:auto!important;height:auto!important}
 .mappanel.m2p{width:min(1500px,100%)}
+.m2stage .fog circle{fill:#9aa6b2;opacity:.34}
+.m2stage .edge.gp{stroke:var(--brass);stroke-dasharray:7 6;opacity:1!important}
 .m2border{fill:#ffffff06;stroke:#ffffff30;stroke-width:3}
 .fallcut{position:absolute;inset:0;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .fallcut .fstreaks i{position:absolute;top:-20%;width:2px;height:22%;background:linear-gradient(#0000,#e8dfca88,#0000);animation:fallst 1s linear infinite}
@@ -806,3 +808,56 @@ svg .pt{transform-box:view-box}
 .dmgtot small{display:block;font-size:22px;letter-spacing:.2em;color:#fff4da;text-shadow:0 2px 6px #000,0 0 10px #000}
 .dmgtot b{display:block;font-family:var(--f-display);font-weight:400;font-size:96px;line-height:1;color:#fff4da;text-shadow:0 0 18px #ffcf6a,0 4px 10px #000}
 .dmgtot.foe b{color:#ffd9cf;text-shadow:0 0 18px #ff5a3c,0 4px 10px #000}
+
+
+/* V2.45 공방 건물 · 중앙정부 문 = 밀랍 인장 */
+.m2stage .seal-sh{fill:#000;opacity:.45}
+.m2stage .seal-sym{fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.m2stage .seal-sym circle,.m2stage .seal-sym rect{fill:none}
+.m2legend .ws i{background:#15171a;border-color:#dcb768}
+.m2stage .seal-sym .cut{stroke:var(--wax)}.m2stage .seal-sym.sh .cut{stroke:none}
+.m2stage .seal-sym .fillcut{fill:var(--wax)}.m2stage .seal-sym .dot{fill:none;stroke-width:2.2}
+.m2stage .seal-sym{color:inherit}
+.m2stage .seal-sym .fillhi{fill:var(--ink)}
+/* V3.0 고리 지도 입체 — 원판 두께, 받침대, 기송관, 연기 */
+.m2stage .slab{fill:#101214;stroke:var(--brass);stroke-width:3}
+.m2stage .pillar{fill:#2a2e33;stroke:#0006;stroke-width:1}
+.m2stage .plat{fill:#3a3f45;stroke:#0008;stroke-width:1}
+.m2stage .node.here .plat,.m2stage .node.choice .plat{fill:#4a4f55}
+.m2stage .tube{fill:none;stroke-linecap:round;pointer-events:none}
+.m2stage .tube.trunk{stroke:#c9a24f;stroke-width:12;opacity:.9}
+.m2stage .tube.ws{stroke:#c9a24f;stroke-width:6;opacity:.75}
+.m2stage .tube.shop{stroke:#a8874a;stroke-width:3;opacity:.3}
+.m2stage .tube.life{stroke:#8a5a3a;stroke-width:1.6;opacity:.16}
+.m2stage .steam{fill:#d8d2c8;opacity:.28}.m2stage .soot{fill:#3a3633;opacity:.6}
+.m2stage .node.ws .halo,.m2stage .node.gate .halo,.m2stage .node.rush .halo{fill:none}
+.m2stage .dome{fill:none;stroke:#9aa0a6;stroke-width:2.4;stroke-dasharray:14 10;opacity:.45;pointer-events:none}
+.m2stage .tube.ws{stroke-width:5;opacity:.85}.m2stage .tube.shop{stroke:#c9a24f;stroke-width:2.4;opacity:.45}.m2stage .tube.life{stroke:#a06a44;stroke-width:1.3;opacity:.3}
+.m2stage .fog ellipse{fill:#9aa6b2;opacity:.34}
+.m2stage .idome{fill:#9aa6b20d;stroke:#b8c0c8;stroke-width:2;opacity:.6;pointer-events:none}
+/* 시각적 정보 최소화 (V3.0) */
+#stage.minvis .m2stage .tube.shop,#stage.minvis .m2stage .tube.life,#stage.minvis .m2stage .dome,#stage.minvis .m2stage .idome,#stage.minvis .m2stage .ridge,#stage.minvis .m2stage .pillar{display:none}
+/* 우편함 (V3.0) */
+.mail-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto}
+.mail-l li{padding:10px 12px;border:1px solid #ffffff14;border-radius:6px;background:#ffffff06;display:flex;flex-direction:column;gap:4px}
+.mail-l li div{display:flex;justify-content:space-between;gap:10px}.mail-l li em{font-style:normal;opacity:.55;font-size:.86em}
+.mail-l li.nw{border-color:var(--brass-hi)}.mail-l li.lim b{color:#ef9a8c}.mail-l li.spam{opacity:.7}.mail-l li.none{opacity:.5;text-align:center}
+/* 넉백 (V3.0) — 남은 거리를 늘리는 카드에만 */
+#enemy.knock #eart{animation:knock .55s cubic-bezier(.2,.8,.3,1)!important}
+@keyframes knock{0%{transform:none}18%{transform:translateX(calc(34px*var(--kb,1))) scale(.94,1.05)}45%{transform:translateX(calc(40px*var(--kb,1))) scale(1.03,.97)}100%{transform:none}}
+/* 치명타 번쩍임 (V3.0) */
+#enemy.critfl #eart{animation:critfl .5s ease-out!important}
+@keyframes critfl{0%{filter:brightness(6) saturate(0) drop-shadow(0 0 0 #fff)}25%{filter:brightness(3) saturate(.3) drop-shadow(0 0 26px #ffe9a8)}60%{filter:brightness(1.6) drop-shadow(0 0 14px #ffc94d)}100%{filter:none}}
+.fnum.crit{color:#fff4c8;text-shadow:0 0 18px #ffc94d,0 0 6px #fff,0 4px 0 #000}
+@media (prefers-reduced-motion:reduce){#enemy.knock #eart,#enemy.critfl #eart{animation:none!important}}
+.port #enemy.knock #eart{animation-name:knockv!important}
+@keyframes knockv{0%{transform:none}18%{transform:translateY(calc(-26px*var(--kb,1))) scale(.95,1.04)}45%{transform:translateY(calc(-30px*var(--kb,1))) scale(1.03,.97)}100%{transform:none}}
+/* 연계 (V3.0) — 켜질 카드는 테두리가 빛남 */
+#hand .card.lk-on{box-shadow:0 0 0 2px #ffd98a,0 0 18px 4px #ffc94daa}
+#hand .card.lk-deep{box-shadow:0 0 0 2px #9fd0ff99,0 0 12px 2px #7fb8ff66}
+.lk-scroll{max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.lk-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lk-l li{padding:9px 12px;border:1px solid #ffffff14;border-radius:6px;background:#ffffff06;display:flex;flex-direction:column;gap:3px}
+.lk-l li b{color:var(--brass-hi)}.lk-l li em{font-style:normal;opacity:.6;font-size:.88em}.lk-l li.q{opacity:.4}.lk-l li.q b{color:inherit}
+/* 환경설정 음량 */
+.svol{display:flex;align-items:center;gap:10px;min-width:180px}.svol input{flex:1;accent-color:var(--brass-hi)}.svol b{min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}

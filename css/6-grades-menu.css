@@ -249,3 +249,7 @@
 #ucut .ucart i{position:absolute;inset:-6% -8%;background-size:cover;background-position:50% 50%}
 #ucut .ucart b{position:absolute;left:3.5%;bottom:24%;font-weight:800;letter-spacing:.3em;color:#e7c46a;text-shadow:0 2px 4px #000}
 #ucut .ucart em{position:absolute;left:3.2%;bottom:9%;font-style:normal;font-family:var(--f-serif);font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 0 14px #000,0 3px 0 #000;white-space:nowrap}
+/* 훈련장 봇 상태 버튼 (V3.0) */
+#trBotBtn{position:absolute;left:14px;top:146px;z-index:9;padding:8px 16px;border-radius:10px;border:2px solid var(--brass);background:#1d2127e6;color:var(--brass-hi);font-size:17px}
+.port #trBotBtn{top:200px}
+.trn .trrow .trlb+.cfb{margin-left:0}.trn .trrow .cfb+.trlb{margin-left:18px}

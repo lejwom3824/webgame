@@ -1,6 +1,7 @@
 "use strict";
 /* ================= 패치 내역 (v1부터 통산 번호) ================= */
 const PATCH=[
+  ['V2.44.102.34','12/10','2장 개편 중간판 (임시 수치) — 스타인러 새 카드 42장, 크리뷔스 새 카드 34장, 냉매에 걸리면 카드가 막힘, 증기는 열기와 더해짐, 2장 적 레벨 일반 40~59 · 정예 60~80과 체력 상향, 기입관 장비 체력, 2장 공방 적이 플레이어와 같은 카드를 씀. 아쉬부티·레미·크리밀라 카드는 아직 예전 그대로'],
   ['V2.44.101.34','12/10','2장 적 재구성 (임시 수치, 채택 전) — 예전 정예 6종(특허 심사관·장인·협업 책임자·수석 해설사·총주방장·경비원) 삭제, 「카드구상」 정예 13종과 궁극기: 스타인러(재능있는 엘더 드워프·공격에 능한 마스터 드워프·찢어죽이는 마스터 드워프), 크리뷔스(동결자·운반자·조율자), 아쉬부티(운명의 방직자·제멋대로 곡해자·기다림의 보존좌, 드물게 커넥터), 중앙정부(구역 책임자·재구성 관찰자). 레미 공방은 정예 없음. 보스 이름 마지막 기입관, 페이즈 2 궁극기 최종 기입. 일반 적에 크리밀라 시연 요원 추가. 정예 러시: 구역 책임자 → 계약 파기 → 재구성 관찰자 → 마지막 기입관'],
   ['V2.44.100.34','12/10','2장 공방 카드 전면 교체 (임시 수치, 채택 전) — 예전 2장 공방 카드 57장 삭제(예전 저장은 불러올 때 걷어 냄), 「카드구상」 기준 새 카드 69장(스타인러 15 · 크리뷔스 12 · 아쉬부티 17 · 레미 14 · 크리밀라 11). 키워드 규칙 변경: 전격은 적중마다 추가 피해 후 턴 종료 때 마비(회피 감소)로 바뀜, 소각·출혈은 간접 피해(체력 1까지), 출혈·풍화·타다 남은 불씨·임시 카드 추가, 열기는 데미지 +200%(증기 10 이상이어야 유지)·단조 추가, 냉매는 남은 거리 +1·3이면 냉동, 먹기 10당 포만감(배부름·포화 삭제), 작품 고갈·걸작, 실 카드·실 엮기, 고증 연계·관망'],
   ['V2.43.99.34','12/5','밸런스 — 둔기 카드 위력을 같은 코스트 검 카드보다 30% 높게 맞춤(때리기 105~155, 깨뜨리기 90~130, 방패째 치기 95~130, 치기 185~245, 덧치기 170~230, 꿰뚫어 부수기 160~220, 휩쓸어 부수기 120~170, 부서지는 소리 130~180, 분쇄 340~480, 성벽 부수기 320~440, 들어 올리기 110~150, 회전 견제 100~140, 관성 연타 65~95 ×4, 진회전 320~440, 천근추 430~600), 삼격 150~190, 2장 공방 카드 공격·방어 위력 상향(어설픈 망치질·고드름 던지기·납치 권유·국자 들기·수동 피스톤·얼음 깨기·완벽에 가까운 모작품·뚝딱·화가 난 고참·고증 완료·망치질은 이렇게·눈사태·공방 없는 노동·냉각관 연결) / 명령-전열 정리를 문서대로 — 턴 종료 시에만 무조건 사용, 에인헤랴르 2명 추가 / 버그 수정 — 으스러트리기 골절이 부서지는 소리·연쇄골절의 골절 횟수에 안 들어가던 문제, 사건의 무작위 희귀 카드가 고급 카드도 주던 문제, 카드 앞면 문장이 효과와 다르던 카드(훈계·파문 선고·압력계 확인·증기 장막·감정서·곡해 주입·실 타기·전시 개막)'],
@@ -182,10 +183,13 @@ function openEnvSettings(){
   const sw=(id,n,on,sub)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button><i>${on?'켬':'끔'}</i></div>`;
   m.innerHTML=`<div class="spanel"><div class="shead"><button class="ibtn" id="mClose" aria-label="설정으로">${I_BACK}</button><h2>환경 설정</h2></div>
     <div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>
-    ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
+    <div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>
+    ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sMinVis','시각적 정보 최소화',!!SET.minVis,'2장 지도 · 공방 기송관만 남기고 선을 숨김')}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
   $('#mClose').onclick=openSettings;
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
+  $('#sMinVis').onclick=()=>{SET.minVis=!SET.minVis;saveSet();applyMinVis();openEnvSettings()};
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
+  {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('hit')}}
   $('#sSound').onclick=()=>{SET.sound=!SET.sound;saveSet();if(SET.sound)sfx('hit');openEnvSettings()};
   $('#sShake').onclick=()=>{SET.shake=!SET.shake;saveSet();openEnvSettings()};
   $('#sFlash').onclick=()=>{SET.flash=!SET.flash;saveSet();openEnvSettings()};

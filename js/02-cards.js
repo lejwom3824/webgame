@@ -162,5 +162,5 @@ const TUNE={startGold:6000,/* 마지막 번제비 6단화 */
   gold2:{normal:[2000,5000],elite:[10000,50000],boss:[30000,100000]},
   restHeal:.25,
   /* 전투 보정 (V27) — 장·등급별 적 체력 · 적 공격 피해 배율, 한 전투 경험치 상한(레벨업 필요 경험치의 배수, 0이면 없음) */
-  cb:{hp:{1:{normal:4,elite:3,boss:1.3},2:{normal:1,elite:.6,boss:.3}},dmg:{1:{normal:.1,elite:.065,boss:.07},2:{normal:1,elite:.3,boss:.4}},expCap:0,ramp:4}};
+  cb:{hp:{1:{normal:4,elite:3,boss:1.3},2:{normal:1,elite:1.2,boss:.3}},dmg:{1:{normal:.1,elite:.065,boss:.07},2:{normal:.15,elite:.06,boss:.4}},expCap:0,ramp:4}};
 

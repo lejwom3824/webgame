@@ -9,7 +9,7 @@ function showJoin(){const r=S.run,ws=r.pendJoin,W=WS2[ws];r.pendJoin=null;r.join
   const sc=openScreen('',{dim:true});sc.innerHTML=`<div class="panel evpanel" style="width:min(800px,100%)"><div><div class="psub">공방 입단 제의</div><div class="ptitle">${W.n}</div></div><div class="ptext">${W.n}에서 함께하자는 제의가 왔다.</div>
     <div class="choices"><button class="choice" id="jYes"><b>입단한다</b><span>입단은 한 곳만 할 수 있다 · 이 지역 상점 가격 -20%</span></button><button class="choice" id="jNo"><b>거절한다</b><span>친호도는 그대로 남는다</span></button></div></div>`;
   $('#jYes').onclick=()=>{r.guild=ws;toast('입단',`${W.n}에 입단했다`);save();showMap()};$('#jNo').onclick=()=>{save();showMap()}}
-function showContract(){const r=S.run,ws=DIR2[r.dir].ws,W=WS2[ws],then=r.at.then;S.screen='event';renderTop();viewFor('map');
+function showContract(){const r=S.run,ws=regWS(r.dir||'E'),W=WS2[ws],then=r.at.then;S.screen='event';renderTop();viewFor('map');
   eventPanel('계약-공방',`특수 이벤트 · ${W.n}`,`전투 없이 ${r.quiet}곳을 지났다. ${W.n}이(가) 계약을 제안한다.`,[
     {b:'계약한다',s:`${W.n} 카드 1장과 공방 장비 1개를 지원받는다 — 정예 러시 세 번째 상대가 ${ENEMY[CONTRACT_P[ws]].name}(계약 파기 전투)가 되고, 그 전투에서는 ${W.n} 카드를 쓸 수 없다`,f:()=>{
       r.contract=ws;const cid=pick(W.cards);if(cid)addToDeck(cid);
@@ -18,13 +18,16 @@ function showContract(){const r=S.run,ws=DIR2[r.dir].ws,W=WS2[ws],then=r.at.then
     {b:'계약하지 않는다',s:'지원 없음',f:()=>{r.at=then;save();then?resumeAt():showMap()}}])}
 /* 정예 러시 — 정예 → 정예 → 정예 → 정예 → 보스, 정예 사이에 회복 없음 */
 for(const k in GEAR)if(GEAR[k].s==='arm')GEAR[k].s='rh';
-/* 첫 자리는 삭제된 아랫지형 송출관 — 싸움 없이 지나감 */
-const RUSH=[null,'zoneChief','contract','observer','clerk'];
-function startRush(){const r=S.run,i=r.at.i||0;let key=RUSH[i];
-  if(!key){if(r.m2&&r.m2.inside)r.m2.inside.cur=i+1;r.at=null;save();return showMap()}
+/* 정예 러시 (2장 조율안) — 무작위 정예 → 무작위 정예 → 공방의 사람 → 무작위 정예 → 마지막 기입관, 사이에 회복 없음 */
+const RUSH=['elite','elite','contract','elite','clerk'];
+const RUSH_POOL=['elder','masterA','masterB','freezer','carrier','tuner','fate','warp','vigil','zoneChief','observer'];
+function startRush(){const r=S.run,i=r.at.i||0;let key=RUSH[i];if(!key){r.at=null;save();return showMap()}
+  if(i===0)r.rushUsed=[];
+  const next=()=>{r.at={kind:'rush',i:i+1};save();transition(resumeAt)};
+  if(key==='elite'){const pool=RUSH_POOL.filter(k=>ENEMY[k]&&!(r.rushUsed||[]).includes(k));key=pick(pool.length?pool:RUSH_POOL);r.rushUsed=(r.rushUsed||[]).concat(key)}
   if(key==='contract'){const ws=pick(Object.keys(CONTRACT_P));r.rushWs=ws;key=CONTRACT_P[ws];
-    if(isFriend(ws)||r.guild===ws){const h=Math.round(r.maxHp*.15);r.hp=Math.min(r.maxHp,r.hp+h);toast('공방의 사람',`${WS2[ws].n} 사람이 길을 비켜 주었다 · 체력 +${h}`);if(r.m2&&r.m2.inside)r.m2.inside.cur=i+1;r.at=null;save();return showMap()}}
-  const es=key==='server'?[makeEnemy('server'),makeEnemy('server'),makeEnemy('server')]:[makeEnemy(key)];r.at={kind:'combat',enemies:es,rush:i};save();resumeAt()}
+    if(isFriend(ws)||r.guild===ws){const h=Math.round(r.maxHp*.15);r.hp=Math.min(r.maxHp,r.hp+h);toast('공방의 사람',`${WS2[ws].n} 사람이 길을 비켜 주었다 · 체력 +${h}`);return next()}}
+  const es=key==='server'?[makeEnemy('server'),makeEnemy('server'),makeEnemy('server')]:[makeEnemy(key)];r.at={kind:'combat',enemies:es,rush:i};save();startCombat(JSON.parse(JSON.stringify(es)))}
 /* 2장 튜토리얼 — 지점(방향)마다 다르게, 상점부터 키워드 설명 (문서: 튜토리얼 · 2장 튜토리얼) */
 const A2_GUIDE={
   equip:['장비',['공방 상점에서는 장비를 살 수 있어요. 산 장비는 바로 적용되지 않고 장비 보관함으로 들어가요.','장비 보관함에서 장비를 눌러 머리, 몸통, 다리, 오른손, 왼손, 발 칸에 착용해요.']],
@@ -50,7 +53,7 @@ function vnFig(n){const P=PORTRAIT[n]||(n==='순수유물주의자'&&typeof BISH
 function faceHTML(n){const P=PORTRAIT[n];if(!P||!P.face)return '<span class="fsil" aria-hidden="true"><i></i><u></u></span>';
   const f=P.face,W=100/f.w,ar=P.ar||2;return `<img class="fimg" alt="" src="${P.img}" style="width:${W}%;left:${-(f.x-f.w/2)*W}%;top:${-(f.y*ar-f.w/2)*W}%">`}
 function showScene(list,done,opt){opt=opt||{};let vnL='',vnR='',vnLast='',vnHist=[],vnAuto=false,vnPrev=null;
-  const vnTop=()=>{const r=S.run,loc=r?(r.act===2?`2장 · ${r.dir&&typeof DIR2!=='undefined'&&DIR2[r.dir]?DIR2[r.dir].n+' 구역':'니다벨리르'}`:'1장 · 미드가르드'):'';return `<div class="vn-top"><span>${loc}</span><span class="vn-tools"><button class="vn-tool" id="vnLog">기록</button><button class="vn-tool${vnAuto?' on':''}" id="vnAuto">자동</button></span></div>`};
+  const vnTop=()=>{const r=S.run,loc=r?(r.act===2?`2장 · ${r.dir&&typeof DIR2!=='undefined'&&DIR2[r.dir]?zoneName(r.dir)+' 구역':'니다벨리르'}`:'1장 · 미드가르드'):'';return `<div class="vn-top"><span>${loc}</span><span class="vn-tools"><button class="vn-tool" id="vnLog">기록</button><button class="vn-tool${vnAuto?' on':''}" id="vnAuto">자동</button></span></div>`};
   const vnBind=next=>{const l=$('#vnLog'),a=$('#vnAuto');if(l)l.onclick=e=>{e.stopPropagation();const o=document.createElement('div');o.className='vn-log';o.innerHTML=`<div class="vn-logbox">${vnHist.map(h=>`<p>${h[0]?`<b>${h[0]}</b>`:''}${h[1]}</p>`).join('')||'<p>아직 없음</p>'}<small>눌러서 닫기</small></div>`;o.onclick=()=>o.remove();$('#modal .vn').appendChild(o)};
     if(a)a.onclick=e=>{e.stopPropagation();vnAuto=!vnAuto;a.classList.toggle('on',vnAuto);if(vnAuto&&next)next()}};
   const vnStage=w=>{if(w&&!VN_NOFIG.has(w)){if(w!==vnL&&w!==vnR){if(!vnR)vnR=w;else if(!vnL)vnL=w;else if(vnLast==='r')vnL=w;else vnR=w}vnLast=w===vnR?'r':'l'}

@@ -183,26 +183,47 @@ function tbBattle(n){const r=S.run;r.hp=r.maxHp;S.tbN=n;r.at={kind:'combat',enem
 function tbTurn(){const C=S.C;if(!S.run||!S.run.tutB||!S.tbHands)return;const h=S.tbHands[C.turn];if(!h)return;C.draw.push(...C.hand);C.hand=h.map(id=>({uid:UID++,id,mods:[]}));C.maxE=C.energy=5}
 function tbAfterWin(){if(!S.run||!S.run.tutB)return;if(S.tbMenu){const c=S.tbMenu;S.tb=null;tbDraw();tbLMark(c);return tbMenuBack()}const n=S.tbN;S.tb=null;tbDraw();if(n===1)return tbBattle(2);
   setTutDone(true);TB_STAGES.forEach(x=>tbLMark(x[0]));S.run=null;S.C=null;S.tbHands=null;S.hero=S.hero0;S.hero0=null;const f=S.tbDone;S.tbDone=null;f?f():transition(showClimbPrep)}
-/* ================= 훈련장 (V2.35.71.19) — 본 게임과 별개, 모든 카드를 골라 쓰고 쓰러지지 않음 ================= */
+/* ================= 훈련장 (V3.0 다시 만듦) — 본 게임과 별개, 모든 카드를 골라 쓰고 쓰러지지 않음 =================
+   상대는 둘 중 하나: 훈련 봇(상태를 골라 맞춤, 전투 중에도 바꿈, 쓰러지지 않고 복구됨) 또는 정예 · 보스(골라서 실제로 처치).
+   봇 상태 (소유자 지시 2026-12-10): 방어 켬/끔 · 공격 없음/무조건 맞춤/못 맞춤 · 행동 포인트 9/7/5/3/1/없음(행동하지 않음) · 회피 켬/끔 */
 const TR_KEY='ash-midgard-train-v1';
-/* 훈련장 상대는 정예 이상만 (허수아비 제외) */
-const TR_FOES=[['dummy','허수아비'],['inquisitor','이단심문관'],['nordJudge','노르드교 이행자'],['bishop','순수유물주의자']];
-function trState(){if(!S.trS){let o=null;try{o=JSON.parse(localStorage.getItem(TR_KEY)||'null')}catch(e){}S.trS=Object.assign({deck:{},foe:'dummy',inf:true,free:true,f:'전체',wpn:'n_dagger'},o||{});if(!WEAPON[S.trS.wpn])S.trS.wpn='n_dagger';if(!TR_FOES.some(x=>x[0]===S.trS.foe))S.trS.foe='dummy';for(const k in S.trS.deck)if(!CARDS[k])delete S.trS.deck[k]}return S.trS}
-const trSave=()=>{try{const T=trState();localStorage.setItem(TR_KEY,JSON.stringify({deck:T.deck,foe:T.foe,inf:T.inf,free:T.free,wpn:T.wpn}))}catch(e){}};
+const TR_AP=[9,7,5,3,1,0],TR_ATK=[['none','없음'],['sure','무조건 맞춤'],['miss','못 맞춤']];
+const TR_BOT0={def:false,atk:'none',ap:5,eva:false};
+ACT['봇 타격']={k:'atk',d:[A(20,30)],cost:1};
+ENEMY.trbot={...ENEMY.priest,name:'훈련 봇',sub:'',deck:{'막기':1},passives:[]};
+/* 정예 · 보스 목록 — 적 정의에서 자동으로 모음 */
+const trElites=()=>Object.keys(ENEMY).filter(k=>k!=='trbot'&&(ENEMY[k].tier==='elite'||ENEMY[k].tier==='boss')).map(k=>[k,ENEMY[k].name,ENEMY[k].act2||k==='clerk'?2:1,ENEMY[k].tier]);
+function trState(){if(!S.trS){let o=null;try{o=JSON.parse(localStorage.getItem(TR_KEY)||'null')}catch(e){}S.trS=Object.assign({deck:{},foe:'bot',inf:true,free:true,f:'전체',wpn:'n_dagger'},o||{});const T=S.trS;if(!WEAPON[T.wpn])T.wpn='n_dagger';
+  T.bot=Object.assign({},TR_BOT0,T.bot||{});if(!TR_AP.includes(T.bot.ap))T.bot.ap=5;if(!TR_ATK.some(x=>x[0]===T.bot.atk))T.bot.atk='none';
+  if(T.foe!=='bot'&&!(ENEMY[T.foe]&&T.foe!=='trbot'))T.foe='bot';for(const k in T.deck)if(!CARDS[k])delete T.deck[k]}return S.trS}
+const trSave=()=>{try{const T=trState();localStorage.setItem(TR_KEY,JSON.stringify({deck:T.deck,foe:T.foe,inf:T.inf,free:T.free,wpn:T.wpn,bot:T.bot}))}catch(e){}};
 const trIds=()=>Object.keys(CARDS).filter(id=>{const d=CARDS[id];return d&&d.name&&!d.unplayable});
 const trN=()=>Object.values(trState().deck).reduce((a,b)=>a+b,0);
+/* 봇 상태 줄 — 훈련장 화면과 전투 중 창이 같이 씀 */
+function trBotRow(B){const on=v=>v?' on':'';return`<div class="trrow"><span class="trlb">방어</span><button class="cfb${on(B.def)}" data-tb="def">${B.def?'막는다':'막지 않는다'}</button>
+    <span class="trlb">공격</span>${TR_ATK.map(([k,v])=>`<button class="cfb${on(B.atk===k)}" data-tb="atk:${k}">${v}</button>`).join('')}</div>
+    <div class="trrow"><span class="trlb">행동 포인트</span>${TR_AP.map(n=>`<button class="cfb${on(B.ap===n)}" data-tb="ap:${n}">${n||'없음'}</button>`).join('')}
+    <span class="trlb">회피</span><button class="cfb${on(B.eva)}" data-tb="eva">${B.eva?'피한다':'피하지 않는다'}</button></div>`}
+function trBotBind(root,B,re){root.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.tb.split(':');if(k==='def')B.def=!B.def;else if(k==='eva')B.eva=!B.eva;else if(k==='atk')B.atk=v;else if(k==='ap')B.ap=+v;re()})}
+/* 봇에 상태를 입힘 — 행동 포인트 없음이거나 방어도 공격도 안 하면 가만히 서 있음 */
+function trBotApply(E,B,live){const dk=[];if(B.def)dk.push('막기','막기','막기','막기');if(B.atk!=='none')dk.push('봇 타격','봇 타격','봇 타격','봇 타격');
+  E.trDeck=dk;E.trAtk=B.atk;E.trAp=B.ap;E.eva=B.eva?100:50;E.noAct=!B.ap||!dk.length;
+  if(live&&S.C){E.fdeck=null;E.hand=[];E.fdisc=[];E.pendAct=false;foeRefill(E);renderCombat()}}
 function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.add('scn','scn-dark');
   const ids=trIds().filter(id=>cfPass({id},T.f)),n=trN();
   const dk=Object.entries(T.deck).filter(([,v])=>v>0);
   m.innerHTML=`<div class="panel trn" style="width:min(1300px,100%);height:100%"><div class="maphead"><div><div class="ptitle">훈련장</div><div class="psub">모든 카드를 쓸 수 있고 쓰러지지 않는다 · 카드를 누르면 뒤집힌다</div></div><button class="btn-ghost" id="trBack">처음으로</button></div>
-    <div class="trrow"><span class="trlb">상대</span>${TR_FOES.map(([k,v])=>`<button class="cfb${T.foe===k?' on':''}" data-trf="${k}">${v}</button>`).join('')}</div>
+    <div class="trrow"><span class="trlb">상대</span><button class="cfb${T.foe==='bot'?' on':''}" data-trf="bot">훈련 봇</button><span class="hint">쓰러지지 않는다 · 상태는 전투 중에도 바꿀 수 있다</span></div>
+    ${T.foe==='bot'?trBotRow(T.bot):''}
+    ${[1,2].map(a=>`<div class="trrow"><span class="trlb">${a}장 정예</span>${trElites().filter(x=>x[2]===a).map(([k,v,,t])=>`<button class="cfb${T.foe===k?' on':''}" data-trf="${k}">${v}${t==='boss'?' · 보스':''}</button>`).join('')}</div>`).join('')}
+    ${T.foe!=='bot'?'<div class="trrow"><span class="hint">정예와 보스는 실제로 처치할 수 있다 · 처치하면 훈련이 끝난다</span></div>':''}
     <div class="trrow"><span class="trlb">규칙</span><button class="cfb${T.inf?' on':''}" id="trInf">불씨 무한 · ${T.inf?'켬':'끔'}</button><button class="cfb${T.free?' on':''}" id="trFree">사용 조건 무시 · ${T.free?'켬':'끔'}</button><button class="cfb${T.wpn==='t_spear'?' on':''}" id="trWpn">무기 · ${T.wpn==='t_spear'?'창':T.wpn==='t_hammer'?'망치':'단검'}</button></div>
     <div class="trrow trdeck"><span class="trlb">덱 ${n}장</span>${dk.length?dk.map(([id,v])=>`<button class="trchip" data-trm="${id}">${CARDS[id].name} ×${v}</button>`).join(''):'<span class="hint">아래 카드의 + 를 눌러 넣는다</span>'}</div>
     <div class="trrow">${cfBar(T.f)}<button class="cfb" id="trStart8">시작 덱</button><button class="cfb" id="trClear">비우기</button><button class="cfb" id="trFxGo">연출 보기</button><button class="plate-btn trgo" id="trGo">훈련 시작</button></div>
     <div class="cardgrid trgrid">${ids.map(id=>`<div class="trcell">${staticCard(id,false)}<div class="trctl"><button data-trm="${id}">−</button><b>${T.deck[id]||0}</b><button data-trp="${id}">+</button></div></div>`).join('')}</div></div>`;
   bindStatic(m);const re=()=>{trSave();const sc=m.querySelector('.trgrid').scrollTop;openTrain();m.querySelector('.trgrid').scrollTop=sc};
   $('#trBack').onclick=()=>{closeModal();showTitle({menu:true})};
-  m.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{T.foe=b.dataset.trf;re()});
+  m.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{T.foe=b.dataset.trf;re()});trBotBind(m,T.bot,re);
   $('#trInf').onclick=()=>{T.inf=!T.inf;re()};$('#trFree').onclick=()=>{T.free=!T.free;re()};$('#trWpn').onclick=()=>{T.wpn=T.wpn==='n_dagger'?'t_spear':T.wpn==='t_spear'?'t_hammer':'n_dagger';re()};
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{T.f=b.dataset.cf;re()});
   m.querySelectorAll('[data-trp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.trp;T.deck[k]=(T.deck[k]||0)+1;re()});
@@ -210,18 +231,23 @@ function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.
   $('#trStart8').onclick=()=>{T.deck={};for(const[k,v]of START_DECK)T.deck[k]=v;re()};$('#trClear').onclick=()=>{T.deck={};re()};
   $('#trFxGo').onclick=()=>{closeModal();trStart('inquisitor',trFxPanel)};
   $('#trGo').onclick=()=>{if(!trN())return toast('훈련장','카드를 한 장 이상 넣어야 한다');closeModal();trStart()}}
-function trFoe(k){if(k==='dummy'){const E=makeEnemy('priest');Object.assign(E,{name:'허수아비',sub:'',traits:[],noAct:true,dummy:true,maxHp:5000,hp:5000,block:0});return E}const E=makeEnemy(k);E.hp=E.maxHp;return E}
+function trFoe(k){if(k==='bot'||k==='dummy'||!ENEMY[k]){const E=makeEnemy('trbot');Object.assign(E,{name:'훈련 봇',sub:'',traits:[],dummy:true,maxHp:5000,hp:5000,block:0});trBotApply(E,trState().bot);return E}const E=makeEnemy(k);E.hp=E.maxHp;return E}
 function trStart(fk,then){const T=trState(),r=tbHero();delete r.tutB;r.train=true;r.tInf=T.inf;r.tFree=T.free;r.weapon=T.wpn||'n_dagger';r.deck=[];
   for(const[id,v]of Object.entries(T.deck))if(CARDS[id])for(let i=0;i<v;i++)r.deck.push({uid:UID++,id});
   let hp=r.hp;Object.defineProperty(r,'hp',{enumerable:true,configurable:true,get(){return hp},set(v){if(v<1){v=r.maxHp;setTimeout(()=>{if(S.C&&!S.C.over){fxAt('player','회복','heal');toast('훈련장','쓰러지지 않는다 · 체력 회복')}},0)}hp=v}});
   if(!r.deck.length)for(const[id,v]of START_DECK)for(let i=0;i<v;i++)r.deck.push({uid:UID++,id});
-  S.run=r;const E=trFoe(fk||T.foe);r.at={kind:'combat',enemy:E};transition(()=>{startCombat(E);trFxBtn();if(then)trWhenReady(then)})}
+  S.run=r;const E=trFoe(fk||T.foe);r.at={kind:'combat',enemy:E};transition(()=>{startCombat(E);trFxBtn();trBotBtn();if(then)trWhenReady(then)})}
 function trEnd(){const C=S.C;if(C)C.over=true;S.busy=false;hideCombatUI();const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(480px,100%)"><div class="ptitle" style="text-align:center">훈련 끝</div><div class="choices"><button class="choice" id="trAgain"><b>다시</b><span>같은 덱과 상대로 한 번 더</span></button><button class="choice" id="trPick"><b>카드 고르기</b><span>훈련장으로</span></button><button class="choice" id="trOut"><b>처음으로</b><span>시작 화면으로</span></button></div></div>`;
   $('#trAgain').onclick=()=>{closeModal();trStart()};$('#trPick').onclick=()=>{closeModal();trLeave(openTrain)};$('#trOut').onclick=()=>{closeModal();trLeave()}}
 function trLeave(then){S.run=null;S.C=null;S.busy=false;transition(()=>{showTitle({menu:true});if(then){endTitleScene();then()}})}
 /* 훈련장 연출 보기 (V2.35.74.20) — 피해 없이 연출만 다시 본다 */
 function trWhenReady(fn,k=0){const C=S.C;if(C&&C.phase==='player'&&!S.busy&&C.E&&C.E.hand&&document.querySelector('#enemy'))return setTimeout(fn,500);if(k<60)setTimeout(()=>trWhenReady(fn,k+1),200)}
+/* 전투 중 봇 상태 바꾸기 — 내 차례에만 */
+function trBotBtn(){let b=$('#trBotBtn');const ok=S.run&&S.run.train&&S.C&&S.C.E&&S.C.E.key==='trbot';if(!ok){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='trBotBtn';b.textContent='봇 상태';stage.appendChild(b);b.onclick=e=>{e.stopPropagation();trBotPanel()}}}
+function trBotPanel(){const C=S.C;if(!C||!C.E||C.E.key!=='trbot')return;if(S.busy||C.phase!=='player')return toast('봇 상태','내 차례에만 바꿀 수 있다');const T=trState(),m=$('#modal');m.hidden=false;
+  m.innerHTML=`<div class="panel trn" style="width:min(760px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">봇 상태</div></div><button class="btn-ghost" id="trBX">닫기</button></div>${trBotRow(T.bot)}<div class="hint">바꾸면 바로 적용된다 · 봇의 패와 행동 포인트가 새로 채워진다</div></div>`;
+  $('#trBX').onclick=closeModal;trBotBind(m,T.bot,()=>{trSave();trBotApply(C.E,T.bot,true);trBotPanel()})}
 function trFxBtn(){let b=$('#trFxBtn');if(!(S.run&&S.run.train)){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='trFxBtn';b.textContent='연출';stage.appendChild(b);b.onclick=e=>{e.stopPropagation();trFxPanel()}}b.hidden=false}
 const TR_FX=[['chime','표식 종소리 Ⅰ→Ⅴ'],['p_exec','내 처형 집행'],['p_purge','내 처단'],['e_exec1','적 처형 집행 · 표식Ⅰ'],['e_exec2','적 처형 집행 · 표식Ⅱ'],['e_exec3','적 처형 집행 · 표식Ⅲ'],['e_exec4','적 처형 집행 · 표식Ⅳ'],['e_exec5','적 처형 집행 · 표식Ⅴ'],['e_purge','적 처단'],['fin','보스 제압']];
 function trFxPanel(){if(!(S.run&&S.run.train&&S.C))return;const m=$('#modal');m.hidden=false;
@@ -335,7 +361,7 @@ function gameOver(){
   const C=S.C;if(C&&C.dead)return;
   if(C&&C.atInfo&&C.atInfo.shopFight&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;const lost=Math.min(r.gold,5000);r.gold-=lost;a2CombatEnd(C);hideCombatUI();toast('패배',lost>=5000?'체력 1 · 5000실링을 잃고 상점에서 쫓겨났다':'체력 1 · 가진 돈을 전부 잃고 상점에서 쫓겨났다');r.at=null;r.next=null;save();showMap();setTimeout(()=>shopBark('kick'),500);return}
   if(C&&C.atInfo&&C.atInfo.ev1&&C.atInfo.ev1.spar1&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=Math.min(r.maxHp,10);a2CombatEnd(C);hideCombatUI();r.at={kind:'ev1',ev:C.atInfo.ev1.ev,node:'lose',shown:1,hist:[]};r.next=null;save();return transition(resumeAt)}
-  if(C&&C.atInfo&&C.atInfo.spar&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();toast('대련','졌다 — 체력 1로 대련장을 나왔다');r.at=null;r.next=null;save();return showMap()}
+  if(C&&C.atInfo&&C.atInfo.bfight&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();const M=r.m2;if(M){M.layer='ring';M.B=null}toast('패배','체력 1로 공방 건물 밖으로 쫓겨났다');r.at=null;r.next=null;save();return showMap()}
   if(C&&C.atInfo&&C.atInfo.evb){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();toast('패배','체력 1로 쫓겨났다');r.at=null;r.next=null;save();return showMap()}
  if(C){C.dead=true;C.over=true}S.busy=false;deathSave();
   const r=S.run,killer=C&&C.E?C.E.key:null;

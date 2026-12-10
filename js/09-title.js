@@ -5,7 +5,7 @@ function saveSet(){try{localStorage.setItem('ash-midgard-settings',JSON.stringif
 /* UI 크기 — 작게(기본) · 크게 · 매우 크게. 패널 · 버튼 · 패 카드가 함께 커짐 */
 const UI_SIZE={s:{n:'작게',z:1,cl:1,cp:1,m:1},l:{n:'크게',z:1.2,cl:1.15,cp:1.1,m:1.2},x:{n:'매우 크게',z:1.4,cl:1.3,cp:1.2,m:1.3}},UI_NEXT={s:'l',l:'x',x:'s'};
 const CFS0={land:L.land.cfs,port:L.port.cfs},DROP0={land:L.land.dropY,port:L.port.dropY};let UIZ=1;
-function applyUI(){const u=UI_SIZE[SET.ui]||UI_SIZE.s;UIZ=u.z;stage.style.setProperty('--uiz',u.z);stage.style.setProperty('--uic',u.cl);stage.style.setProperty('--uip',u.cp);stage.style.setProperty('--uim',u.m);if(u.z>1)stage.dataset.ui=SET.ui;else delete stage.dataset.ui;
+function applyUI(){if(typeof applyMinVis==='function')applyMinVis();const u=UI_SIZE[SET.ui]||UI_SIZE.s;UIZ=u.z;stage.style.setProperty('--uiz',u.z);stage.style.setProperty('--uic',u.cl);stage.style.setProperty('--uip',u.cp);stage.style.setProperty('--uim',u.m);if(u.z>1)stage.dataset.ui=SET.ui;else delete stage.dataset.ui;
   L.land.cfs=CFS0.land*u.cl;L.port.cfs=CFS0.port*u.cp;
   L.land.dropY=DROP0.land-23.6*CFS0.land*(u.cl-1)*.92;L.port.dropY=handPortY()-32;
   if(S.C&&S.screen==='combat'){positionScene();renderCombat();layoutHand()}}

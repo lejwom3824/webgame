@@ -101,11 +101,12 @@ function openGameMenu(){if(!inGame())return;
       <div class="choices"><button class="choice" id="gmCont"><b>계속하기</b><span>훈련으로 돌아간다</span></button>
       <button class="choice" id="gmAgain"><b>다시 시작</b><span>같은 덱과 상대로 처음부터</span></button>
       <button class="choice" id="gmPick"><b>카드 고르기</b><span>훈련장으로</span></button>
+      ${S.C&&S.C.E&&S.C.E.key==='trbot'?'<button class="choice" id="gmBot"><b>봇 상태</b><span>방어 · 공격 · 행동 포인트 · 회피를 바꾼다</span></button>':''}
       <button class="choice" id="gmFx"><b>연출 보기</b><span>궁극기·제압·표식 연출을 바로 본다</span></button>
       <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 효과음 · 화면 흔들림 · 패치 내역</span></button>
       <button class="choice" id="gmQuit"><b>처음으로</b><span>시작 화면으로</span></button></div></div>`;
     const stop=()=>{closeModal();if(S.C)S.C.over=true;hideCombatUI()};
-    $('#gmCont').onclick=closeModal;$('#gmFx').onclick=()=>{closeModal();trFxPanel()};$('#gmAgain').onclick=()=>{stop();trStart()};$('#gmPick').onclick=()=>{stop();trLeave(openTrain)};
+    $('#gmCont').onclick=closeModal;if($('#gmBot'))$('#gmBot').onclick=()=>{closeModal();trBotPanel()};$('#gmFx').onclick=()=>{closeModal();trFxPanel()};$('#gmAgain').onclick=()=>{stop();trStart()};$('#gmPick').onclick=()=>{stop();trLeave(openTrain)};
     $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};$('#gmQuit').onclick=()=>{stop();trLeave()};return}
   if(S.run&&S.run.tutB){const m=$('#modal');m.hidden=false;S.setBack=null;if(S.tb){S.tb.paused=true;tbDraw()}
     m.innerHTML=`<div class="panel" style="width:min(560px,100%)"><div class="maphead"><div><div class="psub">튜토리얼</div><div class="ptitle">메뉴</div></div></div>
@@ -121,13 +122,14 @@ function openGameMenu(){if(!inGame())return;
     <div class="choices">
       <button class="choice" id="gmCont"><b>계속하기</b><span>게임으로 돌아간다</span></button>
       <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 효과음 · 화면 흔들림 · 전환 팁 · 튜토리얼 · 패치 내역</span></button>
+      <button class="choice" id="gmLinks"><b>연계</b><span>${Object.keys(linkSeen()).length?`${Object.keys(linkSeen()).length}개 발견`:'아직 발견한 연계가 없다'}</span></button>
       <button class="choice" id="gmVault"><b>보관함</b><span>${memoSeen().length?`${memoSeen().length}장`:'아직 모은 것이 없다...'}</span></button>
       <button class="choice" id="gmSv"><b>저장하기</b><span>원하는 칸에 지금 상태를 직접 저장 · 여러 칸에 나눠 저장할 수 있다</span></button>
       <button class="choice" id="gmSave"><b>저장하고 나가기</b><span>${fight?'지금 전투는 시작한 시점부터 다시 한다':'지금 막에서 이어 할 수 있다'} · 시작 화면으로</span></button>
       <button class="choice" id="gmQuit"><b>중단하기</b><span>시작 화면으로 나간다 · 저장은 지우지 않는다 · 마지막 자동 저장부터 이어 할 수 있다</span></button>
     </div></div>`;
   $('#gmCont').onclick=closeModal;
-  $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};$('#gmVault').onclick=()=>openVault(openGameMenu);
+  $('#gmSet').onclick=()=>{S.setBack=openGameMenu;openSettings()};$('#gmVault').onclick=()=>openVault(openGameMenu);$('#gmLinks').onclick=()=>openLinks(openGameMenu);
   $('#gmSv').onclick=()=>{save();openSlots('save',openGameMenu)};
   $('#gmSave').onclick=()=>{if(save()){toast('저장','저장 기록에 저장했다');leaveToTitle()}else toast('저장 실패','저장할 수 없다')};
   $('#gmQuit').onclick=leaveToTitle;

@@ -1,6 +1,6 @@
 "use strict";
 /* ================= 전투 보조 — 행동 위력, 예상 피해, 적 목록, 보상 뒤 진행 ================= */
-function a2PreAct(E,name){const a=ACT[name]||{};E.actX=a.xF?a.xF(E):1;E.actFlat=0}
+function a2PreAct(E,name){const a=ACT[name]||{};E.actX=a.xF?a.xF(E):1;E.actFlat=0;if(a.ham&&E.hamNext){E.actFlat=E.hamNext;E.hamNext=0;clog(`풀무질: 망치질 위력 +${E.actFlat}`,'e')}}
 /* 공방렙 차이: 내 공격레벨 − 상대 방어레벨이 3 남을 때마다 공격 위력 +1 (낮아도 위력은 줄지 않음) — 적이 플레이어를 공격할 때도 같음 */
 /* V2.39.85.24: 공방렙 차이 위력 삭제 — 레벨 차이는 최종 데미지의 레벨 비율이 맡음 */
 const gapP=()=>0;
@@ -40,8 +40,9 @@ function foeAt(x,y){const all=figFoes();if(all.length>1&&S.C){const inR=el=>{con
     const en=$('#enemy');if(en&&inR(en)&&alive(S.C.E))return S.C.E;return null}
   const el=$('#foebar');if(!el||el.hidden)return null;for(const b of el.querySelectorAll('[data-foe]')){const rc=b.getBoundingClientRect();if(x>=rc.left&&x<=rc.right&&y>=rc.top&&y<=rc.bottom){const f=all[+b.dataset.foe];return alive(f)?f:null}}return null}
 function afterReward(){const r=S.run,at=r.at||{};
-  if(at.then==='fall')return showA1End();
-  if(at.then==='rush'){if(r.m2&&r.m2.inside)r.m2.inside.cur=(at.rush||0)+1;r.at=null;save();return showMap()}
+  /* 1장 끝 (통합본 18-1): 제압된 사히테가 밀어 세계수 아래로 떨어짐 */
+  if(at.then==='fall')return showScene(['제압된 사히테가 몸을 일으킨다.','사히테가 나를 밀었다.','나는 세계수 아래로 떨어졌다.'],()=>showFall());
+  if(at.then==='rush'){r.at={kind:'rush',i:(at.rush||0)+1};save();return transition(resumeAt)}
   if(at.then==='laevWin'){r.flags.surtWeak=1;r.at=null;return landDome()}
   if(at.then==='ev1'&&at.ev1){r.at={kind:'ev1',ev:at.ev1.ev,node:at.ev1.node,shown:1};save();return transition(resumeAt)}
   showMap()}
