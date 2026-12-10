@@ -142,6 +142,25 @@ function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(
   opts.forEach((t,i)=>{const x=X(i,opts.length),y=Y(nr),big=t==='boss';
     nodes+=`<g class="mnode t-${t} avail" data-i="${i}" tabindex="0" role="button" aria-label="${NODE[t].n} (${nr}막)"><circle class="pulse" cx="${x}" cy="${y}" r="${big?40:30}"/><circle class="ring" cx="${x}" cy="${y}" r="${big?40:30}"/>${nodeIcon(t,x,y,big?1.05:.82)}</g>`});
   const bossLbl=`<text class="mrow" x="${VW/2}" y="${Y(BOSS_ROW)-58}" text-anchor="middle">순수유물주의자 (주교)</text>`;
+  /* 가로 화면 — 2장 지도와 같은 배치 (소유자 12월 11일): 지도 가운데, 양옆 정보 칸, 누른 칸 미리보기. 스크롤 없이 지금 막 둘레 7막만 보이고, 전체 진행은 눈금으로 */
+  if(S.orient!=='port'&&!r.tut){
+    const lo=Math.max(1,Math.min(nr-2,ROWS-6)),hi=lo+6,vy=Y(hi)-(hi===ROWS?82:56),vh=Y(lo)+56-vy;let guide='';
+    for(let row=lo;row<=hi;row++)guide+=`<line class="m1guide" x1="70" y1="${Y(row)}" x2="${VW-40}" y2="${Y(row)}"/><text class="mrow${row===nr?' now':''}" x="56" y="${Y(row)+5}" text-anchor="end">${row}</text>`;
+    const fixT=row=>row===BOSS_ROW?'boss':ELITE_ROWS.includes(row)?'elite':fixRow(r,row)||'';
+    let pips='';for(let row=1;row<=ROWS;row++)pips+=`<i class="${row<=M.row?'done':''}${row===M.row?' cur':''}${fixT(row)?' '+fixT(row):''}" title="${row}막${fixT(row)?' · '+NODE[fixT(row)].n:''}"></i>`;
+    const sc=openScreen('');
+    sc.innerHTML=`<div class="m2stage m2L m1L"><div class="m1map"><svg viewBox="0 ${vy} ${VW} ${vh}">${guide}${edges}${nodes}${bossLbl}</svg></div>
+      <div class="m2left"><div class="m2box"><small>지금 위치</small><b>세계수 등반</b><p><b>${r.floor}</b> / ${ROWS}막</p><p>상점 ${M.shops} / ${SHOP_MAX}</p></div>
+        <div class="m2box legend m1leg">${['battle','elite','rest','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
+      <div class="m2box m1gauge"><small>남은 길</small><div class="m1pips">${pips}</div><div class="m1piplab"><span>1</span><span>5 정예</span><span>10 정예</span><span>15 보스</span></div></div>
+      <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>점선으로 둘러싸인 칸을 누르면 여기에 나온다.</p></div></div>`;
+    const bx=$('#m2sel'),NOTE={battle:'싸워서 이기면 보상을 얻는다',elite:'강한 적이 길을 막고 있다',rest:'모닥불가에서 쉰다',shop:`물건을 사고판다 · 들른 상점 ${M.shops} / ${SHOP_MAX}`,event:'무슨 일이 있을지 가 봐야 안다',boss:'이 장의 끝',rift:'길을 막은 자들이 있다'};
+    const clear=()=>{sc.querySelectorAll('.mnode.sel').forEach(x=>x.classList.remove('sel'));bx.innerHTML='<small>누른 칸</small><p>점선으로 둘러싸인 칸을 누르면 여기에 나온다.</p>'};
+    sc.querySelectorAll('.mnode.avail').forEach(el=>{const i=+el.dataset.i,t=opts[i];
+      const pickIt=()=>{clear();el.classList.add('sel');bx.innerHTML=`<small>누른 칸</small><b>${NODE[t].n}</b><p>${nr}막${opts.length>1?` · ${['왼쪽','가운데','오른쪽'][i]} 길`:''}</p><p class="m2dim">${NOTE[t]||''}</p><div class="m2selb"><button class="btn-main" id="m2go">오른다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
+        $('#m2go').onclick=()=>enterNode(i);$('#m2no').onclick=clear};
+      el.addEventListener('click',pickIt);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickIt()}})});
+    return}
   const sc=openScreen('');
   sc.innerHTML=`<div class="panel mappanel">
     <div class="maphead"><div><div class="ptitle">세계수 등반 · 미드가르드</div><div class="psub">${r.floor} / ${ROWS}막 · ${`상점 ${M.shops} / ${SHOP_MAX}`} — 세 갈래 중 하나를 골라 위로 오른다</div></div>
@@ -162,7 +181,7 @@ function enterNode(i){
   M.opts=genOpts(r,row+1);
   let at;
   if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
-  else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(row<5?pick(['priest','priest','cultist']):pick(['priest','cultist','cultist']))}}
+  else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(row===1?'priest':row<5?pick(['priest','priest','cultist']):pick(['priest','cultist','cultist']))}}
   else if(t==='rift'){const e=makeEnemy('nordJudge');e.rift=true;at={kind:'combat',enemy:e}}
   else if(t==='elite')at={kind:'combat',enemy:makeEnemy('inquisitor')};
   else if(t==='boss')at={kind:'combat',enemy:makeEnemy('bishop')};

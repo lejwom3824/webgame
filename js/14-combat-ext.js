@@ -252,14 +252,13 @@ function nulled(c){const C=S.C;if(!C||!C.nullKinds||!C.nullKinds.length)return f
 /* ================= 전투 시작·턴 훅 ================= */
 function a2CombatStart(C){
   const r=S.run;C.baseMax=r.maxHp;C.ember=0;C.forge=0;C.heat=0;C.full=0;C.food=0;
-  if(r.fSteam){const v=r.fSteam;r.fSteam=0;a2Give('steam',v);clog(`열기 필드: 쌓인 증기 ${v}`,'h')}
   
   C.artOn=r.deck.some(c=>CARDS[c.id]&&CARDS[c.id].ws2==='ash')||!!(r.next&&r.next.art);
   ashCombatStart(C);
   if(eq('own_st'))a2Give('steam',5);if(eq('own_as')){C.artOn=true;artAdd(1)}if(r.next&&r.next.draw0)C.drawN0=r.next.draw0;
   if(r.next){if(r.next.steam)a2Give('steam',r.next.steam);if(r.next.cool)a2Give('cool',r.next.cool);if(r.next.heat)heatAdd(r.next.heat,'이전 사건');
     if(r.next.art){C.artOn=true;artAdd(r.next.art)}if(r.next.food)foodGain(null,r.next.food,true)}
-  if(gs('lunch')){for(let i=0;i<2;i++)C.hand.push({uid:UID++,id:'hardtack',temp:true});clog('도시락 통: 패에 레미 공방의 건빵 2장')}
+  if(gs('lunch')){for(let i=0;i<2;i++)C.hand.push({uid:UID++,id:'hardtack',temp:true});clog('도시락 통: 패에 딱딱한 건빵 2장')}
   if(gs('beltNeg')){for(const E of liveFoes())for(let i=0;i<gs('beltNeg');i++){const[k,nm,v]=pick(NEGS);a2Hit(k,v,E);clog(`견습생의 공구띠: ${E.name}에게 ${nm} ${v}`)}}
   
 }
@@ -314,37 +313,10 @@ function a2EnemyTurnEnd(E){const C=S.C;
 }
 /* 적의 행동 기록 (수석 해설사: 같은 행동 3연속마다 예술적 감각 +1) */
 function a2AfterAct(E,name){
-  if(E.key==='weaver'){const pv=E.prevAct;E.prevAct=name;if(pv&&(E.key==='keeper'?pv===name:pv!==name)&&name!=='견해 묻기'&&E.wipT==null&&!E.done){E.art=(E.art||0)+1;const pn=E.key==='keeper'?'고증':'짜임새';fxAt('enemy',`${pn} · 예술적 감각 ${E.art}`,'info');clog(`${pn}: 예술적 감각 ${E.art}`,'e');
+  if(E.key==='weaver'){const pv=E.prevAct;E.prevAct=name;if(pv&&(E.key==='keeper'?pv===name:pv!==name)&&E.wipT==null&&!E.done){E.art=(E.art||0)+1;const pn=E.key==='keeper'?'고증':'짜임새';fxAt('enemy',`${pn} · 예술적 감각 ${E.art}`,'info');clog(`${pn}: 예술적 감각 ${E.art}`,'e');
     if(E.art>=3){E.art=0;E.wipT=2;toast('작품 준비',`${E.name}이(가) 작품을 짜기 시작했다`)}}return}
   if(E.key!=='docent')return;E.seq=E.seq||{last:null,n:0};if(E.seq.last===name)E.seq.n++;else{E.seq.last=name;E.seq.n=1}
   if(E.seq.n>=3){E.seq.n=0;E.art=(E.art||0)+1;fxAt('enemy',`예술적 감각 ${E.art}`,'info');if(E.art>=3&&E.wipT==null&&!E.done){E.art=0;E.wipT=2;toast('작품 준비',`${E.name}이(가) 작품을 만들기 시작했다`)}}}
-/* 견해 묻기 (V28) — 방직파 직조공이 전투에 한 번 묻는 선택지
-   1 뿔: 전투 지속 / 2 평평한 곳: 예술적 감각 3 이상이거나 작품(작품 준비 · 작품-완성 카드, 또는 상대의 작품)이 있으면 처치 없이 전투 종료(실링만, 경험치 · 장비 탈취 없음)
-   3 질문: 상대가 예술적 감각을 전부 소모해 분노 — 소모한 1당 공격 위력 +30% (0이어도 +30%) */
-const VIEW_Q={
-  weaver:{q:'이 실을 어디에다가 연결하는 게 좋을까요? 이방인인 당신에게는, 이 작품을 어디에 연결하는 것이 가장 아름다울까요?',
-    c:[{b:'뿔처럼 보이는 곳을 가리킨다',r:'…나쁘지 않네요.',fx:'go'},
-       {b:'평평한 곳에 줄을 박아 넣으라 지시한다',need:'art',r:'해-를리그, 당신도 그렇게 생각하는군요.',rf:'…글쎄요. 그건 아직 모르겠네요.',fx:'spare'},
-       {b:'예술가이면서 남의 시선에 의존하는 거냐며 질문한다',r:'포르네르멜세, 이방인이 뭘 알겠어요.',fx:'rage'}]},
-  keeper:{q:'자네에게 엄청나게 강한 유물을 얻을 기회가 있다면, 대가를 치르더라도 사용하겠나?',
-    c:[{b:'사용한다',r:'대가는 그대의 목숨이라네.',fx:'doom'},
-       {b:'사용하지 않겠다고 한다',r:'유물을 얻을 수 있는데 그 귀한 기회를 걷어차다니, 어리석군.',fx:'go'},
-       {b:'얻기만 하고 사용하지 않겠다',need:'block50',hide:true,r:'…!',fx:'stun'}]}};
-const viewArtOk=E=>{const C=S.C;return(C.art||0)>=3||C.hand.some(c=>c.id==='art_wip'||c.id==='art_done')||masterOn()||E.wipT!=null||!!E.done};
-function askView(E){const C=S.C,V=VIEW_Q[E.key];if(!V||E.asked)return;E.asked=true;
-  return new Promise(res=>{const m=$('#modal'),ok=viewArtOk(E),okB=(C.block||0)>=50,need=o=>o.need==='block50'?okB:ok;m.hidden=false;S.modalLock=true;
-    m.innerHTML=`<div class="panel viewask"><div class="ptitle">견해 묻기</div><div class="psub">${E.name}</div><p class="vq">「${V.q}」</p>
-      <div class="vopts">${V.c.map((o,i)=>o.hide&&!need(o)?'':`<button class="plate-btn vopt" data-view="${i}">${o.b}${o.need==='art'?`<span class="vneed ${ok?'ok':'ng'}">예술적 감각 3 이상 또는 작품 · ${ok?'충족':'미충족'}</span>`:''}</button>`).join('')}</div></div>`;
-    m.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const o=V.c[+b.dataset.view];closeModal();
-      if(o.fx==='stun'){say(o.r);clog(`견해 — ${o.b}: 「${o.r}」`,'e');E.stun=true;fxAt('enemy','말문이 막힘 · 다음 행동 취소','info');toast('…!',`${E.name}이(가) 말문이 막혀 다음 행동을 하지 못한다`);renderCombat();return res()}
-      if(o.fx==='spare'&&!ok){say(o.rf);clog(`견해 — ${o.b}: 「${o.rf}」 (조건 미충족, 전투 지속)`,'e');return res()}
-      say(o.r);clog(`견해 — ${o.b}: 「${o.r}」`,'e');
-      if(o.fx==='spare'){E.fled=true;E.spared=true;toast('견해',`${E.name}이(가) 붓을 거두었다 — 처치하지 않고 끝남`);
-        if(!liveFoes().length)winCombat({});else{C.E=liveFoes()[0];renderCombat()}}
-      if(o.fx==='doom'){const r=S.run,n=Math.round(r.maxHp*.3);r.hp-=n;fxAt('player',`단죄 -${n}`,'self t2');flashHurt(true);toast('단죄',`대가 — 체력 -${n} (최대 체력 30%, 방어도 무시)`);clog(`단죄: 최대 체력 30% 트루 데미지 -${n}`,'e');renderCombat();if(r.hp<=0){r.hp=0;setTimeout(gameOver,400)}}
-      if(o.fx==="rage"){const n=E.art||0;E.art=0;E.prevAct=null;const k=1+.3*Math.max(1,n);E.rage=(E.rage||1)*k;E.dmgMul=Math.round((E.dmgMul||1)*k*100)/100;
-        fxAt('enemy',`분노 · 위력 +${Math.round((k-1)*100)}%`,'info');toast('분노',`${E.name}이(가) 예술적 감각 ${n}을(를) 모두 태워 분노했다 — 공격 위력 +${Math.round((k-1)*100)}%`);renderCombat()}
-      res()})})}
 /* 적이 쓰러질 때 — 남은 적이 있으면 대상만 바꿈 */
 function foeDown(E){const C=S.C;if(E.dead)return false;if(E.dummy&&S.run&&S.run.train){E.hp=E.maxHp;E.block=0;fxAt('enemy','복구','heal');renderCombat();return false}E.dead=true;$('#enemy').classList.add('dead');
   if(E.boss&&C.foes&&C.foes.some(f=>f.knight)){C.foes=C.foes.filter(f=>!f.knight);clog('에인헤랴르가 물러난다','e')}

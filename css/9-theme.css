@@ -1,0 +1,144 @@
+/* ================= 분위기 전환 (소유자 시안 12월 11일) =================
+   어두운 판 · 얇은 테두리 · 둥근 모서리 · 금색 강조. 깎은 모서리(8-ui-design)는 여기서 둥근 모서리로 바꾼다.
+   색과 모서리는 아래 변수만 고치면 전체가 따라 바뀐다. */
+:root{--t-panel:#101215;--t-panel2:#15181c;--t-line:#2c3036;--t-line2:#454a52;--t-gold:#e6c58c;--t-gold2:#c9a35a;--t-text:#ebe6da;--t-dim:#a39d90;--t-warn:#f08a4b;--t-r:10px}
+/* 판 */
+.panel,.m2box{background:#101215f5!important;border:1px solid var(--t-line)!important;border-radius:12px!important;box-shadow:0 18px 48px #000b!important;color:var(--t-text)}
+.ptitle{color:var(--t-gold)}.psub{color:var(--t-dim)}
+/* 주 버튼 — 금색 면 + 어두운 글자 */
+.btn-main,#endTurn{clip-path:none!important;border-radius:8px!important;background:var(--t-gold)!important;border:1px solid var(--t-gold)!important;color:#1b1509!important;font-weight:700;letter-spacing:.04em;box-shadow:none!important}
+.btn-main::before,#endTurn::before,.btn-ghost::before,.plate-btn.danger::before{display:none!important}
+.btn-main:hover,#endTurn:hover{filter:brightness(1.08)}
+.btn-main:active,#endTurn:active{background:var(--t-gold2)!important;color:#1b1509!important}
+.btn-main:disabled,#endTurn:disabled{background:#22262b!important;border-color:var(--t-line)!important;color:#6b7280!important}
+/* 보조 버튼 — 테두리만 */
+.btn-ghost{clip-path:none!important;border-radius:8px!important;background:var(--t-panel2)!important;border:1px solid var(--t-line2)!important;color:var(--t-text)!important;letter-spacing:.02em}
+.btn-ghost:hover,.btn-ghost:focus-visible{background:#1c2025!important;border-color:var(--t-gold2)!important;color:#fff!important}
+.btn-ghost:disabled{background:var(--t-panel)!important;border-color:var(--t-line)!important;color:#59616b!important}
+.plate-btn.danger{clip-path:none!important;border-radius:8px!important;background:#1a1314!important;border:1px solid #b0473b!important;color:#e8a097!important}
+.plate-btn.danger:hover,.plate-btn.danger:active{background:#2a1614!important;color:#ffd0c8!important}
+/* 작은 판 버튼 · 선택지 */
+.plate-btn{background:var(--t-panel2);border:1px solid var(--t-line2);border-radius:8px;box-shadow:none;color:var(--t-text)}
+.plate-btn:hover{border-color:var(--t-gold2)}
+.choice{background:var(--t-panel2);border:1px solid var(--t-line);border-radius:var(--t-r);color:var(--t-text)}
+.choice:hover:not(:disabled){background:#1b1f24;border-color:var(--t-gold2)}
+.choice span{color:var(--t-dim)}
+/* 왼쪽 아래 큰 버튼 (덱 · 보관함 · 노트) — 금색 테두리 */
+#dockL .plate-btn.big{background:#111316!important;border:1.5px solid var(--t-gold2)!important;border-radius:10px!important;color:var(--t-gold)!important;clip-path:none!important;box-shadow:none!important}
+#dockL .plate-btn.big:hover{background:#1b1810!important}
+#dockR .plate-btn{background:#111316!important;border:1px solid var(--t-line2)!important;border-radius:8px!important;clip-path:none!important}
+#dockR .plate-btn.auto.on{background:#1d3a33!important;border-color:#8fd6c2!important}
+/* 위 띠 */
+#topbar .tb-chip,#topbar #menuBtn{background:#101215e6!important;border:1px solid var(--t-line)!important;border-radius:16px!important;clip-path:none!important;color:var(--t-text)}
+#topbar #menuBtn{border-radius:8px!important;border-color:var(--t-line2)!important}
+#topbar .tb-chip:hover,#topbar #menuBtn:hover{border-color:var(--t-gold2)!important}
+/* 2장 지도 */
+.m2opt{background:var(--t-panel2);border:1px solid var(--t-line2);border-radius:var(--t-r)}
+.m2opt.near{border-color:var(--t-gold2)}.m2opt:hover{background:#1b1f24;border-color:var(--t-gold)}
+.m2box>b{color:var(--t-gold)!important}.m2sel{border-color:var(--t-gold2)!important}
+.m2tools .btn-ghost{padding:8px 14px}
+/* 알림 · 칩 */
+.chip{background:#101215e6;border:1px solid var(--t-line)}
+/* 먼 칸까지 걸어가기 — 열린 칸은 누를 수 있고, 고른 길은 점선 */
+.m2L .node.far{cursor:pointer}.m2L .node.far:hover circle.halo{stroke:var(--t-dim);stroke-width:2;stroke-dasharray:3 4}
+.m2path{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:3 9;stroke-linecap:round;pointer-events:none}
+.m2dim{color:var(--t-dim);font-size:13px}
+/* ---- 1장 지도 — 배치는 그대로, 칸·길·범례 색을 2장 지도와 같게 ---- */
+.mapscroll{background:#0c0d10!important;border:1px solid var(--t-line)!important;border-radius:10px;scrollbar-width:thin;scrollbar-color:#454a52 transparent}
+.mnode{color:var(--t-text)}
+.mnode circle.ring{fill:#2a2e32!important;stroke:#6b7178!important;stroke-width:2}
+.mnode.t-shop circle.ring{fill:#3b3220!important;stroke:var(--t-gold2)!important}
+.mnode.t-event circle.ring{fill:#22313a!important;stroke:#8fb4c9!important}
+.mnode.t-battle circle.ring{fill:#3a1f1c!important;stroke:#c2563f!important}
+.mnode.t-elite circle.ring,.mnode.t-rift circle.ring{fill:#4a1616!important;stroke:#e06a55!important}
+.mnode.t-rest circle.ring{fill:#2e2618!important;stroke:#f0a456!important}
+.mnode.t-boss circle.ring{fill:#3d1212!important;stroke:var(--t-gold)!important;stroke-width:3.5}
+.mnode.t-battle,.mnode.t-elite,.mnode.t-rest,.mnode.t-shop,.mnode.t-event,.mnode.t-boss,.mnode.visited{color:var(--t-text)}
+.mnode text,.mnode.avail text,.mnode.visited text,.mnode.visited text.q{fill:var(--t-text)}
+.mnode.visited{opacity:.75}.mnode.visited.cur{opacity:1}
+.mnode.cur circle.ring{stroke:var(--t-text)!important;stroke-width:4}
+.mnode.avail circle.ring{stroke-width:2}
+.mnode.avail circle.pulse{animation:none;stroke:var(--t-gold);stroke-width:2.5;stroke-dasharray:5 5;transform:scale(1.3)}
+.mnode.avail .ic,.mnode.avail text.q{filter:none}
+.medge{stroke:var(--t-gold);stroke-width:4;stroke-dasharray:none}
+.medge.walked{stroke:var(--t-gold2);stroke-width:3}
+.mrow{fill:var(--t-dim)}
+.legend{color:var(--t-text)}
+.legend .lg-battle{color:#c2563f}.legend .lg-elite{color:#e06a55}.legend .lg-rest{color:#f0a456}.legend .lg-shop{color:var(--t-gold2)}.legend .lg-event{color:#8fb4c9}
+/* ---- 상점 · 휴식 안쪽 칸 ---- */
+.shopside,.shopwpn{background:var(--t-panel2)!important;border:1px solid var(--t-line)!important;border-radius:var(--t-r)!important;box-shadow:none!important}
+.svc{background:var(--t-panel2)!important;border:1px solid var(--t-line2)!important;border-radius:8px!important;color:var(--t-text)!important;box-shadow:none!important;clip-path:none!important}
+.svc:hover:not(:disabled){border-color:var(--t-gold2)!important}
+.svc.main{background:var(--t-gold)!important;border-color:var(--t-gold)!important;color:#1b1509!important;font-weight:700}
+.svc.main *{color:#1b1509!important}
+.svc::before{display:none!important}
+.svc.danger{border-color:#b0473b!important}.svc.on{border-color:var(--t-gold)!important}.svc.trade{border-color:var(--t-gold2)!important}
+.mnode.visited .ic{fill:var(--t-text)!important}.mnode.visited .ic .st{stroke:var(--t-text)!important;fill:none!important}.mnode.visited text.q{fill:var(--t-text)!important}
+
+/* ---- 장면 연출 (js/32-cutscene.js) ---- */
+#cutlayer{position:absolute;inset:0;z-index:60;background:#070709;opacity:0;transition:opacity .35s;cursor:pointer;overflow:hidden;font-family:'Nanum Myeongjo','Song Myung',serif}
+#cutlayer.on{opacity:1}
+.cut-art{position:absolute;inset:0;transition:filter .8s ease}.cut-art svg{width:100%;height:100%;display:block}.cut-art.dim{filter:brightness(.35)}
+.cut-shade{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(#0000,#000c 55%,#000e);pointer-events:none}
+.cut-bar{position:absolute;left:0;right:0;height:11%;background:#030304;transition:transform .5s ease}
+.cut-bar.t{top:0;transform:translateY(-100%)}.cut-bar.b{bottom:0;transform:translateY(100%)}
+#cutlayer.lb.on .cut-bar{transform:none}
+.cut-sub{position:absolute;left:0;right:0;bottom:14%;text-align:center;padding:0 8%;color:var(--t-text)}
+.cut-sub[hidden]{display:none}
+.cut-who{display:flex;justify-content:center;align-items:center;gap:12px;color:var(--t-gold);font-size:calc(20px*var(--uiz,1));letter-spacing:.14em;margin-bottom:8px}
+.cut-who::before,.cut-who::after{content:"";width:30px;height:1px;background:#c8a25ab3}.cut-who[hidden]{display:none}
+.cut-line{display:inline-block;font-size:calc(34px*var(--uiz,1));line-height:1.6;text-shadow:0 2px 8px #000;word-break:keep-all;min-height:1.6em}
+.cut-line.punch{transform:scale(1.2);animation:cutshake2 .32s ease}.cut-line.shake{animation:cutshake .32s ease}
+@keyframes cutshake{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-2px)}}
+@keyframes cutshake2{0%,100%{transform:scale(1.2)}25%{transform:scale(1.2) translate(-3px,2px)}50%{transform:scale(1.2) translate(3px,-2px)}75%{transform:scale(1.2) translate(-2px,-2px)}}
+.cut-tools{position:absolute;right:24px;top:13%;display:flex;gap:8px;zoom:var(--uiz,1)}.cut-tools .btn-ghost{padding:8px 16px;font-size:15px;background:#0a0a0ecc!important}
+.cut-over{position:absolute;inset:0;display:grid;place-items:center;background:#000a;cursor:default;zoom:var(--uiz,1)}
+.cut-ask{align-items:center;text-align:center;min-width:380px}.cut-askb{display:flex;gap:12px;justify-content:center}.cut-askb button{min-width:120px}
+.cut-logbox{width:min(760px,86%);max-height:76%}.cut-loglist{overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.5}.cut-loglist p{margin:0}.cut-loglist b{color:var(--t-gold);margin-right:10px;font-weight:400}
+#cutmono{position:absolute;left:0;right:0;bottom:13%;z-index:40;text-align:center;padding:0 12%;font-family:'Nanum Myeongjo','Song Myung',serif;font-style:italic;color:#d8d1c5;font-size:calc(28px*var(--uiz,1));text-shadow:0 2px 10px #000,0 0 24px #000;opacity:0;transition:opacity .5s;pointer-events:none}
+#cutmono.on{opacity:1}
+.cutsay{position:absolute;z-index:40;font-family:'Nanum Myeongjo','Song Myung',serif;font-weight:700;color:var(--t-text);font-size:calc(28px*var(--uiz,1));text-shadow:0 2px 8px #000,0 0 18px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+.cutsay.on{opacity:1;animation:cutshake .3s ease}.cutsay.me{left:44px;bottom:320px}.cutsay.foe{left:50%;top:150px;translate:-50% 0}
+@media (prefers-reduced-motion:reduce){.cut-line.punch,.cut-line.shake,.cutsay.on{animation:none}}
+/* ---- 전투 화면 칸 — 깎은 모서리 판을 같은 둥근 판으로 ---- */
+#ppanel,.pile,#dockL.fight .plate-btn.big,#piles .pilex .plate-btn{clip-path:none!important;background:#101215f2!important;border:1px solid var(--t-line)!important;border-radius:var(--t-r)!important;box-shadow:none!important}
+#ppanel::before,.pile::before,#dockL.fight .plate-btn.big::before,#piles .pilex .plate-btn::before,#dockR .plate-btn::before,#topbar .tb-chip::before,#topbar #menuBtn::before{display:none!important}
+#dockL.fight .plate-btn.big{border-color:var(--t-gold2)!important;border-radius:8px!important;color:var(--t-gold)!important}
+#piles .pilex .plate-btn{border-color:var(--t-line2)!important;border-radius:8px!important}
+.pile{color:var(--t-dim)}.pile b{color:var(--t-text)!important}
+.pp-name{color:var(--t-text)!important}
+#eplate .ebar::after{box-shadow:inset 0 0 0 1px var(--t-line2)!important}
+/* ---- 카드 틀 — 등급 색 테두리는 그대로, 바탕과 모서리만 맞춤 ---- */
+.card .cface,.card .face{border-radius:var(--t-r)}
+/* ---- 1장 지도 가로 배치 — 2장과 같은 틀 (가운데 지도, 양옆 정보 칸) ---- */
+.m1L{background:#07080ab8}
+.m1map{position:absolute;left:50%;translate:-50% 0;top:62px;bottom:14px;aspect-ratio:1/1;max-width:calc(100% - 700px)}
+.m1map svg{display:block;width:100%;height:100%}
+.m1guide{stroke:#ffffff14;stroke-width:1}
+.m1L .mrow{font-size:17px;fill:var(--t-dim)}.m1L .mrow.now{fill:var(--t-gold);font-weight:700}
+.m1L .legend.m1leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:15px}
+.m1gauge{position:absolute;right:24px;top:66px;width:300px}
+.m1pips{display:flex;gap:4px;align-items:center}
+.m1pips i{flex:1;height:10px;border-radius:3px;background:#2a2e33;border:1px solid #3a3f46}
+.m1pips i.done{background:var(--t-gold2);border-color:var(--t-gold2)}
+.m1pips i.cur{background:var(--t-text);border-color:var(--t-text)}
+.m1pips i.elite{height:16px;border-color:#e06a55}.m1pips i.boss{height:20px;border-color:var(--t-gold)}
+.m1pips i.elite:not(.done){background:#4a1616}.m1pips i.boss:not(.done){background:#3d1212}
+.m1piplab{display:flex;justify-content:space-between;font-size:12px;color:var(--t-dim)}
+.m1L .mnode.sel circle.pulse{stroke-dasharray:none;stroke-width:4}
+.m1L .mnode.cur circle.ring{stroke-width:5}
+/* ---- 위 띠 정리 — 위치는 한 번만, 체력은 크게, 나머지는 보조 크기 ---- */
+#topbar .tb-ch .tb-fl{color:var(--t-dim);margin-left:10px;padding-left:10px;border-left:1px solid var(--t-line2);font-family:inherit;font-size:.92em}
+#topbar .tb-r{gap:10px}
+#stage #topbar .tb-r .tb-chip:not(.tb-hp){font-size:14px;height:26px;padding:0 10px;color:var(--t-dim)}
+#stage.port #topbar .tb-r .tb-chip:not(.tb-hp){font-size:20px;height:42px}
+#stage #topbar .tb-hp{height:36px;padding:0 14px;gap:9px;font-size:18px;border-color:var(--t-line2)!important;color:var(--t-dim)}
+#stage.port #topbar .tb-hp{height:52px;font-size:26px}
+#topbar .tb-hp b{font-size:1.15em;color:var(--t-text)}
+#topbar .tb-hp svg{width:1.1em;height:1.1em;fill:#d9534a;flex:none}
+#topbar .tb-hpbar{display:block;width:130px;height:10px;border-radius:5px;background:#2a2e33;overflow:hidden;flex:none}
+#topbar .tb-hpbar i{display:block;height:100%;background:#c8453b;border-radius:5px}
+#topbar .tb-hp.low{border-color:#e06a55!important}#topbar .tb-hp.low b{color:#ff9a8a}
+.port #topbar .tb-hpbar{width:90px}
+#stage #topbar #menuBtn{width:38px;padding:0;font-size:20px;line-height:1;display:inline-grid;place-items:center}
+#stage.port #topbar #menuBtn{width:56px;font-size:30px}

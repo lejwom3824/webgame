@@ -63,9 +63,7 @@ function ashBlockX(b){const C=S.C;return C&&C.moodOn&&C.mood==='joy'?Math.round(
 function ashAfter(c,d,ctx){const C=S.C;C.ashX=1;
   if(ctx.slot==='sup')drawN(1);C.slotNow=false;
   if(d.type==='atk')C.atkCardT=C.turn;
-  /* 물과 기름과 비누 — 서로 다른 공방 카드 3장을 이어 쓰면 세 번째 카드 효과를 한 번 더 */
-  if(C.soapT===C.turn&&!c.soapCopy&&c.id!=='as_soap'){const q=C.soapSeq||(C.soapSeq=[]);q.push(d.ws2||null);const t=q.slice(-3);
-    if(t.length===3&&t.every(Boolean)&&new Set(t).size===3){C.soapT=-9;C.soapGo=c.id;clog('물과 기름과 비누: 서로 다른 공방 카드 3장 — 이 카드 효과를 한 번 더')}}}
+}
 
 /* ── 턴 시작 · 끝 ── */
 function ashTurnStart(){const C=S.C;
@@ -91,4 +89,4 @@ function ashLinkHit(E,loss){const C=S.C;if(!E||loss<=0||!E.linkTo||E.linkT<C.tur
   C.ashLinking=true;try{clog(`실로 잇기: ${E.name}이(가) 받은 피해의 30%를 ${o.name}도 받는다`);withE(o,()=>fixedDmg(n,'실로 잇기',false,true))}finally{C.ashLinking=false}}
 /* 전투 시작 — 보존파 카드가 덱에 있으면 순서를 뽑음 */
 function ashCombatStart(C){const r=S.run;C.loreOn=r.deck.some(c=>CARDS[c.id]&&CARDS[c.id].fac==='pres');if(C.loreOn)ordRoll('보존파');
-  C.weaving=0;C.rageArm=0;C.angryNext=0;C.moodOn=0;C.mood=null;C.linkP=null;C.soapT=-9}
+  C.weaving=0;C.rageArm=0;C.angryNext=0;C.moodOn=0;C.mood=null;C.linkP=null}

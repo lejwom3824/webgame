@@ -3,7 +3,7 @@
    행동 포인트(속도)는 몹마다 범위 안에서 턴마다 무작위, 카드 1장마다 -1, 0이 되면 남은 코스트로 몰아서 냄
    고르는 순서: 부정적 키워드를 거는 카드 → (코스트가 넉넉하면) 자신에게 이로운 카드 → 공격 → 방어는 맨 마지막 */
 const FOE_FIN=new Set(['처단','삭제']);
-const FOE_NEG=new Set(['고해 강요','백색의 불꽃','미스틸테인','증기 분사','냉매 투척','냉각통 내려놓기','시제품 시험','실패작 던지기','반려 서류','냉매 살포','해설','곡해','레바테인-타격','점화','정의 집행','낙인']);
+const FOE_NEG=new Set(['고해 강요','백색의 불꽃','미스틸테인','반려 서류','냉매 살포','해설','곡해','레바테인-타격','점화','정의 집행','낙인']);
 function actCost(n,E){const b=E&&E.brandN&&E.brandN.includes(n)?1:0;return actCost0(n)+b}
 function actCost0(n){const a=ACT[n];if(!a)return 1;if(a.cost!=null)return a.cost;if(FOE_FIN.has(n))return 3;if(a.gim)return 2;return 1}
 function actType(n){const a=ACT[n];if(!a)return'atk';if(a.k==='cmd')return a.rally?'sup':ACT[a.cmd]&&ACT[a.cmd].k==='def'?'def':'atk';if(a.neg)return'atk';if(a.k==='def')return'def';if(a.k==='atk'||FOE_NEG.has(n)||n==='정정')return'atk';return'sup'}
@@ -73,7 +73,6 @@ async function foeBurst(){const C=S.C,E=C.E,r=S.run;if(!E.hand)foeRefill(E);
   if(E.pendAct){const pn=E.pendAct;E.pendAct=null;E.intent=pn;renderCombat();await ch1Fire(E,pn);if(C.over||r.hp<=0||!alive(E))return}
   for(;;){if(C.over||r.hp<=0||!alive(E))return;if(n>=40){clog(`${E.name}: 한 번에 낼 수 있는 카드 수를 넘음`,'e');break}
     let k=foePick(E);if(k<0)break;const name=E.hand.splice(k,1)[0];if(ch1Declare(E,name))break;
-    if(name==='견해 묻기'&&E.asked){E.fdisc.push(name);continue}
     if(!(ACT[name]&&ACT[name].ult)&&kvBlockFoe(E,name)){E.fdisc.push(name);n++;renderCombat();await wait(260);continue}
     {const c0=E.c;E.c=Math.max(0,E.c-actCost(name,E));E._spent={from:c0,to:E.c,n:name,t:Date.now()}}E.fdisc.push(name);E.intent=name;n++;foeSee(name);E.used.push({t:C.turn,n:name});renderCombat();costSpendFx(E);
     if(r.tutB&&S.tb)await tbPauseBox(`${E.name}이(가) 「${name}」을(를) 냅니다`,actText(name));
@@ -262,7 +261,6 @@ function chooseIntent(){
     let ord=(E.phase===2&&d.order2?d.order2:d.order).slice();
     if(E.key==='priest'&&S.run&&S.run.flags&&S.run.flags.noTithe)ord=ord.filter(a=>a!=='공양 요구');
     if(has(E,'무모함'))ord=ord.filter(a=>ACT[a].k!=='def');
-    if(E.asked)ord=ord.filter(a=>a!=='견해 묻기');
     if(E.turn===0&&has(E,'침착함')){const df=ord.find(a=>ACT[a].k==='def');if(df){E.intent=df;E.idx=ord.indexOf(df);return}}
     E.intent=ord[((E.idx%ord.length)+ord.length)%ord.length];return}
   let pool={...d.acts};

@@ -79,7 +79,7 @@ function m3L(){const M=S.run.m2;return M.layer==='bldg'?M.B:M.layer==='gov'?M.G:
 function m3NodeOf(at){const M=S.run.m2;if(!M||!at||at.node==null)return null;const L=at.layer==='bldg'?M.B:at.layer==='gov'?M.G:at.layer==='deep'?M.D:M;return L&&L.nodes[at.node]||null}
 /* 막 종류 — 숫자를 그 지도의 '만약에' 규칙으로 읽음 */
 function m2Type(n){const r=S.run;if(n.kind==='center')return'gate';if(n.kind==='ws')return'ws';if(n.isStart)return'begin';if(n.cleared)return'empty';
-  if(r.hostile&&!isFriend(regWS(n.reg)))return'combat';
+  if(r.hostile)return'combat';
   let v=n.v;if(!A2RULE.combat&&v<=1)v=2;else if(!A2RULE.elite&&v>=2)v=1;return['combat','event','shop','elite'][v]}
 function m3Type(n,L){const r=S.run,M=r.m2;L=L||m3L();if(L===M)return m2Type(n);
   if(['entry','dgate','power','rush'].includes(n.t))return n.t;if(n.cleared)return'empty';
@@ -170,7 +170,7 @@ function m3SvgRing(mode){const r=S.run,M=r.m2,L=M,cur=L.nodes[L.cur],nb=new Set(
     const R=bld?(n.kind==='center'?34:30):big,pw=Math.round(R*.5);
     const body=`<rect class="pillar" x="${-pw}" y="0" width="${pw*2}" height="${z}"/><ellipse class="pillar" cy="${z}" rx="${pw}" ry="${(pw*M3K*.6).toFixed(1)}"/><ellipse class="plat" rx="${R}" ry="${(R*M3K*.6).toFixed(1)}"/>`+
       `<g transform="translate(0 ${-Math.round(R*.72)})"><circle class="halo" r="${R+10}"/>${bld?m3Shape(t,R,n):`<circle class="base" r="${R}"/><g transform="scale(1.4)">${m3Ic(t)}</g>`}</g>`;
-    h+=`<g class="node ${t}${here?' here':''}${ch?' choice':''}${n.vis&&!here?' seen':''}${jn?(jn>1?' jmfix':' jmno'):''}" ${ch?`data-id="${n.id}"`:''} transform="translate(${p.x} ${p.y})">${body}${n.used&&t==='shop'?`<text class="used" y="${big+14}" text-anchor="middle">사용함</text>`:''}<title>${M2N[t]||''}</title></g>`}
+    h+=`<g class="node ${t}${here?' here':''}${ch?' choice':''}${n.vis&&!here?' seen':''}${jn?(jn>1?' jmfix':' jmno'):''}${!ch&&!here&&mode==='full'&&n.kind!=='center'&&M.seen&&M.seen[n.id]?' far':''}" ${ch?`data-id="${n.id}"`:!here&&mode==='full'&&n.kind!=='center'&&M.seen&&M.seen[n.id]?`data-far="${n.id}"`:''} transform="translate(${p.x} ${p.y})">${body}${n.used&&t==='shop'?`<text class="used" y="${big+14}" text-anchor="middle">사용함</text>`:''}<title>${M2N[t]||''}</title></g>`}
   if(mode==='full'){for(const c of COMPASS){const a=CANG[c]*Math.PI/180;h+=`<text class="lab" x="${Math.round(M2R*.93*Math.cos(a))}" y="${Math.round(M2R*.93*Math.sin(a)*M3K)+(Math.sin(a)>0?44:-6)}">${zoneName(M.pos[c])}</text>`}h+=`<text class="lab small" x="0" y="34">중앙정부</text>`}
   if(mode==='mini'&&cur.kind!=='center'){const half=m2MiniHalf(),pc=P(cur),c0=P(L.nodes[0]),a=Math.atan2(c0.y-pc.y,c0.x-pc.x),x=pc.x+Math.cos(a)*half*.84,y=pc.y+Math.sin(a)*half*.84;h+=`<g class="m2arrow" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(1)}) scale(${(half/170).toFixed(2)})"><path d="M-18 -13 L18 0 L-18 13 L-9 0Z"/></g>`}
   return h}
@@ -204,7 +204,7 @@ function m3Where(){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[L.cur],t=m3Type(n,L);
   if(n.kind==='ws')return zoneKnown(n.reg)?WS_LAB[n.reg]+' 건물':'??? 공방 건물';if(n.kind==='center')return'중앙정부 문';return`${zoneName(n.reg)} 구역 · ${M2N[t]}`}
 function showMap2(full){const r0=S.run;heavySync(r0);
   if(r0.artNext){const a=r0.artNext;r0.artNext=null;save();return m2Arrive(a.id,a.first)}
-  if(S.run.pendJoin)return showJoin();if(S.run.pendZone){const z=S.run.pendZone;S.run.pendZone=null;save();return showScene([ZONE_TXT[z]],()=>showMap2())}if(S.run.pendFav){S.run.pendFav=false;setTimeout(()=>a2Guide('fav'),0)}
+  if(S.run.pendZone){const z=S.run.pendZone;S.run.pendZone=null;save();return showScene([ZONE_TXT[z]],()=>showMap2())}
   const r=S.run;if(!r.m2||r.m2.v!==3)r.m2=m3Migrate(r);const M=r.m2,L=m3L();S.screen='map';viewFor('map');hideCombatUI();closeModal();r.at=null;renderTop();save();
   const cur=L.nodes[L.cur],t=m3Type(cur,L),ring=L===M,deep=L===M.D;
   const DIST=ring?m2Dist():null;
@@ -219,24 +219,42 @@ function showMap2(full){const r0=S.run;heavySync(r0);
   if(t==='rest')here+=optBtn('data-act="rest"','rest','쉰다',`1시간 · 체력 +${Math.round(r.maxHp*BREST_HEAL)}`,' near');
   if(L===M.G&&t==='dgate')here+=optBtn('data-act="deep"','dgate','심층으로 내려간다','앞으로만 간다',' near');
   if(!deep)here+=optBtn('data-act="pass"','rest','시간 보내기','10분마다 체력 1%','');
-  const opts=[...cur.adj].sort((a,b)=>ring?DIST[a]-DIST[b]:0).map(j=>{const n=L.nodes[j],ty=m3Shown(n,L);
+  const nodeInfo=j=>{const n=L.nodes[j],ty=m3Shown(n,L);
     const name=ring&&n.kind==='ws'?(zoneKnown(n.reg)?WS_LAB[n.reg]:'공방 건물'):ring&&n.kind==='center'?'중앙정부':M2N[ty];
     const note=ring?`${m2Bearing2(cur,n)}쪽${n.kind==='center'&&!jmS().open?' · 문이 닫혀 있음':''}${jmNoted(j)?(jmNoted(j)>1?' · 기입':' · 보류'):''}`:L===M.B?(n.f===5?'심부':`${n.f}층`):'';
-    return optBtn(`data-id="${j}"`,ty,name,note,ring&&DIST[j]<DIST[M.cur]?' near':'')}).join('');
+    return{ty,name,note}};
+  const opts=[...cur.adj].sort((a,b)=>ring?DIST[a]-DIST[b]:0).map(j=>{const o=nodeInfo(j);return optBtn(`data-id="${j}"`,o.ty,o.name,o.note,ring&&DIST[j]<DIST[M.cur]?' near':'')}).join('');
+  const land=S.orient!=='port';/* 가로 화면 — 큰 지도가 가운데, 정보는 양옆 (소유자 시안 12월 11일) */
   const LEG=ring?[['here','내 위치'],['can','갈 수 있는 곳'],['shop','상점'],['event','사건'],['combat','전투'],['ws','공방 건물'],['unk','모르는 칸'],['rush','중앙정부']]:[['here','내 위치'],['can','갈 수 있는 곳'],['shop','상점'],['event','사건'],['combat','전투'],['elite','정예'],['rest','휴식']];
   const sc=openScreen('');
-  sc.innerHTML=`<div class="m2stage z${ring?cur.reg:L===M.B?L.reg:'C'}"><div class="m2head"><b>${m3Where()}</b>${guide?`<span>${guide}</span>`:''}<span class="${r.hostile&&ring?'bad':''}">${what}</span>${zr?`<span class="m2fld">${zr}</span>`:''}${door}</div><div class="m2opts">${here}${opts}</div>
+  if(land)sc.innerHTML=`<div class="m2stage m2L z${ring?cur.reg:L===M.B?L.reg:'C'}"><div class="m2big" id="m2full"><svg id="m2fsvg" viewBox="-520 -520 1040 1040">${m3Svg('full')}</svg></div>
+    <div class="m2left"><div class="m2box"><small>지금 위치</small><b>${m3Where()}</b>${zr?`<p class="m2fld">${zr}</p>`:''}${guide?`<p>${guide}</p>`:''}<p class="${r.hostile&&ring?'bad':''}">${what}</p>${door?`<p>${door}</p>`:''}</div>
+      <div class="m2box m2legend">${LEG.map(([k,n])=>`<span class="lg ${k}"><i></i>${n}</span>`).join('')}</div></div>
+    <div class="m2here">${here}</div>
+    <div class="m2tools"><button class="btn-ghost" id="m2in" aria-label="확대">＋</button><button class="btn-ghost" id="m2out" aria-label="축소">－</button><button class="btn-ghost" id="m2me">내 위치</button><button class="btn-ghost" id="m2all">전체</button></div>
+    <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>지도에서 열린 칸을 누르면 여기에 나온다.</p></div></div>`;
+  else sc.innerHTML=`<div class="m2stage z${ring?cur.reg:L===M.B?L.reg:'C'}"><div class="m2head"><b>${m3Where()}</b>${guide?`<span>${guide}</span>`:''}<span class="${r.hostile&&ring?'bad':''}">${what}</span>${zr?`<span class="m2fld">${zr}</span>`:''}${door}</div><div class="m2opts">${here}${opts}</div>
     <div class="m2tag">누르면 전체 지도</div><div class="m2mini" id="m2mini" tabindex="0" role="button" aria-label="전체 지도 열기"><svg viewBox="${m2MiniBox()}">${m3Svg('mini')}</svg></div>
     <div class="m2full" id="m2full" hidden><svg id="m2fsvg" viewBox="-520 -520 1040 1040">${m3Svg('full')}</svg>
       <div class="m2legend">${LEG.map(([k,n])=>`<span class="lg ${k}"><i></i>${n}</span>`).join('')}</div>
       <div class="m2tools"><button class="btn-ghost" id="m2in" aria-label="확대">＋</button><button class="btn-ghost" id="m2out" aria-label="축소">－</button><button class="btn-ghost" id="m2me">내 위치</button><button class="btn-ghost" id="m2all">전체</button><button class="btn-ghost" id="m2close">작게 보기</button></div></div></div>`;
-  const pickNode=e=>{const g=e.target.closest('[data-id]');if(!g)return false;e.stopPropagation();enterNode2(+g.dataset.id);return true};
+  const showSel=id=>{const o=nodeInfo(id),bx=$('#m2sel');sc.querySelectorAll('.node.sel').forEach(x=>x.classList.remove('sel'));const g=sc.querySelector(`.node[data-id="${id}"]`);if(g)g.classList.add('sel');
+    bx.innerHTML=`<small>누른 칸</small><b>${o.name}</b><p>${o.note?o.note+' · ':''}1막 떨어짐</p><div class="m2selb"><button class="btn-main" id="m2go">걸어간다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
+    $('#m2go').onclick=()=>enterNode2(id);$('#m2no').onclick=()=>{if(g)g.classList.remove('sel');bx.innerHTML='<small>누른 칸</small><p>지도에서 열린 칸을 누르면 여기에 나온다.</p>'}};
+  const clearSel=()=>{sc.querySelectorAll('.node.sel').forEach(x=>x.classList.remove('sel'));const o=sc.querySelector('.m2path');if(o)o.remove()};
+  const showFar=id=>{const path=m2Path(id),bx=$('#m2sel');if(!bx)return;clearSel();const g=sc.querySelector(`.node[data-far="${id}"]`);if(g)g.classList.add('sel');
+    if(!path){bx.innerHTML='<small>누른 칸</small><p>열린 길로는 닿을 수 없다.</p>';return}
+    const k=path.length-1,min=k*T2.move,tm=min>=60?`${Math.floor(min/60)}시간${min%60?` ${min%60}분`:''}`:`${min}분`,n=M.nodes[id],ty=m3Shown(n,M),name=n.kind==='ws'?(zoneKnown(n.reg)?WS_LAB[n.reg]:'공방 건물'):M2N[ty];
+    const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');pl.setAttribute('class','m2path');pl.setAttribute('points',path.map(j=>{const q=m3P(M.nodes[j]);return q.x+','+q.y}).join(' '));fs.appendChild(pl);
+    bx.innerHTML=`<small>누른 칸</small><b>${name}</b><p>${k}칸 떨어짐 · ${k}막 · ${tm}</p><p class="m2dim">가는 길의 칸은 그냥 지나간다 · 도착한 칸의 일만 일어난다</p><div class="m2selb"><button class="btn-main" id="m2go">걸어간다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
+    $('#m2go').onclick=()=>walkFar2(id);$('#m2no').onclick=()=>{clearSel();bx.innerHTML='<small>누른 칸</small><p>지도에서 열린 칸을 누르면 여기에 나온다.</p>'}};
+  const pickNode=e=>{const g=e.target.closest('[data-id],[data-far]');if(!g)return false;e.stopPropagation();if(g.dataset.far!=null){if(ring)showFar(+g.dataset.far);return true}if(land&&!g.classList.contains('m2opt')){clearSel();showSel(+g.dataset.id)}else enterNode2(+g.dataset.id);return true};
   sc.querySelectorAll('.m2opt').forEach(b=>b.onclick=b.dataset.act?(e=>{e.stopPropagation();m3Act(b.dataset.act)}):pickNode);
   /* 전체 지도 — 내 위치에서 크게 시작, 끌어서 이동 · 휠이나 두 손가락으로 확대 */
   const fs=$('#m2fsvg'),box=$('#m2full'),me=m3P(cur),V={x:me.x,y:me.y,w:620},MIN=320,MAX=1060;
   const draw=()=>{const W=fs.clientWidth||1,H=fs.clientHeight||1,a=H/W;V.w=clamp(V.w,MIN,MAX);V.x=clamp(V.x,-M2R,M2R);V.y=clamp(V.y,-M2R,M2R);let w=V.w,h=V.w;if(a<1)w=V.w/a;else h=V.w*a;fs.setAttribute('viewBox',`${V.x-w/2} ${V.y-h/2} ${w} ${h}`)};
   const unit=()=>{const W=fs.clientWidth||1,H=fs.clientHeight||1;return(H<W?V.w/H:V.w/W)};
-  const openFull=()=>{box.hidden=false;V.x=me.x;V.y=me.y;V.w=620;draw()};
+  const openFull=()=>{box.hidden=false;if(land){V.x=0;V.y=0;V.w=MAX}else{V.x=me.x;V.y=me.y;V.w=620}draw()};
   const pts=new Map();let moved=false,last=null,pinch=0;
   fs.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;last=[e.clientX,e.clientY];pinch=0});
   fs.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
@@ -245,13 +263,13 @@ function showMap2(full){const r0=S.run;heavySync(r0);
   const up=e=>{pts.delete(e.pointerId);pinch=0;if(pts.size)last=[...pts.values()][0]};
   fs.addEventListener('pointerup',up);fs.addEventListener('pointercancel',up);fs.addEventListener('pointerleave',up);
   fs.addEventListener('wheel',e=>{e.preventDefault();V.w*=e.deltaY>0?1.15:.87;draw()},{passive:false});
-  $('#m2mini').addEventListener('click',e=>{if(!pickNode(e))openFull()});
-  $('#m2mini').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFull()}});
+  if(!land){$('#m2mini').addEventListener('click',e=>{if(!pickNode(e))openFull()});
+  $('#m2mini').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFull()}})}
   fs.addEventListener('click',e=>{if(moved)return;pickNode(e)});
   $('#m2in').onclick=()=>{V.w*=.75;draw()};$('#m2out').onclick=()=>{V.w*=1.33;draw()};
   $('#m2me').onclick=()=>{V.x=me.x;V.y=me.y;V.w=620;draw()};$('#m2all').onclick=()=>{V.x=0;V.y=0;V.w=MAX;draw()};
-  $('#m2close').onclick=()=>{box.hidden=true};
-  if(full)openFull();
+  if(!land)$('#m2close').onclick=()=>{box.hidden=true};
+  if(full||land)openFull();
 }
 function m2Bearing2(a,b){return m2Bearing({x:b.x-a.x,y:b.y-a.y})}
 function a2Group(shopWs){const n=ri(1,3),o=[];for(let i=0;i<n;i++)o.push(pick(A2_NORMAL));const staff=shopWs&&SHOP_STAFF[shopWs];if(staff)o[0]=staff;return o.map(k=>makeEnemy(k))}
@@ -274,6 +292,13 @@ function enterNode2(id){
   L.cur=id;const first=!n.vis;n.vis=true;r.floor=(r.floor||0)+1;timeAdd(T2.move);if(L===M){m3Reveal(M,id);jmDoor()}
   if(L===M&&patrolStep(n))return;
   m2Arrive(id,first)}
+/* 이미 열린 지도 안에서는 먼 칸까지 한 번에 걸어감 (소유자 결정 12월 11일) — 한 칸마다 이동 시간을 내고, 가는 길의 칸은 그냥 지나가며, 도착한 칸의 일만 일어남 */
+function m2Path(to){const M=S.run.m2,N=M.nodes,ok=j=>N[j].kind!=='center'&&M.seen&&M.seen[j],prev={},q=[M.cur];prev[M.cur]=-1;
+  while(q.length){const a=q.shift();if(a===to){const p=[];for(let x=to;x!==-1;x=prev[x])p.unshift(x);return p}for(const b of N[a].adj)if(prev[b]===undefined&&ok(b)){prev[b]=a;q.push(b)}}return null}
+function walkFar2(id){const r=S.run,M=r.m2;if(m3L()!==M||S.busy)return;const path=m2Path(id);if(!path||path.length<2)return;
+  for(let i=1;i<path.length;i++){const dn=jmMoveDeny(path[i-1],path[i]);if(dn)return toast('안내',dn)}
+  M.walked=M.walked||[];for(let i=1;i<path.length;i++){const a=Math.min(path[i-1],path[i]),b=Math.max(path[i-1],path[i]);if(!M.walked.includes(a+'-'+b))M.walked.push(a+'-'+b);M.cur=path[i];r.floor=(r.floor||0)+1;timeAdd(T2.move);m3Reveal(M,path[i]);jmDoor()}
+  const n=M.nodes[id],first=!n.vis;n.vis=true;if(patrolStep(n))return;m2Arrive(id,first)}
 function m2Arrive(id,first){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[id],lay=M.layer==='ring'?null:M.layer;
   const t=m3Type(n,L);let at=null;
   if(L===M.B){

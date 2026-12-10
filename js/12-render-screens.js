@@ -16,10 +16,10 @@ function renderTop(){
   const tb=$('#topbar');
   const r=S.run;if(!r){tb.hidden=true;return}tb.hidden=false;
   const need=expNeed(r.lvl),pct=Math.round(r.exp/need*100);
-  tb.innerHTML=`<div class="tb-l"><span class="logo">재의 미드가르드</span>${r.act===2?`<span class="tb-chip">2장 · <b>니다벨리르</b></span>${t2Chip()}${r.hostile?'<span class="tb-chip" style="color:#ef9a8c">적대</span>':''}`:`<span class="tb-chip tb-ch"><b>1장 · 미드가르드</b></span><span class="tb-chip"><span class="tb-ticks" aria-hidden="true">${Array.from({length:ROWS},(_,i)=>`<i class="${i+1<r.floor?'on':i+1===r.floor?'now':''}${i+1===BOSS_ROW?' boss':''}"></i>`).join('')}</span><b>${r.floor}</b> / ${ROWS}막</span>`}</div>
-   <div class="tb-r">${S.screen==='combat'?'':`<span class="tb-chip">체력 <b>${Math.max(0,r.hp)}</b>/${r.maxHp}</span>`}<span class="tb-chip"><b>${money(r.gold)}</b></span>
+  tb.innerHTML=`<div class="tb-l">${r.act===2?`<span class="tb-chip">2장 · <b>니다벨리르</b></span>${t2Chip()}${r.hostile?'<span class="tb-chip" style="color:#ef9a8c">적대</span>':''}`:`<span class="tb-chip tb-ch"><b>1장 · 미드가르드</b><span class="tb-fl">${r.floor} / ${ROWS}막</span></span>`}</div>
+   <div class="tb-r">${S.screen==='combat'?'':`<span class="tb-chip tb-hp${r.hp<=r.maxHp*.3?' low':''}" title="체력" aria-label="체력 ${Math.max(0,r.hp)} / ${r.maxHp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg><i class="tb-hpbar"><i style="width:${Math.max(0,Math.min(100,Math.round(r.hp/r.maxHp*100)))}%"></i></i><b>${Math.max(0,r.hp)}</b>/${r.maxHp}</span>`}<span class="tb-chip"><b>${money(r.gold)}</b></span>
    <span class="tb-chip">Lv <b>${r.lvl}</b><i class="xp" title="경험치 ${r.exp} / ${need}"><i style="width:${pct}%"></i></i></span>
-   ${['over','victory'].includes(S.screen)?'':'<button class="plate-btn" id="menuBtn" aria-label="메뉴">메뉴</button>'}</div>${S.screen==='combat'&&S.C?`<span class="tb-mid">${S.C.turn||1}턴</span>`:''}`;
+   ${['over','victory'].includes(S.screen)?'':'<button class="plate-btn" id="menuBtn" aria-label="메뉴" title="메뉴">☰</button>'}</div>${S.screen==='combat'&&S.C?`<span class="tb-mid">${S.C.turn||1}턴</span>`:''}`;
   {const fight=S.screen==='combat',dl=dockEl('dockL'),dr=dockEl('dockR'),show=!['over','victory'].includes(S.screen);
     dl.className=dr.className=fight?'dock fight':'dock';dl.hidden=false;
     dl.innerHTML=`<button class="plate-btn big" id="deckBtn">${fight?HIC.deck:''}덱 ${r.deck.length}</button>${S.screen==='map'||fight?`<button class="plate-btn big" id="prepBtn">${fight?HIC.store:''}보관함 ${(r.store||[]).length}</button>`:''}${jmOn()?`<button class="plate-btn big${jmS().noteNew?' jm-new':''}" id="noteBtn">노트</button>`:''}`;

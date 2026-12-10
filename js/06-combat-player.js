@@ -224,7 +224,6 @@ async function playCardRaw(uid,o={}){
   /* 검도-변화: 같은 카드가 패에 있으면 행동 포인트 없이 재사용, 재사용 코스트·드로우는 최대 2 */
   if(c.id==='ms_kendo2'&&!o.reuse){for(let n=1;;n++){if(C.over||C.dead||r.hp<=0)break;const dup=C.hand.find(x=>x.id==='ms_kendo2'&&!canPlay(x));if(!dup)break;clog('발도술 재사용','h');await playCardRaw(dup.uid,{noTick:true,reuse:n})}}
   /* 물과 기름과 비누: 세 번째 카드 효과를 한 번 더 (임시 사본, 불씨 · 남은 거리 없이) */
-  if(U&&C.soapGo&&!C.over&&!C.dead&&r.hp>0){const id=C.soapGo;C.soapGo=null;const cp={uid:UID++,id,temp:true,free:true,soapCopy:true};C.hand.push(cp);clog('물과 기름과 비누: 한 번 더','h');await playCardRaw(cp.uid,{noTick:true})}
   if(!o.reuse)tutEvent('play');
   if(U&&!C.over)jcAfter();
   if(!o.noTick&&!d.noAP&&!C.over&&!C.dead&&r.hp>0){if(lkFree){}else if(C.freeAP>0&&c.id!=='quick'){C.freeAP--;clog('속사: 남은 거리 줄지 않음')}else await apTick(storm?2:1)}

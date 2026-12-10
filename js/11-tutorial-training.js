@@ -360,7 +360,6 @@ function openCard(id){
   bindStatic(m);$('#mClose').onclick=closeModal;
 }
 /* 패배 이벤트 (웹게임 문서: 패배 이벤트)
-   다인슬레이프 소유 시: 착용자의 HP가 최대 HP의 1% 미만이 되면 화면이 빨갛게 물들며 파육음이 들리고 게임 오버
    일반인(플레이어): 성직자에게 죽으면 '정화되었다', '제물로 바쳐졌다' 중 하나가 무작위로 뜸, 그 외의 적에게 죽으면 기본 게임 오버 화면 */
 const CLERIC_DEATH=['정화되었다','제물로 바쳐졌다'];
 function redout(){const el=$('#redout');el.className='';void el.offsetWidth;el.className=REDUCED?'stay':'on';sfx('gore',1,true)}

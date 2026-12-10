@@ -24,9 +24,9 @@ function t2Tick(){const r=S.run;if(!r||r.act!==2||!r.m2||!T2_LIVE.has(S.screen)|
   const c=$('#t2c');if(c)c.textContent=t2FmtS(r.t2)+' 경과';if(++t2Sv>=30){t2Sv=0;save()}}
 setInterval(t2Tick,1000);
 function t2Chip(){const r=S.run;if(!r||r.act!==2)return'';const s=t2Stage();return`<span class="tb-chip" id="t2c">${t2FmtS(t2Now())} 경과</span>${s?`<span class="tb-chip" style="color:${s>=2?'#ef9a8c':'var(--brass-hi)'}">${T2_STAGE_N[s]}</span>`:`<span class="tb-chip">${t2DoorLeft()}</span>`}`}
-/* 문이 열린 뒤 물가 상승 · 친호도 낮은 공방부터 상점을 닫음 */
+/* 문이 열린 뒤 물가 상승 */
 const t2PriceMul=()=>T2_STAGE_PRICE[t2Stage()];
-function t2ShopClosed(ws){const s=t2Stage();if(s<2||!FAV_WS.includes(ws)||isFriend(ws)||S.run.guild===ws)return false;return favOf(ws)<(s>=3?70:30)}
+function t2ShopClosed(ws){return false}/* 친호도 삭제 (소유자 결정 12월 11일) — 친호도로 상점을 닫던 규칙도 함께 없앰 */
 /* 전투 시간 — 끝날 때 턴 수만큼 */
 function t2Combat(C){if(!C||C.t2Done)return;C.t2Done=true;timeAdd((C.turn||1)*T2.turn)}
 /* 시간 보내기 · 잠자기 — 10분마다 최대 체력 1% (30시간이 지나면 잠자기 회복 절반) */
