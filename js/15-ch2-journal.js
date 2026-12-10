@@ -1,16 +1,12 @@
 "use strict";
-/* ================= 자명종의 강제 · 기입관의 고정 · 노트 (V2.29.48.12) =================
-   자명종(시간): 니다벨리르에 온 뒤 10시간마다 강제가 하나 걸림. 굳지 않은 강제는 다음 10시간에 사라지고 새 강제가 생김.
-     중앙정부 문이 열린 뒤에는 사라지지 않고 10시간마다 하나씩 겹쳐 쌓임.
-   기입관(행동): 행동 3회(이동 · 사건 · 상점 · 시간 보내기 · 선택지)마다 걸려 있는 강제 하나를 굳힘. 굳힐 강제가 없으면 버려짐.
-   노트: 상점에 들어갈 때마다 관으로 내려와 갱신. 글만 있으면 강제, 도장이 찍혀 있으면 고정.
-   중앙정부 문: 판마다 10~20막 사이에서 정해진 막 수를 지나고, 20시간을 넘겨야 열림. */
-const JM_KIND=['noGo','mustGo','noBuy','noStock','gearLock','cardLock','noRefresh'];
+/* ================= 노트 · 중앙정부 문 =================
+   강제 기입(자명종·기입관 강제)과 우편은 삭제 (소유자 결정 12월 10일). jmList는 늘 빈 목록.
+   노트: 상점에 들어갈 때마다 갱신. 중앙정부 문: 2장 20시간을 넘기면 열림. */
 const JM_MUST=new Set(['mustGo','gearLock','cardLock']);
 const ORD_N=['첫째','둘째','셋째','넷째','다섯째','여섯째'];
 function jmOn(){const r=S.run;return!!(r&&r.act===2&&r.m2&&r.m2.v===3)}
 function jmS(){const r=S.run;if(!r.jm)r.jm={acts:0,list:[],need:ri(10,20),open:false,note:[],noteNew:false,seq:0};return r.jm}
-const jmList=()=>jmOn()?jmS().list:[];
+const jmList=()=>[];
 const jmHas=k=>jmList().some(x=>x.k===k);
 function jmBlockedNode(id,extra){const n=m2Node(id);if(!n||n.kind==='center')return false;const L=extra?[...jmList(),extra]:jmList();
   return L.some(x=>x.k==='noGo'&&(x.node===id||(x.reg&&x.reg===n.reg)))}
@@ -29,29 +25,9 @@ function jmMoveDeny(from,id){if(!jmOn())return null;const M=S.run.m2,J=jmS();
     const ok=j=>!jmBlockedNode(j)&&!(M.nodes[j].kind==='center'&&(!J.open||(M.wsNeed!=null&&!M.wsDone)));
     const closer=M.nodes[from].adj.filter(j=>D[j]<D[from]&&ok(j));if(closer.length&&!closer.includes(id))return'이쪽으로 가셔야 합니다'}
   return null}
-function jmNew(){const r=S.run,M=r.m2,J=jmS(),cur=M.nodes[M.cur],dup=(k,f)=>J.list.some(x=>x.k===k&&f(x));
-  for(const k of shuffle(JM_KIND.slice())){
-    if(k==='noGo'){
-      if(rnd()<.4){const regs=shuffle('NESW'.split('')).filter(g=>g!==cur.reg&&!(M.wsNeed!=null&&!M.wsDone&&g===r.dir)&&!dup('noGo',x=>x.reg===g));
-        for(const g of regs){const it={k,reg:g};if(jmSafe(it))return it}}
-      const near=shuffle(cur.adj.slice()),far=shuffle(M.nodes.filter(n=>n.kind==='room'&&!cur.adj.includes(n.id)).map(n=>n.id));
-      for(const id of[...near,...far]){const n=M.nodes[id];if(n.kind!=='room'||n.gate||id===M.cur||id===M.wsNeed||jmBlockedNode(id))continue;const it={k,node:id};if(jmSafe(it))return it}
-      continue}
-    if(k==='mustGo'){if(jmHas('mustGo'))continue;return{k}}
-    if(k==='noBuy'){const c=shuffle([0,1,2,3,4].flatMap(i=>[{t:'card',i}])).find(o=>!dup('noBuy',x=>x.t===o.t&&x.i===o.i));if(c)return{k,...c};continue}
-    if(k==='noStock'){const c=shuffle(Object.keys(STOCKS)).find(s=>!dup('noStock',x=>x.ws===s));if(c)return{k,ws:c};continue}
-    if(k==='gearLock'){ensureGear(r);const c=shuffle(GSLOT_ORDER.slice()).find(s=>r.gear[s]&&r.gear[s][0]&&GEAR[r.gear[s][0]]&&!dup('gearLock',x=>x.s===s));if(c)return{k,s:c,g:r.gear[c][0]};continue}
-    if(k==='cardLock'){const c=shuffle(r.deck.slice()).find(c=>!dup('cardLock',x=>x.uid===c.uid||x.cid===c.id));if(c)return{k,uid:c.uid,cid:c.id};continue}
-    if(k==='noRefresh'){const c=shuffle([0,1,2,3,4]).find(i=>!dup('noRefresh',x=>x.i===i));if(c!=null)return{k,i:c};continue}
-  }return null}
-/* 자명종 — 10시간마다 */
-function jmBell(){if(!jmOn()||S.run.m2.inside)return;const J=jmS();if(!J.open)J.list=J.list.filter(x=>x.fixed);
-  const it=jmNew();if(it){it.id=++J.seq;it.fixed=false;J.list.push(it)}
-  toast('자명종','어디선가 자명종이 울린다');try{sfx('block',.4)}catch(e){}}
-function jmHour(){if(!jmOn())return;const st=ensureStock(S.run);if(st.h>0&&st.h%10===0)jmBell();jmDoor()}
-/* 기입관 — 행동 3회마다 */
-function jmAct(){if(!jmOn()||S.run.m2.inside)return;const J=jmS();J.acts=(J.acts||0)+1;if(J.acts<3)return;J.acts=0;
-  const c=J.list.filter(x=>!x.fixed);if(c.length)pick(c).fixed=true}
+/* 자명종의 강제 · 기입관의 고정 삭제 (소유자 결정 12월 10일) — 강제는 더 생기지 않음. 시간은 중앙정부 문을 여는 데만 씀 */
+function jmHour(){if(!jmOn())return;jmDoor()}
+function jmAct(){}
 const jmGearLocked=s=>jmList().some(x=>x.k==='gearLock'&&x.s===s);
 const jmCardLocked=uid=>jmList().some(x=>x.k==='cardLock'&&x.uid===uid);
 /* 겹친 카드는 한 장만 고정 — 같은 카드 중 고정되지 않은 장을 대신 내줌 */
@@ -67,7 +43,7 @@ function jmLine(x){
   if(x.k==='gearLock')return`${GSLOT[x.s].n}의 「${GEAR[x.g]?GEAR[x.g].n:'장비'}」을(를) 그대로 끼고 있는 것`;
   if(x.k==='cardLock')return`「${CARDS[x.cid]?CARDS[x.cid].name:'카드'}」 한 장을 덱에 넣어 두는 것`;
   if(x.k==='noRefresh')return`상점 카드 진열대 ${ORD_N[x.i]} 칸을 새것으로 바꾸는 것`;return''}
-/* 상점에 들어갈 때 — 주식 시세가 내려오는 관으로 노트가 내려옴 */
+/* 상점에 들어갈 때 — 관으로 노트가 내려옴 */
 /* ================= 기입관이 잘못 보낸 메모 (V2.31.52.14) =================
    자명종이 뱉은 이방인의 기록 파편을 기입관이 받아 적고 분류하다 만 메모. 정식 기록만 내려보내야 하는데 실수로 섞여 내려옴.
    노트가 갱신될 때마다 8% · 문이 열릴 때까지 한 번도 안 왔으면 다음 갱신에 반드시 · 회수 없음.
@@ -246,34 +222,8 @@ function jcMark(c){if(!jcOn())return null;const J=jcS(),id=c.id,T=S.C.turn;
   if((J.use[id]||0)>=2)return{cls:'jc-warn',m:'<span class="mark jcwarn">경고</span>'};return null}
 
 
-/* ================= 우편함 (V3.0) — 통합본 19-4-2 =================
-   막을 이동할 때마다 기송관으로 서신이 하나 내려옴. 종류: 제한 통보 · 금액 · 스팸 (동료 편지는 소유자 보류).
-   읽기만 하는 서신 — 효과 없음. 최근 30통만 보관. */
-const MAIL_MAX=30;
-const MAIL_SPAM=[
- ['스타인러 공방','새 동력 장치 입고. 고장 나면 고치러 오십시오. 고치는 값은 따로 받습니다.'],
- ['크리뷔스 공방','냉각기 점검 기간입니다. 점검 기간에는 문을 닫습니다. 점검 기간은 늘 입니다.'],
- ['아쉬부티 공방','이번 달 작품 전시. 입장료 없음. 나갈 때 받습니다.'],
- ['레미 공방','굴뚝 청소 인부 모집. 경력 무관. 숨은 참을 수 있어야 함.'],
- ['크리밀라 공방','사시는 곳이 기록과 다르면 기록이 맞습니다.'],
- ['중앙정부','기송관에 이물질을 넣지 마십시오. 넣은 사람은 기록됩니다.'],
- ['중앙정부','이 서신은 발신 전용입니다. 답장은 관을 막습니다.'],
- ['(발신인 없음)','당첨을 축하드립니다. 수령은 중앙정부 문이 열린 뒤 가능합니다.']];
-function mailS(){const r=S.run;return r.mail||(r.mail={l:[],nw:0,seq:0})}
-function mailArrive(){if(!jmOn()||S.run.mode!=='human')return;const r=S.run,B=mailS(),J=jmS(),opt=[];
-  if(J.list.length)opt.push(['lim',35]);opt.push(['amt',25],['spam',40]);
-  let w=rnd()*opt.reduce((a,o)=>a+o[1],0),k='spam';for(const o of opt){if((w-=o[1])<0){k=o[0];break}}
-  const h=Math.floor(t2Now()/60),m={no:++B.seq,h,k};
-  if(k==='lim'){const x=pick(J.list);m.from='중앙정부';m.t=`다음을 알립니다. 「${jmLine(x)}」 — ${x.fixed?'기입되었습니다.':'아직 기입되지 않았습니다.'}`}
-  else if(k==='amt'){const mul=t2PriceMul();m.from='중앙정부 회계';m.t=`이방인 소지금 ${money(r.gold)}. 현재 물가 ×${mul.toFixed(2)}.${jmS().open?' 문이 열린 뒤로 물가는 오르기만 합니다.':` 중앙정부 ${t2DoorLeft()}.`}`}
-  else{const s=pick(MAIL_SPAM);m.from=s[0];m.t=s[1]}
-  B.l.unshift(m);if(B.l.length>MAIL_MAX)B.l.length=MAIL_MAX;B.nw++}
-function openMail(){if(S.modalLock||S.busy)return;const B=mailS(),m=$('#modal');m.hidden=false;const nw=B.nw;B.nw=0;
-  const K={lim:'제한 통보',amt:'금액',spam:'스팸'};
-  m.innerHTML=`<div class="panel jm-note" style="width:min(680px,100%)"><div class="maphead"><div><div class="psub">막을 옮길 때마다 기송관으로 내려온다</div><div class="ptitle">우편함</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    <ul class="mail-l">${B.l.map((x,i)=>`<li class="${i<nw?'nw ':''}${x.k}"><div><b>${x.from}</b><em>${K[x.k]} · ${x.h}시간째 · ${String(x.no).padStart(3,'0')}</em></div><span>${x.t}</span></li>`).join('')||'<li class="none">아직 온 서신이 없다</li>'}</ul></div>`;
-  $('#mClose').onclick=()=>{closeModal();renderTop()};save()}
-
+/* 우편함 삭제 (소유자 결정 12월 10일) */
+function mailArrive(){}
 /* ================= 시각적 정보 최소화 (V3.0) — 지도에서 상점·주택 기송관, 돔 윤곽, 바닥 선, 받침대를 숨김 ================= */
 function applyMinVis(){stage.classList.toggle('minvis',!!SET.minVis)}
 function askMinVis(next){const m=$('#modal');m.hidden=false;

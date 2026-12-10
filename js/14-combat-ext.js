@@ -253,7 +253,7 @@ function nulled(c){const C=S.C;if(!C||!C.nullKinds||!C.nullKinds.length)return f
 function a2CombatStart(C){
   const r=S.run;C.baseMax=r.maxHp;C.ember=0;C.forge=0;C.heat=0;C.full=0;C.food=0;
   if(r.fSteam){const v=r.fSteam;r.fSteam=0;a2Give('steam',v);clog(`열기 필드: 쌓인 증기 ${v}`,'h')}
-  setTimeout(()=>palEv('start'),650);
+  
   C.artOn=r.deck.some(c=>CARDS[c.id]&&CARDS[c.id].ws2==='ash')||!!(r.next&&r.next.art);
   ashCombatStart(C);
   if(eq('own_st'))a2Give('steam',5);if(eq('own_as')){C.artOn=true;artAdd(1)}if(r.next&&r.next.draw0)C.drawN0=r.next.draw0;
@@ -265,12 +265,12 @@ function a2CombatStart(C){
 }
 function a2EnergyMod(){const C=S.C;let e=0;if(C.art)e+=C.art;if(masterOn())e+=2;if(C.turn===1&&eq('u_boiler'))e+=2;return e}
 function a2AfterDraw(){const C=S.C;
-  {const cd=liveFoes().find(f=>f.key==='cadet');if(cd&&cd.hp<=cd.maxHp*.7&&!C.hand.some(c=>c.id==='persuade'||c.id==='opinion')){const id=(C.art||0)>0?'opinion':'persuade';C.hand.push({uid:UID++,id,temp:true});clog(`견습생이 흔들린다 — 패에 ${CARDS[id].name}`,'h')}}
   let more=(C.art||0)+(masterOn()?3:0)+(mpOn()?1:0)+(C.turn===1&&eq('u_memo')?2:0);if(more)drawN(more);
   watchDrawNow();ashAfterDraw();
   if(C.threadAuto)threadMake(C.threadAuto,'선택받은 실');
   if(C.drawMinus){const n=Math.min(C.drawMinus,C.hand.length);for(let i=0;i<n;i++){const c=C.hand.pop();if(c)C.draw.push(c)}clog(`해설: 드로우 -${n}`);C.drawMinus=0}
   if(C.pFrozen&&C.turn>=C.pFrozenTurn){toast('냉동','이번 턴에는 행동할 수 없다 — 턴을 끝낸다');clog('냉동: 이번 턴 행동 불가')}
+  if(C.pViewT===C.turn){toast('감상 강요','이번 턴에는 작품을 감상한다 — 턴을 끝낸다');clog('감상 강요: 이번 턴 행동 불가')}
   if(gs('coil')&&(C.pSteam||0)>=10){C.pSteam-=10;a2Hit('cool',2);clog('냉각 코일: 증기 -10, 대상에게 냉매 2')}
   if(C.redefMore)redefine(C.redefMore),C.redefMore=0;
 }
@@ -314,7 +314,7 @@ function a2EnemyTurnEnd(E){const C=S.C;
 }
 /* 적의 행동 기록 (수석 해설사: 같은 행동 3연속마다 예술적 감각 +1) */
 function a2AfterAct(E,name){
-  if(E.key==='weaver'||E.key==='keeper'){const pv=E.prevAct;E.prevAct=name;if(pv&&(E.key==='keeper'?pv===name:pv!==name)&&name!=='견해 묻기'&&E.wipT==null&&!E.done){E.art=(E.art||0)+1;const pn=E.key==='keeper'?'고증':'짜임새';fxAt('enemy',`${pn} · 예술적 감각 ${E.art}`,'info');clog(`${pn}: 예술적 감각 ${E.art}`,'e');
+  if(E.key==='weaver'){const pv=E.prevAct;E.prevAct=name;if(pv&&(E.key==='keeper'?pv===name:pv!==name)&&name!=='견해 묻기'&&E.wipT==null&&!E.done){E.art=(E.art||0)+1;const pn=E.key==='keeper'?'고증':'짜임새';fxAt('enemy',`${pn} · 예술적 감각 ${E.art}`,'info');clog(`${pn}: 예술적 감각 ${E.art}`,'e');
     if(E.art>=3){E.art=0;E.wipT=2;toast('작품 준비',`${E.name}이(가) 작품을 짜기 시작했다`)}}return}
   if(E.key!=='docent')return;E.seq=E.seq||{last:null,n:0};if(E.seq.last===name)E.seq.n++;else{E.seq.last=name;E.seq.n=1}
   if(E.seq.n>=3){E.seq.n=0;E.art=(E.art||0)+1;fxAt('enemy',`예술적 감각 ${E.art}`,'info');if(E.art>=3&&E.wipT==null&&!E.done){E.art=0;E.wipT=2;toast('작품 준비',`${E.name}이(가) 작품을 만들기 시작했다`)}}}

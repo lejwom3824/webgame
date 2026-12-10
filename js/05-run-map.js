@@ -31,10 +31,9 @@ function migrateRun(r){
   if(Array.isArray(r.traits)&&r.traits.includes('hpUp')){if(r.base1)r.base1/=1.1;r.maxHp=Math.max(1,Math.round(r.maxHp/1.1));r.hp=Math.min(r.hp,r.maxHp)}
   /* V2.32.61.14: 문서에서 빠진 특성(고지능·최상의 질병 5위·약화 부여 효과·장기기억증)은 저장 기록에서도 지움 */
   if(r.traits)r.traits=r.traits.filter(k=>PTRAIT[k]);ensureGear(r);/* V2.43.98.33 신화 빌드 삭제 — 예전 저장의 다인·토르·오딘 모드는 일반인으로 */if(r.mode&&r.mode!=='human')r.mode='human';if(r.mode==='human'&&!r.weapon)r.weapon='n_dagger';r.wbag=r.wbag||[];r.ults=r.ults||[];if(r.pal&&r.pal.k==='nord')r.pal=null;r.flags=r.flags||{events:[]};r.flags.events=r.flags.events||[];
-  /* V2.29.48.12: 공방 동료(제바르크·오토·견습생) 롤백 — 건넨 카드·장비는 보관함으로, 리테만 남김 */
-  {const OUT=['smith','otto','cadet'],back=p=>{if(!p)return;for(const c of p.cards||[])r.store.push(c);r.bag=r.bag||[];for(const g of p.gear||[])r.bag.push(g)};
-    if(r.mates){for(const k of OUT)if(r.mates[k]){back(r.mates[k]);delete r.mates[k]}}
-    if(r.pal&&OUT.includes(r.pal.k)){back(r.pal);r.pal=(r.mates&&r.mates.girl)||null;if(r.mates)delete r.mates.girl}}
+  /* 동료 삭제 (12월 10일) — 예전 저장의 동료에게 건넨 카드·장비는 보관함으로 돌려줌 */
+  {const back=p=>{if(!p||typeof p!=='object')return;r.store=r.store||[];for(const c of p.cards||[])r.store.push(c);r.bag=r.bag||[];for(const g of p.gear||[])r.bag.push(g)};
+    back(r.pal);for(const k in r.mates||{})back(r.mates[k]);r.pal=null;delete r.mates}
   /* V36: 1장 30막 → 15막, 진행한 막은 절반으로 */
   if(r.map&&r.map.v===2&&r.map.path){const m=r.map,row=Math.min(ROWS-1,Math.ceil(m.row/2));m.path=m.path.slice(-row);m.path=row?m.path:[];m.row=row;m.opts=[];m.v=3;if(!r.act||r.act===1)r.floor=row;m.shops=Math.min(m.shops||0,SHOP_MAX);delete r.mapUndo}
   if(!r.map||r.map.g){const old=r.map&&r.map.g,path=[];
@@ -160,12 +159,11 @@ function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(
 function enterNode(i){
   const r=S.run,M=r.map,t=M.opts[i];if(!t||tutLocked('node'))return;
   tutEvent('node');
-  if(r.pal&&t!=='rift'&&t!=='boss')palEv('map');
   stockTick();const row=M.row+1;M._prevOpts=M.opts.slice();M.path.push({t,i,n:M.opts.length});M.row=row;r.floor=row;if(t==='shop')M.shops++;
   M.opts=genOpts(r,row+1);
   let at;
   if(t==='battle'&&tow12(r,row)){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemies:tower12()}}
-  else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(r.pal&&r.pal.k==='nord'?'priest':row<5?pick(['priest','priest','cultist']):pick(['priest','cultist','cultist']))}}
+  else if(t==='battle'){r.mapUndo={row:row-1,opts:M._prevOpts,shops:M.shops,floor:row-1};at={kind:'combat',enemy:makeEnemy(row<5?pick(['priest','priest','cultist']):pick(['priest','cultist','cultist']))}}
   else if(t==='rift'){const e=makeEnemy('nordJudge');e.rift=true;at={kind:'combat',enemy:e}}
   else if(t==='elite')at={kind:'combat',enemy:makeEnemy('inquisitor')};
   else if(t==='boss')at={kind:'combat',enemy:makeEnemy('bishop')};
@@ -217,7 +215,7 @@ function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';
     delete r.mapUndo;r.shop=null;r.at=null;save();toast('막 골라 이어하기',`${n}막부터 다시 오른다`);transition(showMap)})}
 function resumeAt(){
   const r=S.run,at=r.at;if(at&&at.kind==='a1end')return r.act===2?showMap():showFall();if(!at)return showMap();
-  if(at.kind==='combat'&&!at.gokDone&&!(r.flags&&r.flags.gokMet)&&(at.enemies||[]).some(f=>f.key==='interp'))return gokFirst(at);
+  if(at.kind==='combat'&&A2_STORY&&!at.gokDone&&!(r.flags&&r.flags.gokMet)&&(at.enemies||[]).some(f=>f.key==='interp'))return gokFirst(at);
   if(at.kind==='combat')return startCombat(JSON.parse(JSON.stringify(at.enemies||at.enemy)));
   if(at.kind==='shopAsk')return eventPanel('상점','','길가에 상점이 열려 있다.',[{b:'상점에 입장한다',s:'물건을 둘러본다',f:()=>{r.at={kind:'shop'};r.shop=null;genShop();save();transition(resumeAt)}},{b:'지나간다',s:'들르지 않고 다음 막으로',f:()=>{r.at=null;save();showMap()}}]);
   if(at.kind==='inn')return showInn();

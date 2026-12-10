@@ -180,8 +180,8 @@ Object.assign(CARDS,{
   thr_d:{name:'실 — 뽑기',cost:0,type:'skill',rar:'common',gen:true,keep:true,noAP:true,thread:'d',text:'실 · 남은 거리 소모 없음 · 턴당 실 카드 1장\n드로우 1',flavor:''},
   thr_a:{name:'실 — 날',cost:0,type:'skill',rar:'common',gen:true,keep:true,noAP:true,thread:'a',text:'실 · 남은 거리 소모 없음 · 턴당 실 카드 1장\n이번 턴 데미지 +10%',flavor:''},
   thr_g:{name:'실 — 막',cost:0,type:'skill',rar:'common',gen:true,keep:true,noAP:true,thread:'g',text:'실 · 남은 거리 소모 없음 · 턴당 실 카드 1장\n이번 턴 받는 피해 -10%',flavor:''},
-  persuade:{name:'설득하기',cost:0,type:'skill',rar:'common',gen:true,exhaust:true,text:'견습생의 작품 제작 +5~8%, 소멸',flavor:'',fx(){cadetWork(ri(5,8),'설득하기')}},
-  opinion:{name:'의견제시',cost:0,type:'skill',rar:'common',gen:true,exhaust:true,text:'견습생의 작품 제작 +10~20%, 소멸',flavor:'',fx(){cadetWork(ri(10,20),'의견제시')}},
+  persuade:{name:'설득하기',cost:0,type:'skill',rar:'common',gen:true,exhaust:true,text:'견습생의 작품 제작 +5~8%, 소멸',flavor:'',fx(){}},
+  opinion:{name:'의견제시',cost:0,type:'skill',rar:'common',gen:true,exhaust:true,text:'견습생의 작품 제작 +10~20%, 소멸',flavor:'',fx(){}},
 });
 for(const k of['thr_e','thr_d','thr_a','thr_g'])CARDS[k].canFn=C=>C.thrT===C.turn?'실 카드는 턴당 1장만 사용할 수 있습니다':null;
 const THREAD=new Set(['thr_e','thr_d','thr_a','thr_g']);

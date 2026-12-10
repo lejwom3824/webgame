@@ -95,7 +95,7 @@ Object.assign(ACT,{
 });
 /* 정중한 예고 — 몰아세우기를 고르면 바로 쓰지 않고 예고, 남은 거리 1 (다음 카드 한 장 뒤에 실행) */
 function ch1Declare(E,name){const C=S.C;if(E.key!=='burner'||name!=='몰아세우기'||E._firing)return false;
-  const c0=E.c;E.c=Math.max(0,E.c-actCost(name));E._spent={from:c0,to:E.c,n:name,t:Date.now()};E.fdisc.push(name);E.intent=name;E.used.push({t:C.turn,n:name});
+  const c0=E.c;E.c=Math.max(0,E.c-actCost(name,E));E._spent={from:c0,to:E.c,n:name,t:Date.now()};E.fdisc.push(name);E.intent=name;E.used.push({t:C.turn,n:name});
   E.pendAct=name;E.ap=1;
   const hs=liveFoes().filter(f=>f.key==='husk');E.assistK=null;
   if(hs.length){const k=pick(hs);E.assistK=k;E.assistHp=k.hp;k.assisting=true;clog(`에인헤랴르 명령 입력기: ${k.name}이(가) 보조를 맡음 — 피해를 주면 보조 취소`,'e')}

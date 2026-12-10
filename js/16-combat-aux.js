@@ -41,7 +41,7 @@ function foeAt(x,y){const all=figFoes();if(all.length>1&&S.C){const inR=el=>{con
   const el=$('#foebar');if(!el||el.hidden)return null;for(const b of el.querySelectorAll('[data-foe]')){const rc=b.getBoundingClientRect();if(x>=rc.left&&x<=rc.right&&y>=rc.top&&y<=rc.bottom){const f=all[+b.dataset.foe];return alive(f)?f:null}}return null}
 function afterReward(){const r=S.run,at=r.at||{};
   /* 1장 끝 (통합본 18-1): 제압된 사히테가 밀어 세계수 아래로 떨어짐 */
-  if(at.then==='fall')return showScene(['제압된 사히테가 몸을 일으킨다.','사히테가 나를 밀었다.','나는 세계수 아래로 떨어졌다.'],()=>showFall());
+  if(at.then==='fall')return!A2_STORY?showFall():showScene(['제압된 사히테가 몸을 일으킨다.','사히테가 나를 밀었다.','나는 세계수 아래로 떨어졌다.'],()=>showFall());
   if(at.then==='rush'){r.at={kind:'rush',i:(at.rush||0)+1};save();return transition(resumeAt)}
   if(at.then==='laevWin'){r.flags.surtWeak=1;r.at=null;return landDome()}
   if(at.then==='ev1'&&at.ev1){r.at={kind:'ev1',ev:at.ev1.ev,node:at.ev1.node,shown:1};save();return transition(resumeAt)}

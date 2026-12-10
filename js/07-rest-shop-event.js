@@ -10,7 +10,7 @@ function showRest(){setTimeout(()=>sitTry('1-2'),600);
   const fem=rnd()<.5;
   sc.innerHTML=`<div class="panel restpanel" style="width:min(720px,100%)">
     <div class="ptitle">휴식</div><div class="psub">재가 덜 날리는 뿌리 아래, 모닥불가에 앉는다</div>
-    ${restScene(fem)}${r.pal&&!r.pal.away?'<div class="restpal">'+PAL_FIG+'<span>주인공 뒤에 한 사람이 더 서 있다</span></div>':''}
+    ${restScene(fem)}
     <div class="restchat" id="rChat" hidden></div>
     <div class="choices" id="rChoices">
       <button class="choice" id="rHeal"><b>쉰다</b><span>체력 ${amt} 회복 (최대 체력의 25%)</span></button>
@@ -18,7 +18,6 @@ function showRest(){setTimeout(()=>sitTry('1-2'),600);
 </div>`;
   $('#rHeal').onclick=()=>{r.hp=Math.min(r.maxHp,r.hp+amt);showMap()};
   tutShow();
-  palEv('rest',true);
 }
 /* V32 휴식 화면: 모닥불가에 먼저 앉아 있던 사람(남자 또는 여자 무작위)과 이제 막 앉은 주인공 */
 function restScene(fem){
@@ -101,7 +100,7 @@ function genShop(){
   if(curPlace()==='midgard'&&r.mode==='human'&&!r.tut)r.shop.wpn=shopWeapon(r);
 }
 function showShop(){setTimeout(()=>sitTry('1-2'),600);
-  S.screen='shop';viewFor('shop');setTimeout(()=>palEv('shop'),350);
+  S.screen='shop';viewFor('shop');
   const r=S.run;genShop();renderTop();
   const sh=r.shop,T=SHOPS[sh.type],rerCost=30*(sh.rer+1);
   if(sh.free){for(const it of[...(sh.cards||[]),...(sh.gear||[])])it.price=0}

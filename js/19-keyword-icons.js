@@ -41,6 +41,26 @@ const KW_SVG={
 const KW_NAME={block:'방어도',str:'힘',weak:'약화',frail:'허약',vuln:'취약',exhaust:'소멸',persist:'지속',seal:'봉인',brand:'낙인',play:'유희',weight:'가중치',trueDmg:'트루 데미지',pierce:'방어도 무시',bound:'귀속',discard:'버림',unique:'유일',member:'단원',lock:'잠금',shock:'전격',numb:'마비',burn:'소각',steam:'증기',convert:'증기 변환',heat:'열기',art:'예술적 감각',workPrep:'작품 준비',work:'작품-완성',cool:'냉매',freeze:'냉동',fracture:'골절',crack:'깨짐',mark:'표식',expose:'약점 노출'};
 const KW_COL={block:'#9fb8d2',str:'#f0a35e',weak:'#a993d8',frail:'#a993d8',vuln:'#e2736b',exhaust:'#b3aca0',persist:'#e6c36a',seal:'#a993d8',brand:'#e2605a',play:'#e6c36a',weight:'#e8dcc4',trueDmg:'#f4f1ea',pierce:'#9fb8d2',bound:'#d9d4c8',discard:'#b3aca0',unique:'#e6c36a',member:'#d9d4c8',lock:'#d9d4c8',shock:'#a9cdff',numb:'#a9cdff',burn:'#ff9a4d',steam:'#c9d3da',convert:'#ff9a4d',heat:'#ff7a45',art:'#e6c36a',workPrep:'#e6c36a',work:'#e6c36a',cool:'#8fe3ff',freeze:'#8fe3ff',fracture:'#e8dcc4',crack:'#b9d9ea',mark:'#d9d4c8',expose:'#e2736b'};
 const KW_ORDER=["block", "str", "weak", "frail", "vuln", "exhaust", "persist", "seal", "brand", "play", "weight", "trueDmg", "pierce", "bound", "discard", "unique", "member", "lock", "shock", "numb", "burn", "steam", "convert", "heat", "art", "workPrep", "work", "cool", "freeze", "fracture", "crack", "mark", "expose"];
+/* 새 키워드 아이콘 (V3, 보관함 UI 구상 11) — 빙결은 기존 눈꽃(freeze), 냉동(상태)은 새 그림.
+   '실'은 실링·실패 같은 말에 걸려서 카드 글 아이콘에서는 뺀다 (칩에서만 씀) */
+Object.assign(KW_SVG,{
+ crit:'<path d="M12 2l2 6.5L20.5 7l-4 5 5.5 3-6.4.6L15 22l-3-5.4L9 22l-.6-6.4L2 15l5.5-3-4-5L10 8.5z"/>',
+ shatter:'<path d="M3 21l7-7"/><path d="M8.5 9.5l6 6M10 8l5-5 6 6-5 5z"/><path d="M4 4l3 1.5M3 8.5l3-.5M8 2.5l.5 3"/>',
+ forge:'<path d="M3 7h13c0 3 2 4.5 5 4.5V13h-6l-1.5 3H16v3H6v-3h2.5L7 12.5C4.5 12 3 10 3 7z"/><path d="M18 2.5l-1 2M21 4l-2 1M14.5 2l.3 2"/>',
+ frozen:'<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3 12 12l8.5-4.7M12 12v9.5"/><path d="M7 11.5v4M17 11.5v4" stroke-dasharray="1.6 1.6"/>',
+ thread:'<rect x="6" y="3" width="12" height="3" rx="1"/><rect x="6" y="18" width="12" height="3" rx="1"/><path d="M8 6v12M16 6v12M8 9l8 2M8 12l8 2M8 15l8 1.5M18 19.5c2 0 3.5-1 3.5-3"/>',
+ weave:'<path d="M6 2.5c0 4 12 5 12 9.5s-12 5.5-12 9.5M18 2.5c0 4-12 5-12 9.5s12 5.5 12 9.5"/><path d="M12 2.5v19" stroke-dasharray="1.8 2.2"/>',
+ lore:'<path d="M5 3h11l3 3v15H5z"/><path d="M16 3v3h3"/><path d="M8.5 13.5l2.5 2.5 4.5-5.5"/>',
+ watch:'<circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><path d="M10 9.5h4M6 11V6h3.5v5M18 11V6h-3.5v5"/>',
+ drain:'<path d="M6 2.5h12M6 21.5h12M7 2.5c0 5.5 10 5.5 10 9.5s-10 4-10 9.5M17 2.5c0 5.5-10 5.5-10 9.5s10 4 10 9.5"/><path class="f" d="M10 20h4l-2-2z"/>',
+ master:'<rect x="3" y="7" width="18" height="14" rx="1"/><path d="M7.5 7l1-3.5 3.5 2 3.5-2 1 3.5"/><path class="f" d="M12 10.2l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/>',
+ eat:'<path d="M3 12h18a9 8.5 0 0 1-18 0z"/><path d="M13.5 12 18.5 3"/><ellipse cx="19.3" cy="2.8" rx="1.6" ry="1" transform="rotate(-30 19.3 2.8)"/>',
+ full:'<path d="M3 13h18a9 8 0 0 1-18 0z"/><path d="M5.5 13c0-3.3 3-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M9 5.5q1.2-1.7 0-3.4M15 5.5q1.2-1.7 0-3.4"/>',
+ erode:'<path d="M4 21l3-9 4.5-3.5 5 2 3 6 1 4.5z"/><path d="M2 5h7M5 2.5h8M14 5.5h7" stroke-dasharray="2.2 1.8"/><path d="M9 15l2 1.5M14 14.5l1.5 2"/>',
+ defer:'<circle cx="12" cy="13.5" r="8"/><path d="M12 9v4.5l3 2M9.5 2.5h5M12 2.5v3"/><path d="M19 4.5l1.5 1.5"/>',
+ overload:'<path d="M12 2.5l10 18H2z"/><path class="f" d="M12.9 8 9.3 14.2h3.1l-1 4.6 3.9-6.7h-3.1z"/>'
+});
+{const N={crit:'치명타',shatter:'파쇄',forge:'단조',freezeKw:'빙결',frozen:'냉동',thread:'실',weave:'실 엮기',lore:'고증',watch:'관망',drain:'고갈',master:'걸작',eat:'먹기',full:'포만감',erode:'풍화',defer:'유예',overload:'과부하'},Cn={crit:'#f4d35e',shatter:'#e0a35a',forge:'#ff7a45',freezeKw:'#8fe3ff',frozen:'#cdeffd',thread:'#d9c2f0',weave:'#d9c2f0',lore:'#e8dcc4',watch:'#b3aca0',drain:'#9aa0a8',master:'#ffd76a',eat:'#e8b87a',full:'#f0a35e',erode:'#c8b89a',defer:'#b6a4e6',overload:'#ff5f57'};delete N.freezeKw;delete Cn.freezeKw;Object.assign(KW_NAME,N);Object.assign(KW_COL,Cn);KW_NAME.freeze='빙결';for(const k in N)if(!KW_ORDER.includes(k))KW_ORDER.push(k)}
 const KW_KEY=Object.fromEntries(Object.entries(KW_NAME).map(([k,n])=>[n,k]));
 const kwSvg=(k,body,col,cls='')=>`<svg class="kwi${cls}" viewBox="0 0 24 24" style="color:${col}" aria-hidden="true">${body}</svg>`;
 function kwIcon(k){return KW_SVG[k]?kwSvg(k,KW_SVG[k],KW_COL[k]):''}
@@ -57,7 +77,7 @@ function kwMark(side,lv,full){lv=Math.max(1,Math.min(5,lv|0));const was=KW_MARK_
   return`<span class="chip kw mk${lv>=5?' mk5':''}" data-full="${kwEsc(full)}" title="${kwEsc(full)}">${kwSvg('mark',g,lv>=5?'#ff4b3e':KW_COL.mark,' mkw')}</span>`}
 function kwMarkReset(){for(const k in KW_MARK_SEEN)delete KW_MARK_SEEN[k]}
 /* 카드 글 — 키워드 앞에 아이콘, 단어는 그대로 */
-const KW_RE=new RegExp('(^|[^가-힣])('+Object.values(KW_NAME).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[-]/g,'\\-')).join('|')+')','g');
+const KW_RE=new RegExp('(^|[^가-힣])('+Object.values(KW_NAME).filter(n=>n!=='실').sort((a,b)=>b.length-a.length).map(s=>s.replace(/[-]/g,'\\-')).join('|')+')','g');
 function kwDeco(html){return String(html).split(/(<[^>]*>)/).map(p=>p.startsWith('<')?p:p.replace(KW_RE,(m,a,n)=>`${a}<span class="kwt">${kwIcon(KW_KEY[n])}</span>${n}`)).join('')}
 const chipText=c=>c.dataset.full||c.textContent.trim();
 /* ================= 상태 아이콘 (V2.39.83.23) — 키워드가 아닌 내 상태(특성 중첩 · 고유 패시브 · 단련 등)를 글 대신 그림 + 숫자로

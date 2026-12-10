@@ -353,18 +353,21 @@ async function scenarios() {
     bishop.block = 0;
     fixedDmg(bishop.hp, 'test');
     await until(() => S.screen === 'reward', 'Boss reward');
+    SET.minVis = false;
     click('#goR');
-    check(S.screen !== 'a1end' && S.run.act === 1, 'Chapter 1 ending leads on to the fall (got ' + S.screen + ')');
+    for (let i = 0; i < 240 && !(S.run.act === 2 && S.run.m2); i++) await new Promise(resolve => setTimeout(resolve, 25));
+    check(S.run.act === 2 && S.run.m2, 'Chapter 1 ending leads straight into chapter 2 (story off)');
   });
 
-  await test('Chapter 2 is open; skip opens the fall scene and resume stays in chapter 2', async () => {
+  await test('Chapter 2 is open; skip goes straight to the chapter 2 map (story off) and resume stays in chapter 2', async () => {
     run(1);
+    SET.minVis = false;
     skipToA2();
-    check(S.screen === 'fall', 'Skip to fall');
-    click('#fallcut');
-    check(S.run.act === 2 && S.screen === 'event', 'Chapter 2 landing');
+    for (let i = 0; i < 240 && !(S.run.act === 2 && S.run.m2 && S.screen === 'map'); i++) await new Promise(resolve => setTimeout(resolve, 25));
+    check(S.run.act === 2 && S.run.m2 && S.screen === 'map', 'Skip to chapter 2 map');
+    check(!S.run.flags.fallLoss, 'No landing damage with story off');
     resumeAt();
-    check(S.screen === 'event' && S.run.act === 2, 'Chapter 2 resumes where it was (got ' + S.screen + ')');
+    check(S.screen === 'map' && S.run.act === 2, 'Chapter 2 resumes where it was (got ' + S.screen + ')');
     await new Promise(resolve => setTimeout(resolve, 225));
   });
 
@@ -395,11 +398,15 @@ async function scenarios() {
     check(r.flags.events.includes(key), 'Event choice recorded');
   });
 
-  await test('Disabled companion recruitment skips the scene', () => {
+  await test('Companions removed: old save companions give their cards back', () => {
     const r = run(2);
-    const node = {fix: 'smith'};
-    mateVisit(node);
-    check(node.fixDone && !r.pal && !r.mates?.smith && S.screen !== 'a1end', 'Recruitment still skipped, back on the chapter 2 map (got ' + S.screen + ')');
+    r.store = r.store || [];
+    const count = r.store.length;
+    r.pal = {k: 'girl', cards: [{uid: 990001, id: r.deck[0].id}], gear: [], away: false};
+    r.mates = {smith: {k: 'smith', cards: [{uid: 990002, id: r.deck[0].id}], gear: []}};
+    migrateRun(r);
+    check(!r.pal && !r.mates && r.store.length === count + 2, 'Companion cards returned to storage');
+    check(typeof palEv === 'undefined' && typeof mateJoin === 'undefined', 'Companion code is gone');
   });
 
   await test('Chapter 2 target selection, card damage, multiple enemy turns and C.E restoration', async () => {
