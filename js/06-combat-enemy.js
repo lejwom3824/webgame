@@ -4,7 +4,8 @@
    고르는 순서: 부정적 키워드를 거는 카드 → (코스트가 넉넉하면) 자신에게 이로운 카드 → 공격 → 방어는 맨 마지막 */
 const FOE_FIN=new Set(['처단','삭제']);
 const FOE_NEG=new Set(['고해 강요','백색의 불꽃','미스틸테인','증기 분사','냉매 투척','냉각통 내려놓기','시제품 시험','실패작 던지기','반려 서류','냉매 살포','해설','곡해','레바테인-타격','점화','정의 집행','낙인']);
-function actCost(n){const a=ACT[n];if(!a)return 1;if(a.cost!=null)return a.cost;if(FOE_FIN.has(n))return 3;if(a.gim)return 2;return 1}
+function actCost(n,E){const b=E&&E.brandN&&E.brandN.includes(n)?1:0;return actCost0(n)+b}
+function actCost0(n){const a=ACT[n];if(!a)return 1;if(a.cost!=null)return a.cost;if(FOE_FIN.has(n))return 3;if(a.gim)return 2;return 1}
 function actType(n){const a=ACT[n];if(!a)return'atk';if(a.k==='cmd')return a.rally?'sup':ACT[a.cmd]&&ACT[a.cmd].k==='def'?'def':'atk';if(a.neg)return'atk';if(a.k==='def')return'def';if(a.k==='atk'||FOE_NEG.has(n)||n==='정정')return'atk';return'sup'}
 function actNeg(n){const a=ACT[n];return!!(a&&(a.vuln||a.pend||a.strip||a.neg||FOE_NEG.has(n)))}
 function actReady(E,n){const a=ACT[n];if(!a)return true;if(a.ready&&!a.ready(E))return false;if(a.burstOnly&&!S.C.apBurst)return false;if(a.ult&&!E._burstArmed)return false;/* 궁극기는 예고(조건 충족 연출)가 먼저 나와야 씀 */
@@ -53,15 +54,15 @@ function foeRefill(E){const C=S.C;if(E.noAct){E.c=0;E.cMax=0;E.ap=0;E.apMax=0;E.
   E.apMax=E.trAp?E.trAp:E.tut?E.apBase:E.key==='bishop'?(E.phase>=2?3:5):dA?ri(dA[0],dA[1]):ri(lo,hi);if(E.retreat)E.apMax+=E.retreat;E.ap=E.pendAct?1:E.apMax+(C.turn===1&&eq('bind')?2:0);E.early=false;E.dmgTurn=0;E.used=E.used||[]}
 /* V2.32.64.15 버그 수정: 뽑을 카드가 하나도 없을 때 드로우 카드(숨 고르기·망치 돌리기)를 내면 자기 자신을 다시 뽑아 끝없이 반복하며 적 턴이 멈추던 문제 */
 const FOE_DRAW=new Set(['숨 고르기','망치 돌리기']);const foeDrawOk=(E,n)=>!FOE_DRAW.has(n)||(E.fdeck||[]).length+(E.fdisc||[]).length>0;
-function foePick(E){if(E.key==='bishop')return bishopPick(E);const h=E.hand,c=E.c,isU=n=>!!(ACT[n]&&ACT[n].ult),ok=i=>(actCost(h[i])<=c||isU(h[i])&&c>0&&c>=Math.min(actCost(h[i]),E.cMax||0))&&actReady(E,h[i])&&foeDrawOk(E,h[i]);const idx=h.map((_,i)=>i).filter(ok);if(!idx.length)return-1;
+function foePick(E){if(E.key==='bishop')return bishopPick(E);const h=E.hand,c=E.c,isU=n=>!!(ACT[n]&&ACT[n].ult),ok=i=>(actCost(h[i],E)<=c||isU(h[i])&&c>0&&c>=Math.min(actCost(h[i],E),E.cMax||0))&&actReady(E,h[i])&&foeDrawOk(E,h[i]);const idx=h.map((_,i)=>i).filter(ok);if(!idx.length)return-1;
   /* V2.35.74.20 카드 내는 순서: 예고한 궁극기 → 나에게 거는 카드 → 이로운 카드(낸 뒤 공격 한 장 낼 코스트가 남을 때) → 공격 → 방어, 같은 종류는 코스트 큰 것부터, 같으면 패 왼쪽부터 */
   {const u=idx.find(i=>isU(h[i]));if(u!=null)return u}
   {const eg=ENEMY[E.key]&&ENEMY[E.key].eager;if(eg&&S.C&&S.C.apBurst){const j=idx.find(i=>h[i]===eg);if(j!=null)return j}}
-  const T=i=>actType(h[i]),big=a=>a.sort((x,y)=>actCost(h[y])-actCost(h[x])||x-y);
+  const T=i=>actType(h[i]),big=a=>a.sort((x,y)=>actCost(h[y],E)-actCost(h[x],E)||x-y);
   if(has(E,'침착함')&&E.turn<=1){const d=big(idx.filter(i=>T(i)==='def'))[0];if(d!=null)return d}
   const neg=big(idx.filter(i=>T(i)!=='def'&&actNeg(h[i])));if(neg.length)return neg[0];
   const atkAll=h.map((_,i)=>i).filter(i=>T(i)==='atk'&&!actNeg(h[i])&&actReady(E,h[i])&&!isU(h[i]));
-  for(const i of big(idx.filter(i=>T(i)==='sup'))){const rest=atkAll.map(j=>actCost(h[j]));if(!rest.length||c-actCost(h[i])>=Math.min(...rest))return i}
+  for(const i of big(idx.filter(i=>T(i)==='sup'))){const rest=atkAll.map(j=>actCost(h[j],E));if(!rest.length||c-actCost(h[i],E)>=Math.min(...rest))return i}
   const atk=big(idx.filter(i=>T(i)==='atk'));if(atk.length)return atk[0];
   const def=big(idx.filter(i=>T(i)==='def'));return def.length?def[0]:-1}
 async function foeBurst(){const C=S.C,E=C.E,r=S.run;if(!E.hand)foeRefill(E);
@@ -74,7 +75,7 @@ async function foeBurst(){const C=S.C,E=C.E,r=S.run;if(!E.hand)foeRefill(E);
     let k=foePick(E);if(k<0)break;const name=E.hand.splice(k,1)[0];if(ch1Declare(E,name))break;
     if(name==='견해 묻기'&&E.asked){E.fdisc.push(name);continue}
     if(!(ACT[name]&&ACT[name].ult)&&kvBlockFoe(E,name)){E.fdisc.push(name);n++;renderCombat();await wait(260);continue}
-    {const c0=E.c;E.c=Math.max(0,E.c-actCost(name));E._spent={from:c0,to:E.c,n:name,t:Date.now()}}E.fdisc.push(name);E.intent=name;n++;foeSee(name);E.used.push({t:C.turn,n:name});renderCombat();costSpendFx(E);if(E.brandN&&E.brandN.includes(name)&&E.hp>1){const l=Math.min(3,E.hp-1);E.hp-=l;fxAt('enemy',`낙인 -${l}`,'self');clog(`${E.name}: 낙인 카드 「${name}」 · 체력 -${l}`,'e')}
+    {const c0=E.c;E.c=Math.max(0,E.c-actCost(name,E));E._spent={from:c0,to:E.c,n:name,t:Date.now()}}E.fdisc.push(name);E.intent=name;n++;foeSee(name);E.used.push({t:C.turn,n:name});renderCombat();costSpendFx(E);
     if(r.tutB&&S.tb)await tbPauseBox(`${E.name}이(가) 「${name}」을(를) 냅니다`,actText(name));
     if(E.stun){E.stun=false;toast('…!',`${E.name}이(가) 말문이 막혀 「${name}」 취소`);clog(`말문이 막힘: 「${name}」 취소`,'e');continue}
     const isUlt=!!(ACT[name]&&ACT[name].ult);if(isUlt){E.ulting=true;try{await foeUltFx(E,name)}catch(e){console.error(e)}E.ultArmed=null;E._burstArmed=false;ultCheck()}
@@ -114,7 +115,7 @@ function eWkAdd(E,n){if(!E||!alive(E))return;if(has(E,'광신')){fxAt('enemy','�
   E.wkF=(E.wkF||0)+n;fxAt('enemy',`약화 ${n}`,'info');clog(`훈계: ${E.name}에게 약화 ${n} (최종 위력 -${E.wkF})`)}
 function eExcom(E){if(!E||!alive(E)||!E.hand||!E.hand.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}E.brandN=E.brandN||[];const cnt={};for(const n of E.hand)cnt[n]=(cnt[n]||0)+1;
   const ns=shuffle(Object.keys(cnt)).sort((a,b)=>cnt[b]-cnt[a]).filter(n=>!E.brandN.includes(n));if(!ns.length){clog('파문 선고: 낙인을 찍을 카드가 없다');return}
-  E.brandN.push(ns[0]);toast('파문 선고',`${E.name}의 「${ns[0]}」 ${cnt[ns[0]]}장에 낙인`);clog(`파문 선고: ${E.name}의 「${ns[0]}」에 낙인 (낼 때마다 체력 -3)`)}
+  E.brandN.push(ns[0]);toast('파문 선고',`${E.name}의 「${ns[0]}」 ${cnt[ns[0]]}장에 낙인`);clog(`파문 선고: ${E.name}의 「${ns[0]}」에 낙인 (이단세: 이번 전투 코스트 +1)`)}
 function pWkAdd(n){const C=S.C;C.pWkF=(C.pWkF||0)+n;fxAt('player',`약화 ${n}`,'info');badFx();clog(`훈계: 약화 ${n} (최종 위력 -${C.pWkF})`,'e')}
 function excommunicate(){const C=S.C,cnt={},src=C.hand.length?C.hand:C.draw.length?C.draw:C.disc;for(const c of src){if(!CARDS[c.id])continue;(cnt[c.id]=cnt[c.id]||[]).push(c)}
   const ids=shuffle(Object.keys(cnt)).sort((a,b)=>cnt[b].length-cnt[a].length).filter(id=>cnt[id].some(c=>!C.brand.includes(c.uid)));
@@ -127,7 +128,7 @@ async function doCommand(B,name,a){const C=S.C,r=S.run,ks=knAlive();
   for(const k of ks){if(C.over||r.hp<=0)return;if(!alive(k))continue;const act=k.hurtT===C.turn?'명령 이행-방패 세우기':a.cmd;
     await withFoe(k,()=>execAct(act));if(C.over||r.hp<=0)return}}
 /* 보스 카드 고르기 — 1페이즈는 정해진 순서, 2페이즈는 행동 예측(상대 패를 읽음) */
-function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i])<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst)&&h[i]!=='명령-전열 정리');if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
+function bishopPick(E){const C=S.C,h=E.hand,c=E.c,idx=h.map((_,i)=>i).filter(i=>actCost(h[i],E)<=c&&foeDrawOk(E,h[i])&&(h[i]!=='뼈와 살의 해체학'||C.apBurst)&&h[i]!=='명령-전열 정리');if(!idx.length)return-1;const f=n=>{const i=idx.find(j=>h[j]===n);return i==null?-1:i};let i;
   if((E.phase||1)<2){
     if((i=f('망치 돌리기'))>=0)return i;if(fracOn()&&(i=f('박 살'))>=0)return i;if((i=f('뼈와 살의 해체학'))>=0)return i;
     if(!fracOn()&&(i=f('으스러트리기'))>=0)return i;if((i=f('뜯어지는 강타'))>=0)return i;return idx[0]}

@@ -40,8 +40,8 @@ function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const
       <div data-st="atk"><span>공격레벨</span><b>${f.atk}</b></div><div data-st="def"><span>방어레벨</span><b>${f.def}</b></div>
       <div data-st="acc"><span>명중률</span><b>${f.acc}%</b></div><div data-st="eva"><span>회피</span><b>${f.eva+(f.evaB||0)}%</b></div>
       ${f.noAct?'':`<div data-st="dist" class="wide"><span>거리 보정</span><b>명중 +${Math.round(distB(f))} · 회피 −${Math.round(distB(f))}</b></div>`}<div data-st="hit" class="wide"><span>내 적중률</span><b>${pHit(f)}%</b></div></div>
-    ${f.noAct?'':`<div class="fp-hand" data-st="hand"><span>패</span><div>${(f.hand||[]).map(n=>`<button class="fh" data-n="${n}" style="--fk:${FK_COL[actType(n)]}"><i data-c="${actCost(n)}">${actCost(n)}</i>${n}</button>`).join('')||'<em>없음</em>'}</div></div>`}
-    ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>불씨 ${actCost(f.ultArmed)} · ${actText(f.ultArmed)}</span></div>`:''}`;
+    ${f.noAct?'':`<div class="fp-hand" data-st="hand"><span>패</span><div>${(f.hand||[]).map(n=>`<button class="fh" data-n="${n}" style="--fk:${FK_COL[actType(n)]}"><i data-c="${actCost(n,f)}">${actCost(n,f)}</i>${n}</button>`).join('')||'<em>없음</em>'}</div></div>`}
+    ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>불씨 ${actCost(f.ultArmed,f)} · ${actText(f.ultArmed)}</span></div>`:''}`;
   m.innerHTML=`<div class="panel fpanel"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||''} · Lv ${f.lv}</div><div class="ptitle">${f.name}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div class="fp-tabs"><button class="${tab==='card'?'on':''}" data-tab="card">카드</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>
     ${tab==='card'?cardTab:`<div class="plist">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>`}</div>`;
@@ -102,7 +102,7 @@ function foeChipsOf(E){const C=S.C;
   if(E.revenge)chips.push(`<span class="chip">복수심 +${E.revenge}</span>`);
   if(E.gearHp)chips.push(`<span class="chip" title="${(ENEMY[E.key].gear||[]).map(g=>g.n).join(' · ')}">장비 체력 +${E.gearHp}</span>`);
   if(E.steam)chips.push(kwChip('steam',E.steam,`증기 ${E.steam}`));if(E.heat)chips.push(kwChip('heat',E.heat,`열기 ${E.heat}`));
-  if(E.cool)chips.push(kwChip('cool',E.cool,`냉매 ${E.cool} · 카드를 쓰면 막힘 · ${kvNeed(E)}이면 빙결`));if(isFroz(E))chips.push(kwChip('freeze','','빙결 — 냉동: 다음 행동 불가'));if(E.crack)chips.push(kwChip('crack',E.crack,`깨짐 ${E.crack}단계`));
+  if(E.cool)chips.push(kwChip('cool',E.cool,`냉매 ${E.cool} · 카드를 쓰면 막힘 · ${kvNeed(E)}이면 빙결`));if(isFroz(E))chips.push(kwChip('frozen','','빙결 — 냉동: 다음 행동 불가'));if(E.crack)chips.push(kwChip('crack',E.crack,`깨짐 ${E.crack}단계`));
   if(E.food||E.full)chips.push(`<span class="chip brass">먹기 ${E.food||0}/10${E.full?` · 포만감 ${E.full}`:''}</span>`);
   if(E.art)chips.push(kwChip('art',E.art,`예술적 감각 ${E.art}`));if(E.wipT!=null)chips.push(kwChip('workPrep','','작품 준비'));if(E.done)chips.push(kwChip('work','','작품-완성 · 위력 +200%'));if(isBound(E))chips.push(kwChip('bound','','묶임'));if(E.blockNext>0)chips.push(`<span class="chip good">다음 카드 ${E.blockNext}장 막힘${E.blockWhy?` (${E.blockWhy})`:''}</span>`);if(E.viewSkip)chips.push(`<span class="chip good">감상 · 다음 턴 행동 안 함</span>`);if(E.linkTo&&E.linkT>=C.turn&&alive(E.linkTo))chips.push(`<span class="chip good">실로 이어짐 · ${E.linkTo.name}</span>`);if(E.stun)chips.push(`<span class="chip good">말문이 막힘 · 다음 행동 취소</span>`);if(E.rage)chips.push(`<span class="chip bad">분노 · 위력 +${Math.round((E.rage-1)*100)}%</span>`);
   if(E.mark)chips.push(`<span class="chip bad">궁니르-명중 ${E.mark}</span>`);

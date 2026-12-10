@@ -14,7 +14,7 @@ const CARDS={
   e_bash:{name:'박 살',cost:2,type:'atk',rar:'adv',d:[A(140,210)],xFn:(C,E)=>eFracOn(E)?1.5:1,text:'공격 140~210\n골절 대상에게 데미지 +50%',flavor:''},
   mimic:{name:'어딘가의 무구',cost:2,type:'atk',rar:'adv',acc:-40,d:[A(140,190)],text:'명중 -40%\n공격 140~190\n적중 실패 시 방어도 100',flavor:''},
   e_crush:{name:'으스러트리기',cost:2,type:'atk',rar:'adv',frac:1,d:[A(100,150)],text:'공격 100~150\n적중 시 골절',flavor:''},
-  e_excom:{name:'파문 선고',cost:2,type:'atk',rar:'adv',text:'대상의 패에서 가장 많이 든 카드에 낙인\n낙인 카드를 낼 때마다 체력 -3',flavor:''},
+  e_excom:{name:'파문 선고',cost:2,type:'atk',rar:'adv',text:'대상의 패에서 가장 많이 든 카드에 낙인\n낙인 카드는 이번 전투 동안 코스트 +1 (이단세)',flavor:''},
   e_shatter:{name:'파쇄',cost:2,type:'atk',rar:'adv',shatter:1,d:[A(120,180)],text:'공격 120~180\n방어도가 있으면 방어도에만 2배 데미지',flavor:''},
   /* 범용 — 방어 */
   guard:{name:'막기',cost:1,type:'def',rar:'start',d:[D(35,50)],text:'방어 35~50',flavor:''},

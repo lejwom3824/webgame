@@ -70,7 +70,7 @@ function costOf(c){
   if(d.unplayable)return{none:true};
   if(d.unplayable)return{hp:0,pct:0};
   const lt=0,up=0;
-  let e=Math.max(0,(c.id==='f_yeon'&&C?1+C.hand.filter(x=>x!==c).length:(d.cost||0))-lt)+up;if(c.id==='weave2'&&C&&!C.hand.some(x=>x!==c&&CARDS[x.id]&&CARDS[x.id].name.includes('실')))e=0;if(C&&d.costFn)e+=d.costFn(C,c);if(C&&C.discount)e=Math.max(0,e-1);if(C&&d.ham&&C.hamDiscT===C.turn)e=Math.max(0,e-1);if(c.free)e=0;
+  let e=Math.max(0,(c.id==='f_yeon'&&C?1+C.hand.filter(x=>x!==c).length:(d.cost||0))-lt)+up;if(c.id==='weave2'&&C&&!C.hand.some(x=>x!==c&&CARDS[x.id]&&CARDS[x.id].name.includes('실')))e=0;if(C&&d.costFn)e+=d.costFn(C,c);if(C&&C.brand&&C.brand.includes(c.uid))e+=1;/* 낙인 = 이단세: 그 전투 코스트 +1 */if(C&&C.discount)e=Math.max(0,e-1);if(C&&d.ham&&C.hamDiscT===C.turn)e=Math.max(0,e-1);if(c.free)e=0;
   return{e,down:(C&&C.discount&&d.cost>0)||lt>0};
 }
 function canPlay(c){
@@ -95,7 +95,7 @@ function canPlay(c){
   }
   if(d.canFn){const w=d.canFn(C);if(w)return w}
   const k=costOf(c);
-  if(k.hp!=null){const brand=C.brand.includes(c.uid)?3:0;if(r.hp<=k.hp+brand)return'체력이 부족합니다';}
+  if(k.hp!=null){if(r.hp<=k.hp)return'체력이 부족합니다';}
   else if(k.e>C.energy&&!C.flaskArm&&!(r.train&&r.tInf))return'불씨가 부족합니다';
   return null;
 }
@@ -124,7 +124,6 @@ async function playCardRaw(uid,o={}){
   if(U&&C.patent&&C.patent[c.id]>=2&&C.patentFree!==c.uid&&liveFoes().some(f=>f.key==='examiner')&&!c.free){palBark('patent','방금 돈이 나갔어요! 왜요?');if(r.gold>=10000){r.gold-=10000;fxAt('player','특허 -10000실링','self');clog('특허: 10000실링 지불')}else{const l=Math.max(1,Math.round(r.maxHp*.04));r.hp=Math.max(1,r.hp-l);fxAt('player',`특허 -${l}`,'self');clog(`특허: 실링이 모자라 체력 ${l} (최대 체력 4%) 지불`)}}
   if(U&&C.spinArm){C.spinArm=false;C.spinNow=true}
   if(U&&c.id!=='ornament')C.discount=false;
-  if(U&&C.brand.includes(c.uid)){r.hp-=3;fxAt('player','낙인 -3','self')}
   if(U&&pt('brand')){r.hp-=3;fxAt('player','낙인 -3','self')}
   if(U){C.cardsT=(C.cardsT||0)+1;if(pt('greed')&&C.cardsT>=4){const l=Math.ceil(r.maxHp*.02);r.hp-=l;fxAt('player',`${PTRAIT.greed.n} -${l}`,'self');clog(`${PTRAIT.greed.n}: 체력 ${l} 소모`);stillCheck()}
     C.distT=C.distT||[];if(!C.distT.includes(c.id))C.distT.push(c.id);if(pt('picky')&&C.distT.length>=4&&!C.pickyT){C.pickyT=true;C.drawPen=(C.drawPen||0)+1;clog(`${PTRAIT.picky.n}: 다음 턴 드로우 -1`)}
