@@ -14,8 +14,8 @@ function setTarget(f){const C=S.C;if(!C||C.over||!alive(f))return;C.E=f;renderCo
    개별 가중치 = 한 명씩 차례로(주사위·연출 따로) / 광역 가중치 = 한 번의 공격으로 동시에(주사위 한 번, 연출 한 번, 적중·방어는 적마다)
    대절단 = 광역 가중치 5 */
 const AREA_W=new Set(['f_dae','sp_zone','sp_wave','h_sweep','hf_spin']);
-function cardWeight(c){const id=c.id;let w=id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:id==='hf_spin'?3:id==='h_sweep'?2:0;return w}
-function weightTargets(c){const C=S.C,w=cardWeight(c);if(!w)return{tg:[C.E],wb:0,area:false};
+function cardWeight(c){const id=c.id;if(CARDS[id]&&CARDS[id].allFoes)return 1;let w=id==='f_dae'||id==='sp_zone'?5:id==='sp_wave'?3:id==='hf_spin'?3:id==='h_sweep'?2:0;return w}
+function weightTargets(c){const C=S.C,w=cardWeight(c);if(CARDS[c.id]&&CARDS[c.id].allFoes){const tg=[C.E,...liveFoes().filter(f=>f!==C.E)];return{tg,wb:0,area:tg.length>1}}if(!w)return{tg:[C.E],wb:0,area:false};
   const others=liveFoes().filter(f=>f!==C.E),tg=[C.E,...others.slice(0,w)];return{tg,wb:Math.max(0,w-others.length),area:AREA_W.has(c.id)&&tg.length>1}}
 /* 적 그림 — 2장 공방 사람 · 경비원 · 공무원 (임시 실루엣) */
 function a2SVG(art){
@@ -116,11 +116,13 @@ function heatEnd(){const C=S.C,had=(C.heat||0)>0,need=C.heatHold?15:10,free=C.st
 /* ── 크리뷔스 새 카드의 훅 (V3.0 · 전투 카드 구상 2-0-1, 2-0-2, 8-9) ──
    냉매가 걸린 쪽이 카드를 쓰면 막힌다: 남은 거리만 쓰고 코스트와 카드는 그대로, 막을 때마다 냉매 1 소모
    냉매 3 이상 → 전부 소모하고 빙결(키워드) → 냉동(상태, 행동 불가) → 냉동 중 맞으면 깨짐 +2
-   정예·보스는 빙결될 때마다 다음 빙결에 필요한 냉매가 1씩 늘어남 (3 → 4 → 5 …, Claude 값: 매 턴 얼리는 걸 막음) */
-const kvNeed=E=>3+((E.tier==='elite'||E.boss||(ENEMY[E.key]&&['elite','boss'].includes(ENEMY[E.key].tier)))?(E.frzN||0):0);
+   정예·보스는 빙결 뒤 2턴 동안 다시 빙결되지 않음 (SKIP_IMM, 소유자 결정 12월 10일) */
+const kvNeed=E=>3;
 /* 냉동으로 치는 동안: 얼어서 아직 행동을 안 넘겼거나, 내 턴 끝에 얼었으면 다음 내 턴이 끝날 때까지 (그래야 다음 턴에 깨러 갈 수 있음) */
 const isFroz=E=>!!(E&&(E.frozen||E.frozeSkip||(E.iceT!=null&&S.C&&E.iceT>=S.C.turn)));
-function kvFreezeCheck(E){if(!E||!alive(E)||isFroz(E))return;const need=kvNeed(E);if((E.cool||0)<need)return;E.cool=0;E.frozen=true;E.iceT=S.C.kvFlush||S.C.phase!=='player'?S.C.turn+1:S.C.turn;E.frzN=(E.frzN||0)+1;fxAt('enemy','빙결','info');clog(`냉매 ${need} 이상 — 전부 소모하고 빙결 → ${E.name} 냉동 (다음 행동 불가)`)}
+function kvFreezeCheck(E){if(!E||!alive(E)||isFroz(E))return;const need=kvNeed(E);if((E.cool||0)<need)return;
+  /* 정예 · 보스: 턴 넘기기에 걸린 뒤 2턴 면역 (소유자 결정 12월 10일) — 면역 중이면 냉매가 남아 카드를 막기만 함 */
+  if(bigFoe(E)){if(E.skipImm!=null&&E.skipImm>=S.C.turn){clog(`${E.name}: 빙결 면역 (${E.skipImm-S.C.turn+1}턴 남음) — 냉매는 남는다`);return}E.skipImm=S.C.turn+SKIP_IMM}E.cool=0;E.frozen=true;E.iceT=S.C.kvFlush||S.C.phase!=='player'?S.C.turn+1:S.C.turn;E.frzN=(E.frzN||0)+1;fxAt('enemy','빙결','info');clog(`냉매 ${need} 이상 — 전부 소모하고 빙결 → ${E.name} 냉동 (다음 행동 불가)`)}
 function coolRaw(E,n){if(!E||n<=0)return;E.cool=(E.cool||0)+n;clog(`냉매 ${n} 부여 (현재 ${E.cool})`);kvFreezeCheck(E)}
 function kvFlushAll(){const C=S.C;if(C.kvAlarmT!==C.turn)return;C.kvFlush=true;try{for(const f of liveFoes())if(f.coolPend>0){const n=f.coolPend;f.coolPend=0;clog(`냉각기 경보: 모은 냉매 ${n}을 한 번에`);a2Hit('cool',n,f)}}finally{C.kvFlush=false}}
 const kvBlockedIn=C=>{const L=C.kvBlk&&C.kvBlk.t===C.turn?C.kvBlk.u:[];return C.hand.find(x=>L.includes(x.uid))||null};
@@ -136,7 +138,7 @@ function kvBlockMe(c,d){const C=S.C;if(C.pBind&&!d.unplayable){C.pBind=0;fxAt('p
   return true}
 /* 적의 카드가 막히는지 (foeBurst) */
 function kvBlockFoe(E,name){const C=S.C;let why=null;
-  if(E.blockNext>0){E.blockNext--;why='빙판'}else if(E.cool>0){E.cool--;why='냉매'}
+  if(E.blockNext>0){E.blockNext--;why=E.blockWhy||'빙판';if(!E.blockNext)E.blockWhy=null}else if(E.cool>0){E.cool--;why='냉매'}
   if(!why)return false;
   fxAt('enemy','막힘','miss');clog(`${why}: ${E.name}의 「${name}」 막힘 — 불씨는 그대로${why==='냉매'?` (냉매 ${E.cool})`:''}`,'e');
   if(E.pipeT===C.turn)E.apCut=(E.apCut||0)+1;return true}
@@ -159,9 +161,10 @@ function kvAfter(c,d,ctx){const C=S.C;
 /* ── 스타인러 새 카드의 훅 (V3.0) ── */
 const stVulnX=()=>{const C=S.C,v=C&&C.stVuln;return v&&v.t===C.turn?v.x:1};
 const hamFlat=d=>{if(!d.ham)return 0;const C=S.C,n=(d.d||[]).filter(x=>x.t==='atk').length+(d.moreHits?d.moreHits(C):0);return Math.round(((C.hamNext||0)+(C.hamNextT||0))/Math.max(1,n))};
-function stPre(c,d,ctx){const C=S.C,p=C.stPrev;ctx.prevId=p&&p.t===C.turn?p.id:null;const pd=ctx.prevId&&CARDS[ctx.prevId];ctx.afterHam=!!(pd&&pd.ham);if(d.pre)d.pre(C,C.E,c,ctx)}
+async function stPre(c,d,ctx){const C=S.C,p=C.stPrev;ctx.prevId=p&&p.t===C.turn?p.id:null;const pd=ctx.prevId&&CARDS[ctx.prevId];ctx.afterHam=!!(pd&&pd.ham);if(d.pre)await d.pre(C,C.E,c,ctx);ashPre(c,d,ctx)}
 function stFreeAP(c,d,ctx){const C=S.C;
   if(C.kvFreeNow){C.kvFreeNow=false;return true}
+  if(ctx.slot==='def'){clog('순서 · 방어 칸: 남은 거리가 줄지 않음');return true}
   if(d.freeFn&&d.freeFn(C,ctx,c))return true;
   if(c.id==='st_cold'&&ctx.afterHam){clog('연계 · 식은 쇠 두드리기: 망치질 다음 — 버리지 않고 남은 거리도 줄지 않음');return true}
   if(d.ham&&C.hamFree){C.hamFree=0;clog('연계 · 맞받아치는 김: 맞은 다음 망치질 — 남은 거리가 줄지 않음');return true}
@@ -171,8 +174,8 @@ function stTurnStart(){const C=S.C;if(C.forge)C.forgeTurns=(C.forgeTurns||0)+1;
   if(C.stAnvil){if(C.stAnvil.n>0&&!C.stAnvil.loss){clog('모루 받치기: 다 막았다 — 증기 5, 다음 망치질 위력 +30');a2Give('steam',5);C.hamNext=(C.hamNext||0)+30}C.stAnvil=null}
   if(C.lidNext){clog('화덕 뚜껑 덮기: 뚜껑을 다시 연다');a2Give('steam',C.lidNext);C.lidNext=0}
   C.stHide=0;C.stCounter=0;C.stBoiler=0;C.hamNextT=0}
-function stDodge(E){const C=S.C;kvDodge(E);if(C.stHide&&E&&alive(E)){clog('김 속으로 숨기: 피했다 — 대상에게 증기 5, 드로우 1');a2Hit('steam',5,E);drawN(1)}}
-function stFoeHit(E,loss,hadBlk){const C=S.C;kvFoeHit(E,loss,hadBlk);
+function stDodge(E){const C=S.C;kvDodge(E);ashDodge(E);if(C.stHide&&E&&alive(E)){clog('김 속으로 숨기: 피했다 — 대상에게 증기 5, 드로우 1');a2Hit('steam',5,E);drawN(1)}}
+function stFoeHit(E,loss,hadBlk){const C=S.C;kvFoeHit(E,loss,hadBlk);ashFoeHit(E,loss,hadBlk);
   if(C.stAnvil){C.stAnvil.n++;C.stAnvil.loss+=loss}
   if(C.stCounter){a2Give('steam',2);if(!C.hamFree){C.hamFree=1;clog('맞받아치는 김: 다음 망치질은 남은 거리가 줄지 않음')}}
   if(C.stBoiler&&hadBlk&&C.block<=0){C.stBoiler=0;const n=C.pSteam||0;C.pSteam=0;if(n&&E&&alive(E)){clog(`터지는 보일러: 증기 ${n}을 터뜨린다`);withE(E,()=>fixedDmg(n*8,'터지는 보일러',false,true))}}}
@@ -194,7 +197,7 @@ function artOn(){const C=S.C;return!!(C&&C.artOn)}
 /* V2.43.97.33 예술적 감각 패시브는 아카데미 교재(아이템)를 보유해야 해금 */
 const acadOn=()=>!!(S.run&&(S.run.keep||[]).includes('acadbook'));
 function artTrack(id){const C=S.C;if(!artOn()||!acadOn()||C.drain>0)return;const a=C.artSeq||(C.artSeq={last:null,same:0,diff:0});
-  if(a.last===id){a.same++;a.diff=1}else{a.diff++;a.same=1}a.last=id;
+  if(a.last===id){a.same++;a.diff=1}else{a.diff++;a.same=1}a.last=id;if(C.artExtra){C.artExtra=0;a.same++;a.diff++}
   if((a.same>=3||a.diff>=3)&&C.artGotT!==C.turn){a.same=0;a.diff=0;C.artGotT=C.turn;artAdd(1)}}
 function artAdd(n){const C=S.C;if(C.drain>0){clog(`고갈 — 예술적 감각을 얻을 수 없다 (${C.drain}턴 남음)`);return}C.art=Math.min(3,(C.art||0)+n);
   fxAt('player',`예술적 감각 ${C.art}`,'info');clog(`예술적 감각 +${n} (현재 ${C.art})`);
@@ -224,17 +227,14 @@ function tempCard(id,why){const C=S.C;C.hand.unshift({uid:UID++,id,temp:true,tmp
 /* ── 고증 · 관망 (보존파) — 연계 ①→②→③ 순서를 지킬 때마다 고증 +1, 틀린 카드를 내면 초기화 (실 카드·전투 중 생긴 카드는 제외)
       고증 1당 연계 카드 위력 +10%, 3 이상 최댓값 고정, 5 이상 필중
       관망: 카드를 한 장도 내지 않고 턴을 끝내면 고증 유지 · 패 유지 · 다음 턴 연계 카드 우선 추가 드로우 (연속 관망마다 +1, 최대 3) ── */
-function lorePlay(c,d){const C=S.C;if(!C.loreOn||THREAD.has(c.id)||d.gen||c.temp)return;const want=((C.loreStep||0)%3)+1;
-  if(d.chain&&d.chain===want){C.loreStep=want;C.lore=(C.lore||0)+1;fxAt('player',`고증 ${C.lore}`,'info');clog(`연계 ${'①②③'[want-1]} — 고증 ${C.lore}`);return}
-  if(C.lore||C.loreStep)clog(`연계가 깨짐 — 고증 ${C.lore||0} 초기화`);C.lore=0;C.loreStep=0;
-  if(d.chain===1){C.loreStep=1;C.lore=1;fxAt('player','고증 1','info');clog('연계 ① — 고증 1')}}
 const loreX=(C,d)=>d.chain?1+.1*(C.lore||0):1;
 function watchCheck(){const C=S.C;if(!C.loreOn)return false;
-  if((C.cardsT||0)===0){C.watchN=Math.min(WATCH_CAP,(C.watchN||0)+1);C.watchDraw=C.watchN;toast('관망',`고증 ${C.lore||0} 유지 · 패 유지 · 다음 턴 추가 드로우 ${C.watchN}`);clog(`관망: 고증 유지 · 패 유지 · 다음 턴 연계 카드 우선 드로우 +${C.watchN}`);
+  const qn=C.quietN&&C.quietN.t===C.turn?C.quietN.n:0,cl=C.clothAt&&C.clothAt.t===C.turn&&C.clothAt.n===(C.cardsT||0);
+  if((C.cardsT||0)-qn===0||cl){if(cl)clog('검은 옷감: 그 뒤로 카드를 안 썼다 — 관망');C.watchN=Math.min(WATCH_CAP,(C.watchN||0)+1);C.watchDraw=C.watchN;toast('관망',`고증 ${C.lore||0} 유지 · 패 유지 · 다음 턴 추가 드로우 ${C.watchN}`);clog(`관망: 고증 유지 · 패 유지 · 다음 턴 연계 카드 우선 드로우 +${C.watchN}`);
     if(C.vigil)gainBlock(40*C.vigil,0,'기다림의 자세');return true}
   C.watchN=0;return false}
-function watchDrawNow(){const C=S.C,n=C.watchDraw||0;C.watchDraw=0;for(let i=0;i<n;i++){const want=((C.loreStep||0)%3)+1;
-  let j=C.draw.findIndex(x=>CARDS[x.id].chain===want);if(j<0)j=C.draw.findIndex(x=>CARDS[x.id].chain);
+function watchDrawNow(){const C=S.C,n=C.watchDraw||0;C.watchDraw=0;for(let i=0;i<n;i++){const want=C.order?C.order[C.ordStep||0]:null;
+  let j=want?C.draw.findIndex(x=>CARDS[x.id].fac==='pres'&&ordKind(CARDS[x.id])===want):-1;if(j<0)j=C.draw.findIndex(x=>CARDS[x.id].fac==='pres');
   if(j>=0){C.hand.push(C.draw.splice(j,1)[0])}else drawOne()}if(n)settleHand()}
 /* ================= 경비원 재정의 · 공무원 기록 ================= */
 function cdef(c){const C=S.C,d=CARDS[c.id];const rd=C&&S.screen==='combat'&&C.redef&&C.redef[c.uid];if(!rd)return d;
@@ -255,7 +255,7 @@ function a2CombatStart(C){
   if(r.fSteam){const v=r.fSteam;r.fSteam=0;a2Give('steam',v);clog(`열기 필드: 쌓인 증기 ${v}`,'h')}
   setTimeout(()=>palEv('start'),650);
   C.artOn=r.deck.some(c=>CARDS[c.id]&&CARDS[c.id].ws2==='ash')||!!(r.next&&r.next.art);
-  C.loreOn=r.deck.some(c=>CARDS[c.id]&&(CARDS[c.id].chain||c.id==='na_vigil'));
+  ashCombatStart(C);
   if(eq('own_st'))a2Give('steam',5);if(eq('own_as')){C.artOn=true;artAdd(1)}if(r.next&&r.next.draw0)C.drawN0=r.next.draw0;
   if(r.next){if(r.next.steam)a2Give('steam',r.next.steam);if(r.next.cool)a2Give('cool',r.next.cool);if(r.next.heat)heatAdd(r.next.heat,'이전 사건');
     if(r.next.art){C.artOn=true;artAdd(r.next.art)}if(r.next.food)foodGain(null,r.next.food,true)}
@@ -267,7 +267,7 @@ function a2EnergyMod(){const C=S.C;let e=0;if(C.art)e+=C.art;if(masterOn())e+=2;
 function a2AfterDraw(){const C=S.C;
   {const cd=liveFoes().find(f=>f.key==='cadet');if(cd&&cd.hp<=cd.maxHp*.7&&!C.hand.some(c=>c.id==='persuade'||c.id==='opinion')){const id=(C.art||0)>0?'opinion':'persuade';C.hand.push({uid:UID++,id,temp:true});clog(`견습생이 흔들린다 — 패에 ${CARDS[id].name}`,'h')}}
   let more=(C.art||0)+(masterOn()?3:0)+(mpOn()?1:0)+(C.turn===1&&eq('u_memo')?2:0);if(more)drawN(more);
-  watchDrawNow();
+  watchDrawNow();ashAfterDraw();
   if(C.threadAuto)threadMake(C.threadAuto,'선택받은 실');
   if(C.drawMinus){const n=Math.min(C.drawMinus,C.hand.length);for(let i=0;i<n;i++){const c=C.hand.pop();if(c)C.draw.push(c)}clog(`해설: 드로우 -${n}`);C.drawMinus=0}
   if(C.pFrozen&&C.turn>=C.pFrozenTurn){toast('냉동','이번 턴에는 행동할 수 없다 — 턴을 끝낸다');clog('냉동: 이번 턴 행동 불가')}
@@ -275,13 +275,13 @@ function a2AfterDraw(){const C=S.C;
   if(C.redefMore)redefine(C.redefMore),C.redefMore=0;
 }
 /* 턴 시작 (불씨 계산 전) — 냉매·마비·풍화 감소, 포만감 방어 */
-function a2TurnStart(){const C=S.C;C.tmpE=0;stTurnStart();kvTurnStart();
+function a2TurnStart(){const C=S.C;C.tmpE=0;stTurnStart();kvTurnStart();ashTurnStart();
   if(C.coldAuto&&alive(C.E))a2Hit('cool',C.coldAuto);if(C.foodAuto)foodGain(null,C.foodAuto,true);if(eq('own_kr')&&C.turn>=3)gainBlock(15,0,'오래된 근속 배지');
   if(C.pCool>0)C.pCool--;if(C.pNumb>0)C.pNumb=Math.max(0,C.pNumb-NUMB_DECAY);
   for(const f of liveFoes()){if(f.numb>0)f.numb=Math.max(0,f.numb-NUMB_DECAY);if(f.weathDecay&&f.weath>0)f.weath=Math.floor(f.weath*(1-WEATH_DECAY))}
   foodTurn(null,true);if(C.pCrack&&C.turn>(C.pCrackT||0)+1)C.pCrack=0}
 /* 턴 종료 — 열기·단조, 작품, 고갈, 도망(적), 기록 */
-async function a2EndTurn(){const C=S.C;kvFlushAll();
+async function a2EndTurn(){const C=S.C;kvFlushAll();ashEndTurn();
   if(C.steamArmor&&C.pSteam>=5)gainBlock(Math.floor(C.pSteam/5)*20*C.steamArmor,0,'증기 갑주');
   heatEnd();
   if(C.drain>0){C.drain--;if(!C.drain)clog('고갈이 끝났다 — 다시 예술적 감각을 얻을 수 있다')}
@@ -366,7 +366,7 @@ function a2CombatEnd(C){const r=S.run;if(!C||C.endDone)return;C.endDone=true;t2C
 /* 카드를 쓴 뒤 (특허·예술적 감각·고증·출혈·풍화) */
 function a2AfterPlay(c,d){const C=S.C;C.lastCardId=c.id;
   if(liveFoes().some(f=>f.key==='examiner')&&C.patentFree!==c.uid){C.patent[c.id]=(C.patent[c.id]||0)+1;if(C.patent[c.id]===2){toast('특허',`「${d.name}」에 특허가 걸렸다 — 이후 사용할 때마다 10000실링`);clog(`특허: 「${d.name}」`,'e')}}
-  artTrack(c.id);lorePlay(c,d);
+  artTrack(c.id);
   const k=cardKind(d);if(k){C.kindUse=C.kindUse||{};C.kindUse[k]=(C.kindUse[k]||0)+1}
   weathPlay();bleedPlayer();
 }
