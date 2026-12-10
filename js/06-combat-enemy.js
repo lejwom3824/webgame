@@ -150,6 +150,7 @@ async function enemyTurn(){
   if(E.apRec){const g=Math.min(E.apRec,Math.max(0,(E.cMax||0)-(E.c||0)));E.apRec=0;if(g>0){E.c+=g;clog(`${E.name}: 남은 거리가 0이 되어 불씨 +${g}`,'e');renderCombat()}}
   let acted=true;
   if(E.frozeSkip){E.frozeSkip=false;toast('냉동',`${E.name}이(가) 얼어 움직이지 못한다`);clog(`${E.name}: 냉동 — 이번 턴 카드를 낼 수 없음`,'e');acted=false}
+  else if(E.viewSkip){E.viewSkip=false;toast('감상',`${E.name}이(가) 작품을 감상하느라 움직이지 않는다`);clog(`${E.name}: 감상 — 이번 턴 행동하지 않음`,'e');acted=false}
   else if(has(E,'겁쟁이')&&!E.coward&&E.hp<=E.maxHp*.3){E.coward=true;toast('겁쟁이','겁에 질려 행동하지 않는다');acted=false}
   if(acted){await foeBurst();if(C.over||r.hp<=0)return}
   if(C.over)return;

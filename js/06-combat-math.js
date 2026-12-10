@@ -61,7 +61,7 @@ const WCLS=new Proxy({},{get:(o,k)=>WEAPON[k]?WEAPON[k].c:undefined}),NORD_W={ha
 const wNow=()=>{const r=S.run;return r&&r.mode==='human'&&WEAPON[r.weapon]||null},wpnAtk=()=>{const w=wNow();return w&&w.atk||0},wpnDmg=()=>{const w=wNow();return w&&w.wd||0},wpnAcc=()=>{const w=wNow();return w&&w.acc||0};
 const hammerOn=()=>!!(S.run&&WCLS[S.run.weapon]==='둔기'),nordW=()=>!!(S.run&&S.run.mode==='human'&&NORD_W.has(S.run.weapon));
 function wpnOk(id){const r=S.run;if(!r||r.mode!=='human'||r.tutB||!CARDS[id])return true;const w=r.weapon,cls=WCLS[w];if(!cls)return true;
-  if(MS_IDS.has(id)&&cls!=='검')return false;if(SP_IDS.has(id)&&cls!=='창')return false;if(CARDS[id].hammer&&cls!=='둔기')return false;if(NORD_IDS.has(id)&&!NORD_W.has(w))return false;const a=CARD_WPN[id];return!a||a.includes(cls)}
+  if(MS_IDS.has(id)&&cls!=='검')return false;if(SP_IDS.has(id)&&cls!=='창')return false;if(CARDS[id].hammer&&cls!=='둔기')return false;if(NORD_IDS.has(id)&&!NORD_W.has(w))return false;const a=CARD_WPN[id]||CARDS[id].wpn;return!a||a.includes(cls)}
 const dagger=()=>!!(S.run&&S.run.mode==='human'&&S.run.weapon==='n_dagger');
 const pAtk=()=>S.run.atk+gs('atk')+wpnAtk()+(S.C&&S.screen==='combat'?(S.C.forge?5:0)+(S.C.kvAtk||0):0),pDef=()=>S.run.def+gs('def');
 const pDefR=()=>pDef();
@@ -98,7 +98,7 @@ function eTraits(){
   if(C.showT===C.turn)t.push({n:'전시 개막',v:.5});
   if(C.pSteam&&!gs('steamImm')&&stVulnX()>0)t.push({n:`증기 ${C.pSteam}${stVulnX()<1?' (절반)':''}`,v:+(Math.min(2,.1*C.pSteam)*stVulnX()).toFixed(2)});
   if(C.pCrack)t.push({n:`깨짐 ${C.pCrack}단계`,v:.5*C.pCrack,r:1});
-  if(thrV('thrDef'))t.push({n:'실 — 막',v:-thrV('thrDef')});
+  if(thrV('thrDef'))t.push({n:'실 — 막',v:-thrV('thrDef')});ashTaken(t);
   if(mpOn())t.push({n:'걸작',v:-.25});
   if(has(E,'용기')&&E.hp<=E.maxHp*.5)t.push({n:'용기',v:.2});
   if(has(E,'광기'))t.push({n:'광기',v:.2});

@@ -354,17 +354,17 @@ async function scenarios() {
     fixedDmg(bishop.hp, 'test');
     await until(() => S.screen === 'reward', 'Boss reward');
     click('#goR');
-    check(S.screen === 'a1end' && r.at.kind === 'a1end', 'Published chapter 1 ending');
+    check(S.screen !== 'a1end' && S.run.act === 1, 'Chapter 1 ending leads on to the fall (got ' + S.screen + ')');
   });
 
-  await test('Chapter 2 gate remains in normal routing; skip opens the fall scene', async () => {
+  await test('Chapter 2 is open; skip opens the fall scene and resume stays in chapter 2', async () => {
     run(1);
     skipToA2();
     check(S.screen === 'fall', 'Skip to fall');
     click('#fallcut');
     check(S.run.act === 2 && S.screen === 'event', 'Chapter 2 landing');
     resumeAt();
-    check(S.screen === 'a1end', 'Chapter 2 resume gate');
+    check(S.screen === 'event' && S.run.act === 2, 'Chapter 2 resumes where it was (got ' + S.screen + ')');
     await new Promise(resolve => setTimeout(resolve, 225));
   });
 
@@ -399,7 +399,7 @@ async function scenarios() {
     const r = run(2);
     const node = {fix: 'smith'};
     mateVisit(node);
-    check(node.fixDone && !r.pal && !r.mates?.smith && S.screen === 'a1end', 'Recruitment rollback remains active');
+    check(node.fixDone && !r.pal && !r.mates?.smith && S.screen !== 'a1end', 'Recruitment still skipped, back on the chapter 2 map (got ' + S.screen + ')');
   });
 
   await test('Chapter 2 target selection, card damage, multiple enemy turns and C.E restoration', async () => {
@@ -469,37 +469,88 @@ async function scenarios() {
     r.maxHp = r.hp = 10000;
     const [foe] = battle(['porter']);
     foe.hp = foe.maxHp = 100000;
+    foe.ap = foe.apMax = 50;
     const give = id => {const c = {uid: UID++, id}; S.C.hand.push(c); S.C.energy = 99; return c};
     check(Object.keys(CARDS).every(k => !/^(s2|k2|a2|r2|m2)_|^w_[skar][0-9]/.test(k)), 'Old chapter 2 cards removed');
-    a2Give('steam', 12);
-    await playCard(give('ns_over').uid);
-    check(S.C.heat === 2 && pTraits().some(t => t.v === 2), 'Heat gives +200%');
-    await playCard(give('ns_quench').uid);
-    check(S.C.forge === 2 && pAtk() === r.atk + gs('atk') + wpnAtk() + 4, 'Forge adds attack level');
+    S.C.pSteam = 25;
+    await playCard(give('st_gauge').uid);
+    check(S.C.heat === 1 && pTraits().some(t => t.v === 2), 'Heat gives +200%');
+    heatEnd();
+    check(S.C.forge === 1 && S.C.heat === 1, 'Kept heat turns forge on');
     S.C.pSteam = 0;
     heatEnd();
     check(S.C.heat === 0 && S.C.forge === 0, 'Heat ends without steam and resets forge');
+    foe.ap = 30;
     const ap0 = foe.ap;
-    await playCard(give('nk_pipe').uid);
+    await playCard(give('kv_barrel').uid);
     check(foe.cool === 2 && (foe.ap > ap0 || foe.ap === foe.apMax), 'Coolant pushes distance');
-    await playCard(give('nk_wall').uid);
-    check(foe.frozen && !foe.cool, 'Coolant 3 freezes');
+    await playCard(give('kv_hold').uid);
+    check(isFroz(foe) && !foe.cool, 'Coolant 3 freezes');
     foodGain(null, 12, true);
     check(S.C.full === 1 && S.C.food === 2, 'Food 10 becomes fullness');
     S.C.hand.push({uid: UID++, id: 'thr_e'}, {uid: UID++, id: 'thr_d'}, {uid: UID++, id: 'thr_a'});
-    const e0 = S.C.energy = 5;
-    await playCard(give('na_weave').uid);
-    check(S.C.energy === 99 + 1 && !S.C.hand.some(c => THREAD.has(c.id)) && thrV('thrAtk') > 0, 'Thread weave applies three threads');
-    S.C.loreOn = true; S.C.lore = 0; S.C.loreStep = 0;
-    await playCard(give('na_p1').uid);
-    await playCard(give('na_p2').uid);
-    check(S.C.lore === 2, 'Lore chain counts');
-    await playCard(give('ns_tap').uid);
-    check(S.C.lore === 0, 'Wrong card breaks the chain');
+    const e0 = S.C.energy;
+    ashWeave('test');
+    check(S.C.energy === e0 + 1 && !S.C.hand.some(c => THREAD.has(c.id)) && thrV('thrAtk') > 0, 'Thread weave applies three threads');
+    S.C.loreOn = true; S.C.lore = 0; S.C.order = ['atk', 'def', 'sup']; S.C.ordStep = 0;
+    await playCard(give('as_text').uid);
+    await playCard(give('as_keep').uid);
+    await playCard(give('as_odd').uid);
+    check(S.C.lore === 1 && S.C.ordStep === 0, 'Order round gives lore');
+    await playCard(give('as_keep').uid);
+    check(S.C.lore === 0, 'Wrong slot breaks the order');
     foe.bleed = 5;
     const hp0 = foe.hp;
     bleedFoe(foe);
     check(foe.hp <= hp0 && foe.bleed === 6, 'Bleed triggers and grows');
+  });
+
+  await test('Chapter 2 Ashbuti factions: bind, view, abduct, exhibition, order, rage, soap', async () => {
+    const r = run(2);
+    r.maxHp = r.hp = 10000;
+    r.weapon = 'n_dagger';
+    r.keep = ['acadbook'];
+    const [foe, foe2] = battle(['porter', 'porter']);
+    foe.hp = foe.maxHp = foe2.hp = foe2.maxHp = 100000;
+    foe.ap = foe.apMax = foe2.ap = foe2.apMax = 50;
+    const give = id => {const c = {uid: UID++, id}; S.C.hand.push(c); S.C.energy = 99; return c};
+    const pickWk = async p => {await until(() => document.querySelector('[data-wk]'), 'Work picker'); click('[data-wk="0"]'); await p};
+    check(Object.keys(CARDS).filter(k => CARDS[k].ws2 === 'ash').length === 34, 'Ashbuti has 34 cards');
+    await playCard(give('as_bind').uid);
+    check(isBound(foe) && foe.blockNext === 1 && S.C.hand.some(c => THREAD.has(c.id)), 'Bind blocks next card and gives a thread');
+    await playCard(give('as_view').uid);
+    check(foe.viewSkip && !isBound(foe), 'Forced viewing skips the next turn and unbinds');
+    foe.ap = 40;
+    await playCard(give('as_abduct').uid);
+    check(foe.ap <= 20 && foe.blockNext === 1, 'Abduction halves distance and blocks a card');
+    await playCard(give('as_link').uid);
+    check(foe.linkTo === foe2, 'Link ties two enemies');
+    const hp2 = foe2.hp;
+    fixedDmg(1000, 'test');
+    S.C.hand.push({uid: UID++, id: 'art_wip', temp: true});
+    const h0 = foe.hp, h1 = foe2.hp;
+    await pickWk(playCard(give('as_open').uid));
+    check(foe.hp < h0 && foe2.hp < h1 && !workList().length, 'Exhibition spends a work and hits every enemy');
+    S.C.rageArm = 1;
+    await playCard(give('as_lost').uid);
+    check(!S.C.rageArm, 'Rage is spent by the next attack card');
+    S.C.weaving = 1;
+    ashFoeHit(foe, 10, false);
+    check(!S.C.weaving && S.C.rageArm, 'Hit while weaving starts rage');
+    S.C.block = 130;
+    await playCard(give('as_frame').uid);
+    check(S.C.block === 0 && workList().length === 2, 'Frame turns block into works');
+    await playCard(give('as_soap').uid);
+    const ex0 = S.C.exh.length;
+    await playCard(give('st_valve').uid);
+    await playCard(give('kv_hold').uid);
+    await playCard(give('as_keep').uid);
+    check(S.C.exh.some(c => c.soapCopy), 'Soap repeats the third workshop card');
+    const e1 = foe.blockNext || 0;
+    S.C.order = ['sup', 'atk', 'def']; S.C.ordStep = 0; S.C.loreOn = true; S.C.lore = 4;
+    r.weapon = 't_hammer';
+    await playCard(give('as_judge').uid);
+    check(S.C.lore === 0, 'Judgement out of order resets lore');
   });
 
   await test('Chapter 2 elites: every elite plays turns and arms its named ultimate', async () => {
