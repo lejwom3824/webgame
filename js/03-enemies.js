@@ -79,7 +79,7 @@ const ENEMY={
   inquisitor:{name:'이단심문관',sub:'에인헤랴르',tier:'elite',lv:[20,30],hp1:200,st:{hp:[150,250],atk:[40,65],def:[40,65]},acc:100,eva:0,ap:[7,9],art:'inquisitor',fieldHold:1,
     deck:{'명령 이행-베기':3,'명령 이행-내려찍기':2,'명령 이행-처단':1},
     passives:[['현장 사수','어떤 효과로도 명중률과 회피가 변경되지 않음'],['새겨진 본능-단죄','이단을 심문할 때만 발동 — 이단 표식이 있는 대상에게 데미지 +25%'],['새겨진 본능-보호','순수유물주의자를 보호할 때만 발동']]},
-  bishop:{name:'순수유물주의자',sub:'주교',tier:'boss',lv:45,hp1:160,acc:80,eva:45,art:'bishop',
+  bishop:{name:'사히테',sub:'순수유물주의자',tier:'boss',lv:45,hp1:160,acc:80,eva:45,art:'bishop',
     deck1:{'뼈와 살의 해체학':1,'으스러트리기':2,'박 살':2,'뜯어지는 강타':3,'망치 돌리기':2},
     deck2:{'명령-베기':3,'명령-내려찍기':2,'명령-방패 세우기':2,'명령-빈틈 노리기':2,'명령-전열 정리':1},
     passives:[['페이즈 1 · 정화','망치로 직접 공격. 상대의 패를 읽지 않고 정해진 순서로 냄 — 망치 돌리기 → 대상이 골절이면 박 살 → 해체학을 낼 불씨가 있으면 해체학 → 골절이 아니면 으스러트리기 → 남은 불씨로 뜯어지는 강타'],
@@ -100,7 +100,7 @@ const knAlive=E=>liveFoes().filter(f=>f.knight);
 const KN_MAX=7,KN_DMG=.03;/* 에인헤랴르 피해 보정은 Claude 임시 값 */
 function addKnight(extra){const C=S.C;if(!C||C.over)return null;if(!C.foes)C.foes=[C.E];if(knAlive().length>=KN_MAX)return null;
   const k=makeEnemy('einherjar');k.traits=[];k.maxHp=Math.max(1,Math.round(k.maxHp*.5));k.knight=1;k.extra=!!extra;k.noAct=1;k.dmgMul=KN_DMG;k.hurtT=-1;k.c=0;k.cMax=0;k.ap=0;k.apMax=0;k.hand=[];k.used=[];
-  let _hp=k.maxHp;Object.defineProperty(k,'hp',{enumerable:true,configurable:true,get(){return _hp},set(v){if(v<_hp&&S.C)k.hurtT=S.C.turn;_hp=v}});
+  let _hp=k.maxHp;Object.defineProperty(k,'hp',{enumerable:true,configurable:true,get(){return _hp},set(v){if(v<_hp&&S.C)k.hurtT=S.C.turn;_hp=v;if(v>0&&v<=k.maxHp*.5&&S.C&&typeof cutKnightHurt==='function')cutKnightHurt()}});
   C.foes.push(k);clog(`에인헤랴르 소환${extra?' (늘어난 에인헤랴르)':''} · 체력 ${k.maxHp}`,'e');return k}
 function summonKnights(){for(let i=0;i<2;i++)addKnight(false);fxAt('enemy','에인헤랴르 소환','info');renderCombat()}
 function knightTake(d){const C=S.C,ks=knAlive();if(!ks.length||d<=0)return d;const k=pick(ks),take=rnd()<.5?d:Math.ceil(d*.75),bl=Math.min(k.block||0,take),part=Math.min(k.hp,take-bl),rest=d-bl-part;

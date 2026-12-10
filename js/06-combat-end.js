@@ -49,7 +49,7 @@ function winCombatGo(res){
     hideCombatUI();
     if(then==='win2')return showAct2Victory(gold,lines,loot[0]);
     if(evb)runFx(evb,()=>{});r.at={kind:'reward',gold,lines,loot,then,fledAll:!killed.length&&fled.length>0,rush:info.rush,chase,node:info.node,ev1:info.ev1||null,killEx,cards:evb?[]:info.bdeep?wsRewardCards(info.bdeep,true):rewardCards()};save();
-    if(curseBy&&typeof cutScene==='function')return cutScene('win',()=>showReward(gold,lines,loot));
+    {const ck=curseBy?'win':typeof cutAfterWin==='function'?cutAfterWin(r,top):null;if(ck&&typeof cutScene==='function'){save();return cutScene(ck,()=>showReward(gold,lines,loot))}}
     showReward(gold,lines,loot);
   },REDUCED?100:900);
 }

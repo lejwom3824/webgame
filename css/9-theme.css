@@ -99,7 +99,11 @@
 #cutmono.on{opacity:1}
 .cutsay{position:absolute;z-index:40;font-family:'Nanum Myeongjo','Song Myung',serif;font-weight:700;color:var(--t-text);font-size:calc(28px*var(--uiz,1));text-shadow:0 2px 8px #000,0 0 18px #000;opacity:0;transition:opacity .25s;pointer-events:none}
 .cutsay.on{opacity:1;animation:cutshake .3s ease}.cutsay.me{left:44px;bottom:320px}.cutsay.foe{left:50%;top:150px;translate:-50% 0}
-@media (prefers-reduced-motion:reduce){.cut-line.punch,.cut-line.shake,.cutsay.on{animation:none}}
+.cut-st{position:absolute;inset:0;pointer-events:none}.cut-st img{position:absolute;bottom:9%;left:50%;height:80%;translate:-50% 0;transition:filter .6s}.cut-st img.r{left:70%}.cut-st img.sil{filter:brightness(.12) contrast(1.2)}
+.cut-mono{position:absolute;left:0;right:0;top:44%;text-align:center;padding:0 10%;font-family:'Nanum Myeongjo','Song Myung',serif;font-style:italic;color:#d8d1c5;font-size:calc(30px*var(--uiz,1));text-shadow:0 2px 10px #000,0 0 24px #000;opacity:0;transition:opacity .5s;pointer-events:none;word-break:keep-all}.cut-mono.on{opacity:1}
+.cutstrip{position:absolute;left:50%;top:96px;z-index:40;translate:-50% -30px;opacity:0;transition:translate .35s,opacity .35s;max-width:70%;padding:12px 28px;background:#060608d1;border:1px solid #c8a25a59;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);font-family:'Nanum Myeongjo','Song Myung',serif;font-style:italic;color:#d8d1c5;font-size:calc(22px*var(--uiz,1));text-align:center;pointer-events:none}.cutstrip.on{translate:-50% 0;opacity:1}
+.cutbig{position:absolute;left:50%;top:110px;z-index:41;translate:-50% 0;font-family:'Nanum Myeongjo','Song Myung',serif;font-weight:700;color:var(--t-text);font-size:calc(46px*var(--uiz,1));text-shadow:0 2px 8px #000,0 0 20px #000;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}.cutbig.on{opacity:1;animation:cutshake .3s ease}
+@media (prefers-reduced-motion:reduce){.cut-line.punch,.cut-line.shake,.cutsay.on,.cutbig.on{animation:none}}
 /* ---- 전투 화면 칸 — 깎은 모서리 판을 같은 둥근 판으로 ---- */
 #ppanel,.pile,#dockL.fight .plate-btn.big,#piles .pilex .plate-btn{clip-path:none!important;background:#101215f2!important;border:1px solid var(--t-line)!important;border-radius:var(--t-r)!important;box-shadow:none!important}
 #ppanel::before,.pile::before,#dockL.fight .plate-btn.big::before,#piles .pilex .plate-btn::before,#dockR .plate-btn::before,#topbar .tb-chip::before,#topbar #menuBtn::before{display:none!important}

@@ -141,7 +141,7 @@ function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(
     nodes+=`<g class="mnode t-${p.t} visited${isCur?' cur':''}"><circle class="ring" cx="${x}" cy="${y}" r="${big?40:30}"/>${nodeIcon(p.t,x,y,big?1.05:.82)}</g>`});
   opts.forEach((t,i)=>{const x=X(i,opts.length),y=Y(nr),big=t==='boss';
     nodes+=`<g class="mnode t-${t} avail" data-i="${i}" tabindex="0" role="button" aria-label="${NODE[t].n} (${nr}막)"><circle class="pulse" cx="${x}" cy="${y}" r="${big?40:30}"/><circle class="ring" cx="${x}" cy="${y}" r="${big?40:30}"/>${nodeIcon(t,x,y,big?1.05:.82)}</g>`});
-  const bossLbl=`<text class="mrow" x="${VW/2}" y="${Y(BOSS_ROW)-58}" text-anchor="middle">순수유물주의자 (주교)</text>`;
+  const bossLbl=`<text class="mrow" x="${VW/2}" y="${Y(BOSS_ROW)-58}" text-anchor="middle">순수유물주의자 사히테</text>`;
   /* 가로 화면 — 2장 지도와 같은 배치 (소유자 12월 11일): 지도 가운데, 양옆 정보 칸, 누른 칸 미리보기. 스크롤 없이 지금 막 둘레 7막만 보이고, 전체 진행은 눈금으로 */
   if(S.orient!=='port'&&!r.tut){
     const lo=Math.max(1,Math.min(nr-2,ROWS-6)),hi=lo+6,vy=Y(hi)-(hi===ROWS?82:56),vh=Y(lo)+56-vy;let guide='';
