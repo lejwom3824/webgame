@@ -3,7 +3,7 @@
    각 지역 끝의 공방 막. 언제든 그만둘 수 있고, 지면 체력 1로 나옴. 이기면 그 공방 카드 3장 중 1장과 실링.
    정예에게 도전 — 공방마다 한 번만 이길 수 있고, 이기면 그 공방의 값비싼 카드 중에서 고름. 적대로 이어지지 않고 경험치도 없음. */
 const SPAR_FOE={stein:['mech'],kriv:['porter'],remi:['server'],ash:['weaver','keeper'],krim:['appr']};
-const SPAR_ELITE={stein:'craftsman',kriv:'collab',ash:'docent',remi:'chef'};
+const SPAR_ELITE={stein:'elder',kriv:'freezer',ash:'fate'};/* 레미 공방은 정예가 없음 */
 function openSpar(){const r=S.run,M=r.m2,n=M.nodes[M.cur];if(!n||n.kind!=='ws'||S.busy)return;const ws=regWS(n.reg),W=WS2[ws],ek=SPAR_ELITE[ws];r.flags.sparWon=r.flags.sparWon||{};const done=!!r.flags.sparWon[ws];
   const go=elite=>{const key=elite?ek:pick(SPAR_FOE[ws]||['appr']);stockTick();r.at={kind:'combat',enemies:[makeEnemy(key)],node:n.id,spar:{ws,elite:!!elite},gokDone:true};save();transition(resumeAt)};
   S.screen='event';

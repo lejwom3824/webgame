@@ -16,6 +16,7 @@ function ultCond(E){const C=S.C;if(!C||!E||!alive(E)||!E.hand)return null;const 
   if(hv('행동-처형 집행')&&C.mk&&C.mk.lv>=5)return'행동-처형 집행';
   if(hv('명령 이행-처단')&&(E.purgeHits||0)>=3)return'명령 이행-처단';
   if(hv('번제-밀어넣기')&&(C.pBurn||0)>=60)return'번제-밀어넣기';
+  for(const n of E.hand){const a=ACT[n];if(a&&a.ult&&a.ultIf&&a.ultIf(E))return n}
   return null}
 function ultCheck(){const C=S.C;if(!C||C.over)return;let any=false;
   for(const E of liveFoes()){const u=ultCond(E);
@@ -236,6 +237,9 @@ async function enemyStrike(die,o={}){
   if(critE)fxAt('player','치명타','info');
   if(o.shatter&&C.block>0){const d2=dmg*2,b2=Math.min(C.block,d2);C.block-=b2;clog(`${txt} · 적중 → 파쇄: 방어도에만 2배 데미지 ${d2} · 방어도 ${b2} 깎임 (체력 피해 없음)`,'e');fxAt('player',`방어도 -${b2}`,'block');sfx('block');guardFx();renderCombat();await wait(260);return 0}
   const hadBlk=C.block>0,b=Math.min(C.block,dmg);C.block-=b;const loss=dmg-b;r.hp-=loss;if(hadBlk&&pt('glass')&&C.block>0){C.block=Math.floor(C.block/2);clog(`${PTRAIT.glass.n}: 남은 방어도 절반 → ${C.block}`)}if(loss>0&&pt('learned'))C.learnArm=true;if(loss>0)stillCheck();C.foeHit=(C.foeHit||0)+dmg;if(E.hand!==undefined&&(E.kinds||[]).includes('명령 이행-처단')){E.purgeHits=(E.purgeHits||0)+1;clog(`${E.name}: 적중 ${Math.min(3,E.purgeHits)}/3`,'e')}palEv(loss>0?(r.hp<r.maxHp*.3?'low':'hurt'):'block');
+  /* V2.44 플레이어의 전격: 적중마다 추가 피해 · 냉동 중 피격: 깨짐 +2단계 */
+  if(C.pEl>0&&r.hp>0){const n=C.pEl,b2=Math.min(C.block,n);C.block-=b2;r.hp-=n-b2;fxAt('player',`전격 -${n-b2}`,'self');clog(`자신의 전격 ${n} → 피해 ${n-b2}`,'e')}
+  if(C.pFrozen){C.pCrack=Math.min(3,(C.pCrack||0)+2);C.pCrackT=C.turn;clog(`냉동 중 피격 — 깨짐 ${C.pCrack}단계`,'e')}
   if(loss>0&&r.hp>0){if(gs('hitSteam'))a2Give('steam',gs('hitSteam'));if(gs('hitEva'))C.evaNext=gs('hitEva');if(gs('hitHeal'))heal(r.maxHp*gs('hitHeal')/100)}
   clog(`${txt} · 적중률 ${ch}% · 판정 ${roll} → 적중${b?` · 방어도 ${b} 흡수`:''} · 피해 ${loss}`,'e');
   if(loss>0){const big=loss>=Math.max(20,r.maxHp*.12);fxAt('player',`-${loss}`,'self'+(big?' t2':''));flashHurt(big)}else{fxAt('player',`막음 ${b}`,'block');sfx('block');guardFx()}

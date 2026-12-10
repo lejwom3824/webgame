@@ -69,7 +69,8 @@ function a2Hit(k,n,E=S.C.E){if(!E||n<=0)return;
   if(k==='weak'||k==='vuln'){const pv=S.C.E;S.C.E=E;applyEnemyStatus(k,n);S.C.E=pv;return}
 }
 function a2RandNeg(diff){const E=S.C.E;let pool=NEGS;if(diff&&E.lastNeg)pool=NEGS.filter(x=>x[0]!==E.lastNeg);const[k,n,v]=(()=>{const p=pick(pool);return[p[0],p[1],p[2]]})();E.lastNeg=k;clog(`무작위 부정적 키워드: ${n} ${v}`,'e');a2Give(k,v)}
-function a2SealRandom(t){const C=S.C,pool=C.hand.filter(c=>!CARDS[c.id].unplayable&&!C.seal[c.uid]);if(!pool.length)return;const c=pick(pool);C.seal[c.uid]=t;toast('반려 서류',`「${cardName(c.id,c)}」 ${t}턴 봉인`);clog(`반려 서류: 「${CARDS[c.id].name}」 ${t}턴 봉인`,'e')}
+/* 적 턴에는 패가 비어 있으므로 다음 턴에 뽑을 덱 위 5장에서 고름 */
+function a2SealRandom(t){const C=S.C,ok=c=>!CARDS[c.id].unplayable&&!C.seal[c.uid];let pool=C.hand.filter(ok);if(!pool.length)pool=C.draw.slice(-5).filter(ok);if(!pool.length)pool=C.disc.filter(ok);if(!pool.length)return;const c=pick(pool);C.seal[c.uid]=t;toast('봉인',`「${cardName(c.id,c)}」 ${t}턴 봉인`);clog(`봉인: 「${CARDS[c.id].name}」 ${t}턴 봉인`,'e')}
 /* ── 간접 피해 (출혈 · 소각) ── */
 const phaseFoe=E=>!!((E.boss&&E.phase===1)||(E.key==='clerk'&&E.phase!==2));
 function withE(E,fn){const C=S.C,prev=C.E;C.E=E;try{return fn()}finally{if(alive(prev)||!alive(C.E))C.E=alive(prev)?prev:C.E}}
@@ -198,7 +199,7 @@ function a2AfterDraw(){const C=S.C;
   if(C.drawMinus){const n=Math.min(C.drawMinus,C.hand.length);for(let i=0;i<n;i++){const c=C.hand.pop();if(c)C.draw.push(c)}clog(`해설: 드로우 -${n}`);C.drawMinus=0}
   if(C.pFrozen&&C.turn>=C.pFrozenTurn){toast('냉동','이번 턴에는 행동할 수 없다 — 턴을 끝낸다');clog('냉동: 이번 턴 행동 불가')}
   if(gs('coil')&&(C.pSteam||0)>=10){C.pSteam-=10;a2Hit('cool',2);clog('냉각 코일: 증기 -10, 대상에게 냉매 2')}
-  if(liveFoes().some(f=>f.key==='guard'))redefine(2+(C.redefMore||0)),C.redefMore=0;
+  if(C.redefMore)redefine(C.redefMore),C.redefMore=0;
 }
 /* 턴 시작 (불씨 계산 전) — 냉매·마비·풍화 감소, 포만감 방어 */
 function a2TurnStart(){const C=S.C;C.tmpE=0;
@@ -228,7 +229,6 @@ async function a2EndTurn(){const C=S.C;
 function a2FoeAct(E){const C=S.C;bleedFoe(E);if(C.pWeath>0)C.pWeath++}
 /* 적의 턴 시작·끝 (그 적이 C.E일 때) */
 function a2EnemyTurnStart(E){
-  if(E.key==='craftsman'){E.steam=(E.steam||0)+4;clog('장인의 방식: 증기 +4','e')}
   if(E.frozen){E.frozen=false;E.frozeSkip=true}
 }
 function a2EnemyTurnEnd(E){const C=S.C;

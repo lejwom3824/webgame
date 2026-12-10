@@ -209,7 +209,7 @@ function m2Arrive(id,first){const r=S.run,M=r.m2,n=m2Node(id);
     const t=m2Type(n);let at=null;
   if((t==='combat'||t==='elite')&&!r.hostile&&r.mode==='human'){n.cleared=true;save();showMap();return confirmBox('적대','이곳의 사람들은 적대하지 않으면 싸우지 않는다. 적대하면 모든 공방이 플레이어를 적대한다.','적대한다',()=>{r.hostile=true;n.cleared=false;toast('적대','모든 공방이 플레이어를 적대한다');r.at={kind:'combat',enemies:a2Group(null),node:id};save();transition(resumeAt)})}
   if(t==='combat')at={kind:'combat',enemies:a2Group(n.v===0||n.shop?(n.shop?n.shop.ws:regWS(n.reg)):null),node:id};
-  else if(t==='elite')at={kind:'combat',enemies:[makeEnemy('examiner')],node:id};
+  else if(t==='elite')at={kind:'combat',enemies:a2Elite(n.reg),node:id};
   else if(t==='shop'||t==='event'){
     if(first)r.quiet=(r.quiet||0)+1;
     if(t==='shop'){

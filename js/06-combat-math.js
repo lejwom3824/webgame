@@ -104,7 +104,7 @@ function eTraits(){
   if(has(E,'빈털터리'))t.push({n:'빈털터리',v:.1});
   return t;
 }
-function enemyAcc(){const E=S.C.E;if(holdF(E))return E.acc;if(E.key==='collab'&&S.C.pFrozen)return 999;return E.acc-(E.boss?E.human*5:0)-(E.frost?20:0)-(E.para?10:0)}
+function enemyAcc(){const E=S.C.E;if(holdF(E))return E.acc;if(E.key==='freezer'&&S.C.pFrozen)return 999;if(ACT[E.intent]&&ACT[E.intent].sure)return 999;return E.acc-(E.boss?E.human*5:0)-(E.frost?20:0)-(E.para?10:0)}
 /* 예상 피해 범위 (카드·의도 표시용) */
 function pPreview(c,d){
   const C=S.C,E=C.E,r=S.run,o=cardStrikeOpts(c);

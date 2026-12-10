@@ -19,12 +19,12 @@ function showContract(){const r=S.run,ws=DIR2[r.dir].ws,W=WS2[ws],then=r.at.then
 /* 정예 러시 — 정예 → 정예 → 정예 → 정예 → 보스, 정예 사이에 회복 없음 */
 for(const k in GEAR)if(GEAR[k].s==='arm')GEAR[k].s='rh';
 /* 첫 자리는 삭제된 아랫지형 송출관 — 싸움 없이 지나감 */
-const RUSH=[null,'examiner','contract','guard','clerk'];
+const RUSH=[null,'zoneChief','contract','observer','clerk'];
 function startRush(){const r=S.run,i=r.at.i||0;let key=RUSH[i];
   if(!key){if(r.m2&&r.m2.inside)r.m2.inside.cur=i+1;r.at=null;save();return showMap()}
   if(key==='contract'){const ws=pick(Object.keys(CONTRACT_P));r.rushWs=ws;key=CONTRACT_P[ws];
     if(isFriend(ws)||r.guild===ws){const h=Math.round(r.maxHp*.15);r.hp=Math.min(r.maxHp,r.hp+h);toast('공방의 사람',`${WS2[ws].n} 사람이 길을 비켜 주었다 · 체력 +${h}`);if(r.m2&&r.m2.inside)r.m2.inside.cur=i+1;r.at=null;save();return showMap()}}
-  const E=makeEnemy(key);r.at={kind:'combat',enemies:[E],rush:i};save();resumeAt()}
+  const es=key==='server'?[makeEnemy('server'),makeEnemy('server'),makeEnemy('server')]:[makeEnemy(key)];r.at={kind:'combat',enemies:es,rush:i};save();resumeAt()}
 /* 2장 튜토리얼 — 지점(방향)마다 다르게, 상점부터 키워드 설명 (문서: 튜토리얼 · 2장 튜토리얼) */
 const A2_GUIDE={
   equip:['장비',['공방 상점에서는 장비를 살 수 있어요. 산 장비는 바로 적용되지 않고 장비 보관함으로 들어가요.','장비 보관함에서 장비를 눌러 머리, 몸통, 다리, 오른손, 왼손, 발 칸에 착용해요.']],

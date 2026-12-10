@@ -96,7 +96,7 @@ function foeChipsOf(E){const C=S.C;
   if(eFracOn(E))chips.push(kwChip('fracture',E.fracEnd-C.turn+1,`골절 · 턴 시작 불씨 -1`));
   if(E.brandN&&E.brandN.length)chips.push(`<span class="chip bad">낙인 · ${E.brandN.join(', ')}</span>`);
   if(E.pmk&&E.pmk.lv)chips.push(kwMark('foe:'+foes().indexOf(E),E.pmk.lv,`표식${ROMAN[E.pmk.lv]} · 받는 데미지 +${E.pmk.lv*10}%${E.pmk.lock>=S.C.turn?' · 유지':''}`));if(pExpo(E))chips.push(kwChip('expose','','약점 노출'));
-  if(E.el)chips.push(kwChip('shock',E.el,`전격 ${E.el} · 적중마다 추가 피해`));if(E.numb)chips.push(kwChip('numb',E.numb,`마비 ${E.numb} · 회피 -${E.numb}`));if(E.bleed)chips.push(`<span class="chip bad">출혈 ${E.bleed}</span>`);if(E.weath)chips.push(`<span class="chip bad">풍화 ${E.weath}</span>`);
+  if(E.el)chips.push(kwChip('shock',E.el,`전격 ${E.el} · 적중마다 추가 피해`));if(E.numb)chips.push(kwChip('numb',E.numb,`마비 ${E.numb} · 회피 -${E.numb}`));if(E.bleed)chips.push(`<span class="chip bad">출혈 ${E.bleed}</span>`);if(E.forge)chips.push(`<span class="chip brass">단조 ${E.forge} · 위력 +${E.forge*3}</span>`);if(E.thread)chips.push(`<span class="chip brass">실 ${E.thread}/3</span>`);if(E.lore)chips.push(`<span class="chip brass">고증 ${E.lore}</span>`);if(E.anal)chips.push(`<span class="chip bad">해체 분석 완료</span>`);if(E.weath)chips.push(`<span class="chip bad">풍화 ${E.weath}</span>`);
   if(E.burn)chips.push(kwChip('burn',E.burn,`소각 ${E.burn}`));
   if(E.frost)chips.push(kwChip('cool','','냉매 · 명중 -20'));
   if(E.revenge)chips.push(`<span class="chip">복수심 +${E.revenge}</span>`);

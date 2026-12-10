@@ -502,6 +502,37 @@ async function scenarios() {
     check(foe.hp <= hp0 && foe.bleed === 6, 'Bleed triggers and grows');
   });
 
+  await test('Chapter 2 elites: every elite plays turns and arms its named ultimate', async () => {
+    const arm = {
+      elder: E => { E.heat = 2; }, masterA: E => { E.forge = 3; }, masterB: () => { S.C.pBleed = 9; },
+      freezer: () => { S.C.pFrozen = true; S.C.pFrozenTurn = 99; }, carrier: () => { S.C.turn = 3; }, tuner: () => { S.C.pCrack = 2; },
+      fate: E => { E.thread = 3; }, warp: E => { E.art = 2; }, vigil: E => { E.lore = 3; }, connector: () => { S.C.turn = 4; },
+      zoneChief: () => { S.C.seal = {a: 2, b: 2}; }, observer: () => { S.C.turn = 2; },
+    };
+    const names = [];
+    for (const key of Object.keys(arm)) {
+      const r = run(2);
+      r.maxHp = r.hp = 100000;
+      const [foe] = battle([key]);
+      const u = Object.keys(ENEMY[key].deck).find(n => ACT[n].ult);
+      await endTurn();
+      check(S.C.turn === 2 && !S.busy && r.hp > 0, key + ' turn passes');
+      arm[key](foe);
+      foe.hand = [u];
+      ultCheck();
+      check(foe.ultArmed === u, key + ' arms ' + u);
+      foe.c = 9;
+      await endTurn();
+      check(!S.busy && r.hp > 0, key + ' uses ' + u);
+      if (key === 'fate') check(foe.thread === 0 && Object.keys(S.C.seal).length > 0, 'Fate cut seals next cards');
+      if (key === 'observer') check(foe.anal && foe.deckO && foe.deckO['재창조'], 'Observer switches to recreation');
+      names.push(u);
+    }
+    check(ENEMY.clerk.name === '마지막 기입관' && ACT['최종 기입'].ult, 'Boss renamed with ultimate');
+    check(['examiner', 'craftsman', 'collab', 'docent', 'chef', 'guard'].every(k => !ENEMY[k]), 'Old elites removed');
+    check(a2Elite('W').every(e => e.tier === 'normal') && a2Elite('C').every(e => e.tier === 'elite'), 'Remi has no elite');
+  });
+
   await test('Chapter 2 indirect damage stops at 1 HP; non-hit kills give no kill experience', async () => {
     const r = run(2);
     const [foe] = battle(['porter']);
