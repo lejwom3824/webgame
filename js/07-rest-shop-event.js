@@ -41,41 +41,14 @@ function restScene(fem){
 const SHOPS={stall:{n:'노점',g:'common'},crude:{n:'조잡한 공방',g:'rare'},smithy:{n:'대장간',g:'rare'}};
 const SHOP_BY_PLACE={midgard:['stall','crude','smithy']};
 
-/* ================= 더미 데이터 (웹게임 문서에 있고 아직 게임에 쓰이지 않음 — 미리 저장만 함) =================
-   2장 이후·추후 작성 항목이라 지금 런에는 등장하지 않음 */
-/* 상점 종류 — 니다벨리르: 공방(영웅) 4곳, 특수 대장장이(전설, 이벤트로만 등장) · 아스가르드: 상점 없음 */
+/* 상점 종류 — 니다벨리르: 공방(영웅) 4곳 */
 Object.assign(SHOPS,{
   w_kriv:{n:'크리뷔스 공방',g:'hero',ws:'w_kriv'},
   w_stein:{n:'스타인러 공방',g:'hero',ws:'w_stein'},
   w_ash:{n:'아쉬부티 공방',g:'hero',ws:'w_ash'},
   w_krim:{n:'크리밀라 공방',g:'hero',ws:'w_krim'}
 });
-Object.assign(SHOP_BY_PLACE,{nidavellir:['w_kriv','w_stein','w_ash','w_krim'],asgard:[]});
-/* 기본 무기 (일반, 보류) — 무기 칸은 장비 칸과 따로, 한손·양손 무기는 추후 작성 */
-const WEAPON_DUMMY={
-  w_twig:{n:'나뭇가지',g:'common',p:10,t:'공격레벨 +1',fx:{atk:1}},
-  w_club:{n:'나무 몽둥이',g:'common',p:40,t:'공격레벨 +3',fx:{atk:3}},
-  w_dullsword:{n:'무뎌진 철제 검',g:'common',p:90,t:'공격레벨 +5',fx:{atk:5}}
-};
-/* 고유 키워드 — 스타인러 공방 (증기·열기) */
-const KW_UNIQUE_DUMMY={
-  steamKw:{n:'증기',neg:true,t:'증기 1당 받는 피해 +10%, 최대 200%, 턴이 끝날 때 증기가 10 이상이면 증기 10을 소모하고 열기 +1'},
-  heatKw:{n:'열기',t:'열기 1당 공격 주사위 +1, 최대 2, 턴마다 1 소모'}
-};
-/* 특수무기 사건 — 다인슬레이프만 지금 등장, 나머지는 장소(2장 이후)가 아직 없어 저장만 함 */
-const SPECIAL_EV_DUMMY={
-  dropBolt:{place:'asgard',only:'mjolnir',title:'번개를 버리다',text:'번개가 닿지 않는 전장, 망치 하나만 쥔 채 서 있다',choices:[
-    {b:'번개를 버린다',s:'이번 회차 동안 전격 부여 불가, 덱의 전격·천둥 카드 삭제, 모든 공격 피해 2배, 가중치 +2, 적중률 +30%'},
-    {b:'번개를 쥔다',s:'이전보다 타격이 잘 들어가는 것 같다, 공격레벨 +2'}]},
-  getMjolnir:{place:'nidavellir',title:'묠니르',trigger:'어느 공방이든 1% 확률로 발동',text:'',choices:[]},
-  getGungnir:{place:'nidavellir',title:'궁니르',trigger:'솜씨 좋은 대장장이(특수 대장장이)를 만났을 때 확정 발동',text:'',choices:[]},
-  getLaevateinn:{place:'yggdrasil',title:'레바테인',trigger:'보스를 처치한 뒤, 가지를 타고 다른 지역으로 이동할 때(지역 이동 로딩) 1% 확률로 발동',
-    text:'세계수 안쪽이 열리며 뜨거운 열기가 머릿결을 스쳐 간다. 눈앞에 보이는 것은 세계수를 태우고 있는 수르트의 무구, 레바테인이다.',choices:[
-    {b:'멸망이 된다',s:'레바테인 획득, 해제 불가, 수르트모드'},
-    {b:'처분한다',s:'약화된 수르트와 전투, 승리 시 최종 보스 수르트가 약해짐'}]}
-};
-/* 장 구성 — 1장 미드가르드(튜토리얼), 2장 니다벨리르, 3장 미드가르드, 4장 아스가르드, 최종 보스 수르트 (장소 추가 예정으로 확정 아님) · 2장부터 재화 단위가 훨씬 높아짐 */
-const ACTS_DUMMY=[{place:'midgard',tut:true,boss:'bishop'},{place:'nidavellir'},{place:'midgard'},{place:'asgard',finalBoss:'surtr'}];
+Object.assign(SHOP_BY_PLACE,{nidavellir:['w_kriv','w_stein','w_ash','w_krim']});
 /* 카드 등급: 일반덱 탭의 일반 → 일반, 고급 → 희귀, 희귀 → 영웅 */
 /* V2.43.98.34 카드 등급 내부 이름 = 등급 이름 (일반 common · 고급 adv · 희귀 rare · 영웅 hero · 전설 legend) */
 const CARD_GRADE={start:'common',common:'common',adv:'adv',rare:'rare',hero:'hero',legend:'legend'};
@@ -138,16 +111,6 @@ function pickCardModal(title,sub,cards,skip='고르지 않는다'){
 /* 장비 창 — 전투 중이면 사용형 장비를 여기서 씀 */
 function openEquip(){
   const r=S.run,C=S.screen==='combat'?S.C:null,live=C&&!C.over&&C.phase==='player'&&!S.busy&&!C.select;
-  const keys=[...(r.equip||[])];if(C&&C.tempEq&&!keys.includes(C.tempEq))keys.push(C.tempEq);
-  const act=k=>{if(!C)return'';const u=C.eqUsed||{};
-    if(k==='spindle')return u.spindle?'<span class="eqst">이번 전투에 사용함</span>':`<button class="plate-btn" data-eq="spindle" ${live?'':'disabled'}>사용 — 다음 카드의 주사위</button>`;
-    if(k==='flask')return u.flask?'<span class="eqst">이번 전투에 사용함</span>':`<button class="plate-btn" data-eq="flask" ${live?'':'disabled'}>사용 — 다음 카드 무료</button>`;
-    if(k==='frame')return u.frame?'<span class="eqst">이번 전투에 사용함</span>':`<button class="plate-btn" data-eq="frame" ${live&&C.disc.length?'':'disabled'}>버린 카드 가져오기</button>`;
-    if(k==='plank')return C.plank?`<span class="eqst">수납: ${cardName(C.plank.id,C.plank)}</span><button class="plate-btn" data-eq="plankOut" ${live?'':'disabled'}>꺼내기</button>`:`<button class="plate-btn" data-eq="plankIn" ${live&&C.hand.length?'':'disabled'}>패의 카드 수납</button>`;
-    if(k==='dome')return`<span class="eqst">저장한 피해 ${r.dome||0} / 30</span>`;
-    return''};
-  const st=k=>{if(!C)return k==='dome'?`<span class="eqst">저장한 피해 ${r.dome||0} / 30</span>`:'';
-    const on=(k==='spindle'&&C.spinArm)||(k==='flask'&&C.flaskArm);return(on?'<span class="eqst">준비됨</span>':'')+(k===C.tempEq?'<span class="eqst">크리밀라 공방 — 이번 전투만</span>':'')};
   ensureGear(r);const lock=!!C,tot=gearTotals();
   const slots=GSLOT_ORDER.flatMap(s=>r.gear[s].map((k,i)=>`<div class="gslot${k?' g-'+GEAR[k].g:' empty'}"><span class="eqtag">${GSLOT[s].n}${GSLOT[s].k>1?` ${i+1}`:''}${k?` · ${GRADE[GEAR[k].g]}`:''}</span>${k?`<b>${GEAR[k].n}</b><div class="eqt">${GEAR[k].t}</div>${lock?'':`<button class="plate-btn" data-off="${s}:${i}">벗어서 보관</button>`}`:'<i>비어 있음</i>'}</div>`)).join('')
     +`<div class="gslot empty weapon"><span class="eqtag">무기</span><i>${S.run&&S.run.weapon&&WEAPON[S.run.weapon]?WEAPON[S.run.weapon].n:'무기'}</i></div>`;
@@ -157,7 +120,7 @@ function openEquip(){
     <div class="psub">${tot.length?'장비 합계 · '+tot.join(' · '):'착용한 장비가 없다'}</div>
     <div class="ap-h">보관함</div>
     <div class="eqgrid">${r.bag.length?r.bag.map((k,j)=>gearCardHTML(k,lock?'':gearBlocked(k)?`<div class="eqact"><span class="hint">미드가르드에서는 착용할 수 없음</span></div>`:`<div class="eqact"><button class="plate-btn" data-wear="${j}">착용</button></div>`)).join(''):'<div class="hint">보관한 장비가 없다</div>'}</div>
-    ${keys.length?`<div class="ap-h">보유 장비 · 보관함에 넣어 두기만 해도 적용</div><div class="eqgrid">${keys.map(k=>eqCardHTML(k,`<div class="eqact">${st(k)}${act(k)}</div>`)).join('')}</div>`:''}</div>`;
+    </div>`;
   $('#mClose').onclick=closeModal;
   m.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const[s,i]=b.dataset.off.split(':');const old=takeOff(r,s,+i);if(old)r.bag.push(old);save();renderTop();openEquip()});
   m.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const j=+b.dataset.wear,k=r.bag[j],e=GEAR[k],sl=r.gear[e.s],free=sl.indexOf(null);if(gearBlocked(k))return;
@@ -166,15 +129,6 @@ function openEquip(){
     m.querySelector('.panel').innerHTML=`<div class="maphead"><div><div class="psub">${GSLOT[e.s].n} 칸이 찼다</div><div class="ptitle">「${e.n}」 착용</div></div><button class="btn-ghost" id="wBack">돌아가기</button></div>
       <div class="choices">${sl.map((o,i)=>`<button class="choice" data-at="${i}"><b>${GSLOT[e.s].n} ${i+1} · 「${GEAR[o].n}」 대신 착용</b><span>${GEAR[o].t} · 벗은 장비는 보관함으로</span></button>`).join('')}</div>`;
     $('#wBack').onclick=openEquip;m.querySelectorAll('[data-at]').forEach(x=>x.onclick=()=>put(+x.dataset.at))});
-  m.querySelectorAll('[data-eq]').forEach(b=>b.onclick=async()=>{if(!C||!live)return;const w=b.dataset.eq;
-    if(w==='spindle'){C.eqUsed.spindle=true;C.spinArm=true;clog('운명의 실패: 다음 카드의 주사위가 낮게 나오면 다시 굴림');closeModal();renderCombat();return}
-    if(w==='flask'){C.eqUsed.flask=true;C.flaskArm=true;clog('미미르의 물병: 다음 카드를 불씨 없이 사용');closeModal();renderCombat();return}
-    if(w==='frame'){closeModal();const got=await pickCardModal('안드바리의 액자','버린 카드 더미에서 패로 가져올 카드를 고른다',[...C.disc],'그만둔다');
-      if(got&&C.disc.includes(got)){C.eqUsed.frame=true;C.disc.splice(C.disc.indexOf(got),1);C.hand.push(got);clog(`안드바리의 액자: 「${cardName(got.id,got)}」을(를) 패로 가져옴`);settleHand()}renderCombat();return}
-    if(w==='plankIn'){closeModal();const got=await pickCardModal('스키드블라드니르의 판자','수납할 카드를 고른다 — 원하는 턴에 꺼내 쓸 수 있다',[...C.hand],'그만둔다');
-      if(got&&C.hand.includes(got)){C.hand.splice(C.hand.indexOf(got),1);removeHandEl(got.uid);C.plank=got;clog(`판자: 「${cardName(got.id,got)}」 수납`)}renderCombat();return}
-    if(w==='plankOut'){const c=C.plank;C.plank=null;C.hand.push(c);clog(`판자: 「${cardName(c.id,c)}」을(를) 꺼냄`);settleHand();closeModal();renderCombat();return}
-  });
 }
 /* ================= 운 주사위 판정 (웹게임 문서: 이벤트 판정) =================
    이벤트용 판정은 운 주사위(정36면체)로 함. P: 명중률, S: 이벤트에 따라 공격레벨 또는 방어레벨

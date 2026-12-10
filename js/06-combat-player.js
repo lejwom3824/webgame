@@ -19,8 +19,6 @@ async function startPlayerTurn(){
   C.energy=Math.max(0,C.maxE+C.nextEnergy+(C.costMod||0)+(C.turn===1?(C.cost1||0)+gs('cost1'):0)+a2EnergyMod());C.nextEnergy=0;
   {const lg=legendLv();if(lg){C.energy+=lg;C.legendDraw=lg;fxAt('player',`전설 · 불씨 +${lg}`,'info');clog(`전설 ${lg}단계: 불씨 +${lg}, 드로우 +${lg}`)}}
   if(C.turn>C.fracS&&C.turn<=C.fracEnd&&C.energy>0){C.energy--;fxAt('player','골절 · 불씨 -1','info');clog('골절: 턴 시작 불씨 -1')}
-  if(C.flaskDebt){const p=Math.min(C.energy,C.flaskDebt);C.energy-=p;clog(`미미르의 물병: 불씨 ${C.flaskDebt} 지불${p<C.flaskDebt?` (남은 불씨가 모자라 ${p}만 지불)`:''}`);C.flaskDebt=0}
-  if(C.flaskHp){r.hp=Math.max(1,r.hp-C.flaskHp);fxAt('player',`물병 -${C.flaskHp}`,'self');clog(`미미르의 물병: 체력 ${C.flaskHp} 지불`);C.flaskHp=0}
   if(C.steinBlock){gainBlock(C.steinBlock,0,'스타인러 공방');C.steinBlock=0}
   if(C.drawN0&&C.turn===1)C.drawN+=C.drawN0;drawTurn();if(C.nextDraw){drawN(C.nextDraw);C.nextDraw=0}if(C.legendDraw){drawN(C.legendDraw);C.legendDraw=0}a2AfterDraw();
   /* 튜토리얼 둘째 턴: 합성·소멸·버림을 해 볼 수 있게 패를 정해 줌 (이 전투에만 있는 카드, 덱에는 들어가지 않음) */
@@ -97,7 +95,7 @@ function canPlay(c){
   if(d.canFn&&!trF){const w=d.canFn(C);if(w)return w}
   const k=costOf(c);
   if(k.hp!=null){if(r.hp<=k.hp)return'체력이 부족합니다';}
-  else if(k.e>C.energy&&!C.flaskArm&&!(r.train&&r.tInf))return'불씨가 부족합니다';
+  else if(k.e>C.energy&&!(r.train&&r.tInf))return'불씨가 부족합니다';
   return null;
 }
 function removeHandEl(uid){const el=stackOf(uid);if(!el)return;el._uids=el._uids.filter(x=>x!==uid);if(!el._uids.length){el.classList.add('gone');setTimeout(()=>el.remove(),220);for(const[k,v]of handEls)if(v===el)handEls.delete(k)}}
@@ -118,12 +116,8 @@ async function playCardRaw(uid,o={}){
   const d=cdef(c),k=costOf(c),ctx={killed:false},U=!o.reuse;
   /* V3.0 냉매: 내 카드가 막힘 — 남은 거리만 쓰고 불씨와 카드는 그대로 */
   if(U&&kvBlockMe(c,d)){renderCombat();layoutHand();if(!o.noTick&&!C.over&&r.hp>0)await apTick(1);return}/* U: 사용시 효과는 카드를 낼 때 한 번만, 재사용은 타격시 효과만 */
-  if(C.flaskArm&&!c.free&&((k.hp!=null&&k.hp>0)||(k.hp==null&&k.e>0))){C.flaskArm=false;
-    if(k.hp!=null){C.flaskHp=(C.flaskHp||0)+k.hp*2;clog(`미미르의 물병: 체력 소모 없이 사용 — 다음 턴 체력 ${k.hp*2} 지불`)}
-    else{C.flaskDebt=(C.flaskDebt||0)+k.e*2;clog(`미미르의 물병: 불씨 없이 사용 — 다음 턴 불씨 ${k.e*2} 지불`)}fxAt('player','미미르의 물병','info')}
   else if(k.hp!=null){if(!c.free){r.hp-=k.hp;if(k.hp)fxAt('player',`-${k.hp}`,'self')}}else if(!c.free&&!(r.train&&r.tInf))C.energy-=k.e;
-  if(U&&C.patent&&C.patent[c.id]>=2&&C.patentFree!==c.uid&&liveFoes().some(f=>f.key==='examiner')&&!c.free){if(r.gold>=10000){r.gold-=10000;fxAt('player','특허 -10000실링','self');clog('특허: 10000실링 지불')}else{const l=Math.max(1,Math.round(r.maxHp*.04));r.hp=Math.max(1,r.hp-l);fxAt('player',`특허 -${l}`,'self');clog(`특허: 실링이 모자라 체력 ${l} (최대 체력 4%) 지불`)}}
-  if(U&&C.spinArm){C.spinArm=false;C.spinNow=true}
+  
   if(U&&c.id!=='ornament')C.discount=false;
   if(U&&pt('brand')){r.hp-=3;fxAt('player','낙인 -3','self')}
   if(U){C.cardsT=(C.cardsT||0)+1;if(pt('greed')&&C.cardsT>=4){const l=Math.ceil(r.maxHp*.02);r.hp-=l;fxAt('player',`${PTRAIT.greed.n} -${l}`,'self');clog(`${PTRAIT.greed.n}: 체력 ${l} 소모`);stillCheck()}
@@ -175,7 +169,7 @@ async function playCardRaw(uid,o={}){
       clog(`회피 주사위 ${v} → 회피 +${add}${add<v?' (한 턴 최대 +30)':''} · 적의 적중률 ${eHit(C.E)}%`);fxAt('player',`회피 +${add}`,'info');renderCombat()}
   }
   if(!C.over)hamAfter(c,hitAny,hadAtk);C.curHam=false;
-  C.spinNow=false;C.yeonFast=null;if(C.shinBlade){C.shinBlade.remove();C.shinBlade=null}if(ultFx)await ultBack();
+  C.yeonFast=null;if(C.shinBlade){C.shinBlade.remove();C.shinBlade=null}if(ultFx)await ultBack();
   if(!nul&&TOTAL_IDS.has(c.id))dmgTotal(C.cardHit||0);
   const silent=false;
   if(!C.over&&!silent){

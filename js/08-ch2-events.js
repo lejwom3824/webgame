@@ -28,7 +28,6 @@ Object.assign(GEV,{
     {b:'아이의 이름을 묻는다',s:'덱의 카드 1장 이름이 바뀜',fx:[['rename']]},
     {b:'지나친다',s:'아무 일도 없다',fx:[]}]),
   n_patent:NV('C','특허 출원 창구','사람들이 사소한 손동작 하나에도 특허를 낸다.',[
-    {b:'내 기술을 등록한다',s:'덱의 카드 1장 선택, 이번 장 동안 그 카드에는 특허가 걸리지 않음',fx:[['patentFree']]},
     {b:'남의 특허를 베낀다',chk:{s:'acc',d:'hard'},ok:{s:'무작위 공방 카드 1장',fx:[['wsCard']]},ng:{s:'실링 -50000',fx:[['gold',-S50]]}}]),
   n_sky:NV('C','하늘을 올려다보지 않는 사람들','모두가 하늘이라 부르는 철제 돔이 머리 위를 덮고 있다. 아무도 위를 올려다보지 않는다.',[
     {b:'오래 올려다본다',s:'아무 일도 없다',fx:[]},
@@ -188,7 +187,6 @@ Object.assign(GEV,{
   w24:NV("S","특색 있는 패션","곡해파 사람이 옷 한 벌을 들이민다.",[{"b": "입어 본다", "s": "특색 있는 의상 1장, 친호도 +10", "fx": [["cardN", "특색 있는 의상"], ["fav", "ash", 10]]}, {"b": "거절한다", "s": "이벤트 전투(곡해파 전시가), 승리 시 실링 +50000 (50단화)", "fx": [["evFight", "interp", [["gold", 50000]]]]}]),
   w25:NV("S","피할 수 없는 해설","해설사와 눈이 마주쳤다.",[{"b": "듣는다", "s": "다음 전투 첫 턴 드로우 -1, 친호도 +10", "fx": [["next", "draw0", -1], ["fav", "ash", 10]]}, {"b": "달아난다", "chk": {"s": "acc", "d": "normal"}, "ok": {"s": "아무 일도 없다", "fx": []}, "ng": {"s": "체력 -10%", "fx": [["hpPct", -10]]}}]),
   w26:NV("S","자수 세기","검은 옷의 금색 자수가 길수록 높은 사람이라고 한다.",[{"b": "가장 긴 자수에게 인사한다", "s": "친호도 +10", "fx": [["fav", "ash", 10]]}, {"b": "가장 짧은 자수에게 말을 건다", "s": "실링 +10000 (10단화)", "fx": [["gold", 10000]]}]),
-  w27:NV("S","틀린 고증","전시품 설명에 틀린 부분이 보인다.",[{"b": "지적한다", "s": "이벤트 전투(보존파 고증가), 승리 시 친호도 +15", "fx": [["evFight", "keeper", [["fav", "ash", 15]]]]}, {"b": "입을 다문다", "s": "아무 일도 없다", "fx": []}]),
   w28:NV("S","실로 된 세상","방직파가 세상 모든 것이 실로 이루어져 있다며 실을 판다.",[{"b": "산다", "s": "실링 -10000 (10단화), 치유의 실 1장, 친호도 +15", "fx": [["goldRaw", -10000], ["cardN", "치유의 실"], ["fav", "ash", 15]], "cost": 10000}, {"b": "지나친다", "s": "아무 일도 없다", "fx": []}]),
   w29:NV("S","괴짜의 첫 작품","학생이 알 수 없는 무언가를 내밀며 평을 기다린다.",[{"b": "칭찬한다", "s": "친호도 +10", "fx": [["fav", "ash", 10]]}, {"b": "솔직히 말한다", "s": "다음 전투 시작 시 예술적 감각 +1", "fx": [["next", "art", 1]]}]),
   w30:NV("W","퇴비 집하장","길을 잘못 들자 노동자들이 고개를 든다. 더 이상 역할을 못 하는 것들을 옮기던 손이 이쪽을 향한다.",[{"b": "일하러 왔다고 한다", "s": "다음 전투 시작 시 먹기 +5, 친호도 +10", "fx": [["next", "food", 5], ["fav", "remi", 10]]}, {"b": "나는 퇴비가 아니라고 한다", "s": "이벤트 전투(배식꾼), 승리 시 레미 카드 1장", "fx": [["evFight", "server", [["wsCardOf", "remi"]]]]}]),
@@ -229,7 +227,6 @@ function runFx(list,done,notes=[]){
     case'rename':{return pickFromDeck('이름이 바뀔 카드를 고른다 (효과는 그대로)',c=>{const sc=openScreen('',{dim:true});
       sc.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="ptitle">아이의 이름</div><div class="psub">「${cardName(c.id,c)}」의 새 이름</div><input id="nmIn" maxlength="12" value="${pick(['이름 없는 것','정의된 것','창구의 이름','새로 불린 것'])}" style="font:inherit;font-size:22px;padding:10px;border-radius:8px;border:1px solid #ffffff40;background:#0d0e10;color:var(--bone)"><div class="choices"><button class="btn-main" id="nmOk">이 이름으로</button></div></div>`;
       $('#nmOk').onclick=()=>{const v=($('#nmIn').value||'').trim();if(v)c.nick=v;notes.push(`「${CARDS[c.id].name}」 → 「${c.nick||CARDS[c.id].name}」`);save();next()}},next)}
-    case'patentFree':{return pickFromDeck('특허가 걸리지 않을 카드를 고른다 (이번 장 동안)',c=>{r.flags.patentFree=c.uid;notes.push(`「${CARDS[c.id].name}」 특허 면제`);save();next()},next)}
     case'wsCard':{const id=pick(Object.keys(CARD_PRICE2));addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}
     case'wsGear':{const k=pick(Object.keys(GEAR).filter(x=>GEAR[x].ws2===a));notes.push(`장비 「${GEAR[k].n}」`);return gainGear(k,next)}
     case'rareCard':{const id=pick(S.run.act===2?Object.keys(CARD_PRICE2).filter(x=>CARDS[x].rar==='rare'):Object.keys(CARD_PRICE).filter(x=>CARDS[x]&&CARDS[x].rar==='rare'&&wpnOk(x)));addToDeck(id);notes.push(`「${CARDS[id].name}」`);return next()}

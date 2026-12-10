@@ -113,9 +113,6 @@ Object.assign(ACT,{
   '정정':{k:'debuff',desc:'직전에 쓴 카드를 그대로 따라 씀',fx:async()=>{const C=S.C,id=C.lastCardId;if(!id||!CARDS[id]||!(CARDS[id].d||[]).length){clog('정정: 따라 쓸 카드가 없다','e');return}toast('정정',`「${CARDS[id].name}」을(를) 따라 썼다`);await enemyUseCard(id)}},
   '삭제':{k:'atk',gim:'guard',d:[A(40,60)]},
   '최종 기입':ULT2({d:[A(60,80)],cost:3,ultIf:E=>E.phase===2&&E.hp<=E.maxHp*.5,desc:'페이즈 2 · 체력 50% 이하일 때 · 기계팔로 내려찍고 플레이어 패 2장을 2턴 봉인',fx:()=>{a2SealRandom(2);a2SealRandom(2)}}),
-  /* 약화된 수르트 (레바테인 사건 · 임시 행동) */
-  '레바테인-타격':{k:'atk',d:[A(16,24)],fx:hit=>{if(hit)a2Give('burn',50)},tag:'소각 50'},
-  '점화':{k:'debuff',desc:'소각 80',fx:()=>a2Give('burn',80)},
 });
 const W2=(o)=>({tier:'normal',act2:1,lv:[40,59],...o});
 const E2=(o)=>({tier:'elite',act2:1,lv:[60,80],hp1:2200,ab:49,acc:75,eva:45,apMax:6,...o});
@@ -173,7 +170,6 @@ Object.assign(ENEMY,{
       ['기입','카드를 3장 쓸 때마다 자물쇠로 묶인 카드 하나에 도장을 찍음. 도장이 찍힌 카드는 이 전투가 끝날 때까지 쓸 수 없음'],
       ['마감','체력이 1 이하가 되면 그 자리에서 턴이 끝나고, 다음 턴에 체력을 전부 회복함 (1회) — 소각·출혈로 체력 1이 되어도 넘어감'],
       ['기계팔','페이즈 2에서 체력이 50% 이하가 되면 궁극기 「최종 기입」']]},
-  surtW:{name:'약화된 수르트',sub:'레바테인 사건',tier:'boss',lv:130,hp1:300,atkFix:100,acc:70,eva:50,apMax:10,order:['레바테인-타격','점화','레바테인-타격'],art:'surt'},
 });
 const A2_NORMAL=['mech','porter','server','appr','demo','poor','weaver','interp','keeper'];
 const SHOP_STAFF={stein:'mech',kriv:'porter',remi:'server',krim:'appr',ash:'weaver'};

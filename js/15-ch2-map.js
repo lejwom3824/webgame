@@ -12,47 +12,10 @@ function skipToA2(){let r=S.run;if(r&&r.act===2&&r.m2){closeModal();return toast
   if(!r||!r.deck){S.run=newRun(rollHero('easy'));r=S.run}
   r.tut=false;r.tutStep=999;r.pal=null;r.flags.sOpen=1;r.flags.sNord=1;r.flags.riftDone=r.flags.riftDone||'left';r.flags.sRift=1;r.at=null;save();
   toast('2장','2장으로 건너뛴다');transition(a2Begin)}
-function a2Begin(){const r=S.run;r.at={kind:'fall'};save();showFall()}
-function showFall(){
-  const r=S.run;S.screen='fall';renderTop();hideCombatUI();
-  const sc=openScreen('',{full:true});sc.innerHTML=`<div class="fallcut" id="fallcut"><div class="fstreaks">${[...Array(36)].map(()=>`<i style="left:${ri(0,100)}%;animation-delay:${(rnd()*1.6).toFixed(2)}s;animation-duration:${(.5+rnd()*.7).toFixed(2)}s"></i>`).join('')}</div>
-    <div class="fbody"><div class="psub">세계수 아래로</div><div class="ptitle">2장 · 니다벨리르</div></div></div>`;
-  S.bg='black';
-  const go=()=>{if(S.screen!=='fall')return;
-    /* 지역 이동 로딩 — 레바테인 사건 1% */
-    landDome()};
-  setTimeout(go,REDUCED?200:2600);sc.onclick=()=>{sc.onclick=null;go()};
-}
-function landDome(){const r=S.run;
-  if(!r.flags.landed){r.flags.landed=true;const l=Math.round(r.hp*.4);r.hp=Math.max(1,r.hp-l);r.flags.fallLoss=l}
-  r.act=2;r.floor=0;r.next=null;r.flags.actF={};r.at={kind:'land'};save();showLand()}
-function showLand(){const r=S.run;S.screen='event';renderTop();viewFor('map');
-  eventPanel('철제 돔','2장 · 니다벨리르',`철제 돔의 허술한 부분에 떨어졌다. 현재 체력의 40%가 깎였다 (−${r.flags.fallLoss||0}).`,[
-    {b:'미드가르드로 돌아가려 세계수를 타고 올라간다',s:`d99 판정 · 무조건 실패 — 낙하, 현재 체력의 20% 소모, 무작위 방향으로 튕겨 나감`,f:()=>d99('up')},
-    {b:'이 돔 밑으로 내려갈 방법을 찾는다',s:`d99 판정 · 무조건 실패 — 접지름, 현재 체력의 5% 소모`,f:()=>d99('down')}])}
-function d99(way){const r=S.run,roll=ri(1,99),ok=false;
-  const sc=openScreen('',{dim:true});
-  sc.innerHTML=`<div class="panel evpanel" style="width:min(640px,100%);align-items:center;text-align:center"><div><div class="psub">${way==='up'?'위로 올라간다':'아래로 내려간다'}</div><div class="ptitle">d99</div></div>
-    <div class="d99" id="d99">—</div><div class="lines" style="min-width:min(420px,100%)"><div><span>목표</span><b>무조건 실패</b></div></div>
-    <div class="dres" id="dres" hidden></div><button class="btn-main" id="dGo" hidden>계속</button></div>`;
-  const fin=()=>{const el=$('#d99');if(!el)return;el.textContent=roll;el.className='d99 '+(ok?'ok':'ng');sfx(ok?'block':'hurt',.6);
-    let txt;if(ok)txt='성공';else if(way==='up'){const l=Math.round(r.hp*.2);r.hp=Math.max(1,r.hp-l);txt=`낙하 — 체력 -${l}. 눈앞이 깜깜해진 뒤 무작위 방향으로 튕겨 나갔다.`}else{const l=Math.max(1,Math.round(r.hp*.05));r.hp=Math.max(1,r.hp-l);txt=`접지름 — 체력 -${l}`}
-    save();const dr=$('#dres');dr.hidden=false;dr.className='dres '+(ok?'ok':'ng');dr.innerHTML=`<b>${ok?'성공':'실패'}</b><span>${txt}</span>`;
-    const g=$('#dGo');g.hidden=false;g.onclick=()=>{if(!ok&&way==='up')startDir(pick(DIR_ORDER));else showDirPick()}};
-  if(REDUCED)return fin();let n=0;const tick=()=>{const el=$('#d99');if(!el)return;if(n++>=14)return fin();el.textContent=ri(1,99);setTimeout(tick,45+n*6)};tick();}
-/* 어디 방향으로 내려갈까? — 검은 화면, 사분면 끝 지점의 반짝이는 선택지, 중앙은 막혀 있음 */
-/* 방향 고르기 — 어느 쪽이 어느 공방인지는 내려가 봐야 앎 (전부 ???) */
-function showDirPick(sel){const r=S.run;r.at={kind:'dir'};save();S.screen='event';renderTop();S.bg='black';
-  const pos={N:[80,20],E:[80,80],S:[20,80],W:[20,20]};
-  const sc=openScreen('',{full:true});
-  sc.innerHTML=`<div class="dirpick"><div class="dtitle">어디 방향으로 내려갈까?</div>
-    ${COMPASS.map(k=>`<button class="dspark${sel===k?' on':''}" data-d="${k}" style="left:${pos[k][0]}%;top:${pos[k][1]}%" aria-label="???"><i></i><b>???</b></button>`).join('')}
-    <div class="dcenter">막혀 있는 곳</div>
-    ${sel?`<div class="dinfo"><b>???</b><span>무엇이 있는지 알 수 없다. 내려가 봐야 안다.</span><div class="choices" style="flex-direction:row;justify-content:center"><button class="btn-main" id="dGo">이쪽으로 내려간다</button><button class="plate-btn" id="dNo">다시 고른다</button></div></div>`:''}</div>`;
-  sc.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>showDirPick(b.dataset.d));
-  if(sel){$('#dGo').onclick=()=>startDir(sel);$('#dNo').onclick=()=>showDirPick()}}
+/* 2장 시작 — 낙하 · 철제 돔 · d99 · 방향 고르기 · 멜헬름 장면은 삭제 (소유자 결정 12월 10일, 2장 스토리는 새로 씀) */
+function a2Begin(){const r=S.run;r.flags=r.flags||{};r.flags.landed=true;r.flags.sA2=1;r.act=2;r.floor=0;r.next=null;r.flags.actF=r.flags.actF||{};r.at=null;save();startDir(pick(DIR_ORDER))}
 function startDir(cp){const r=S.run;if(SET.minVis==null&&r.mode==='human')return askMinVis(()=>startDir(cp));r.m2=genMap2(cp);r.dir=r.m2.pos[cp];r.hostile=false;r.contract=null;r.quiet=0;r.at=null;save();
-  toast('2장 · 니다벨리르','어딘가의 구역에서 시작');if(r.mode==='human'&&!r.flags.sA2){r.flags.sA2=1;r.flags.a2New=1;r.at={kind:'shop2',node:r.m2.cur,intro:1};save();return showScene(sceneA2(r.dir),()=>transition(resumeAt),{sky:true})}transition(()=>showMap())}
+  toast('2장 · 니다벨리르','어딘가의 구역에서 시작');transition(()=>showMap())}
 /* ================= 2장 지도 (V2.45) — 도넛 고리 · 공방 건물 층 던전 · 중앙정부 · 심층 =================
    기준: 「콘텐츠 기획서」 2장 지도 · 「카드구상」 맵구상 · 소유자 결정 (2026-12-10)
    바깥 고리: 도넛을 4조각으로 나눔, 이웃 순서 레미 → 크리뷔스 → 스타인러 → 아쉬부티 고정, 판마다 고리 전체가 돎, 방위는 표시하지 않음
@@ -312,16 +275,15 @@ function enterNode2(id){
   if(L===M&&patrolStep(n))return;
   m2Arrive(id,first)}
 function m2Arrive(id,first){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[id],lay=M.layer==='ring'?null:M.layer;
-  if(L===M&&A2_STORY){if(n.kind==='ws'&&n.reg==='S'&&r.mode==='human'){save();return gokStall()}}
   const t=m3Type(n,L);let at=null;
   if(L===M.B){
     if(t==='combat')at={kind:'combat',enemies:bGroup(L.reg),node:id,layer:'bldg',bfight:L.reg};
     else if(t==='elite'||t==='deep')at={kind:'combat',enemies:bElite(L.reg,t==='deep'),node:id,layer:'bldg',bfight:L.reg,bdeep:t==='deep'?regWS(L.reg):null};
-    else if(t==='event'&&A2_STORY){const ev=pickEvent(L.reg);if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:'bldg'}}}}
+    else if(t==='event'){n.cleared=true}}
   else if(L===M.D){
     if(t==='combat')at={kind:'combat',enemies:[...Array(ri(1,3))].map(()=>makeEnemy(pick(DEEP_FOE))),node:id,layer:'deep'};
     else if(t==='elite')at={kind:'combat',enemies:[makeEnemy(pick(ELITE_REG.C))],node:id,layer:'deep'};
-    else if(t==='event'&&A2_STORY){const ev=pickEvent('C');if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:'deep'}}}
+    else if(t==='event'){n.cleared=true}
     else if(t==='power')return showPower();
     else if(t==='rush'){r.at={kind:'rush',i:0};save();return transition(resumeAt)}}
   else{
@@ -330,10 +292,7 @@ function m2Arrive(id,first){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[id],lay=M.lay
     else if(t==='shop'||t==='event'){
       if(first&&L===M)r.quiet=(r.quiet||0)+1;
       if(t==='shop'){if(n.inn==null)n.inn=L===M&&rnd()<.25}
-      else if(!A2_STORY){n.cleared=true}
-      else if(r.mode==='human'&&r.flags.a2New&&!r.flags.a2Ev1){r.flags.a2Ev1=1;timeAdd(T2.event);at={kind:'a2first',node:id}}
-      else if(r.mode==='human'&&r.flags.pendRain){r.flags.pendRain=0;timeAdd(T2.event);at={kind:'a2rain',node:id}}
-      else{const ev=pickEvent(L===M?n.reg:'C');if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:lay}}}}}
+      else{n.cleared=true}}}/* 2장 사건은 스토리와 함께 새로 씀 */
   r.at=at;save();if(!at)return showMap();transition(resumeAt);
 }
 /* 전력 생산실 — 마지막 기입관 앞 확정 사건 (「카드구상」 사건구상) · 갱신도는 아직 게임에 없어서 뽑아들기는 잠겨 있음 */
@@ -346,10 +305,5 @@ const PATROL_CH=[0,.06,.12,.2];
 function patrolStep(n){const r=S.run,s=t2Stage();if(!s||n.kind!=='room'||rnd()>=PATROL_CH[s])return false;
   toast('순찰','중앙정부 순찰과 마주쳤다');r.at={kind:'combat',enemies:s>=3?[makeEnemy(pick(ELITE_REG.C))]:[...Array(ri(1,2))].map(()=>makeEnemy('demo')),node:null,patrol:true};save();transition(resumeAt);return true}
 
-/* 아쉬부티 공방 바로 옆 가판대 — 곡해파 예술가 (동료 아님, 대화할 수 있는 NPC, 이름 미정) */
-const GOK_TALK=['오늘의 작품은 『붉은 망토의 등』. 천둥신이 등을 보이고 달아나는 그림이지. 다들 화를 내더군.','『자비라는 이름의 망치』. 그 망치가 연민이 아니라 질투였다면? 아, 그냥 해석이야.','『빛에게 먹힌 빛』. 빛의 신은 살해당한 게 아니라 자기 빛에 삼켜진 거라네.','『겁 많은 왕』. 주신은 지혜로웠던 게 아니라, 세상이 무서웠던 거지.','방직파도 보존파도 날 싫어하지. 그런데 매일 이 앞을 지나가면서 꼭 한 번씩은 보고 가더군.','고장 난 시계도 하루에 두 번은 맞는다네. 나는 그 두 번을 위해 하루 종일 틀리는 거고.'];
-function gokStall(){const r=S.run,F=r.flags,G='곡해파 예술가',i=(F.gokTalk||0)%GOK_TALK.length;S.screen='event';renderTop();
-  showScene([F.gokTalk?'아쉬부티 공방 바로 옆 가판대. 오늘도 그가 있다.':'아쉬부티 공방 바로 옆 가판대에, 누구도 감히 입에 올리지 못할 그림들이 걸려 있다. 지나가는 사람들이 얼굴을 찌푸리면서도 걸음을 늦춘다.',
-    {c:[{b:'가판대의 작품을 본다',f:()=>{F.gokTalk=(F.gokTalk||0)+1},then:[[G,GOK_TALK[i]]]},{b:'지나간다'}]}],sceneDone)}
 /* 지역 필드(냉기 · 예술 · 열기)는 삭제 — 구역 패시브(js/15-ch2-zone.js)가 대신함 */
 /* 2장 상점 — 공방 상점 (영웅 등급 이하), 진열 카드 5 · 장비 5, 상점 오른쪽 아래 전투 선택지 */

@@ -261,7 +261,7 @@ function a2CombatStart(C){
     if(r.next.art){C.artOn=true;artAdd(r.next.art)}if(r.next.food)foodGain(null,r.next.food,true)}
   if(gs('lunch')){for(let i=0;i<2;i++)C.hand.push({uid:UID++,id:'hardtack',temp:true});clog('도시락 통: 패에 레미 공방의 건빵 2장')}
   if(gs('beltNeg')){for(const E of liveFoes())for(let i=0;i<gs('beltNeg');i++){const[k,nm,v]=pick(NEGS);a2Hit(k,v,E);clog(`견습생의 공구띠: ${E.name}에게 ${nm} ${v}`)}}
-  C.patent={};C.patentFree=r.flags.patentFree||null;
+  
 }
 function a2EnergyMod(){const C=S.C;let e=0;if(C.art)e+=C.art;if(masterOn())e+=2;if(C.turn===1&&eq('u_boiler'))e+=2;return e}
 function a2AfterDraw(){const C=S.C;
@@ -365,7 +365,7 @@ function a2CombatEnd(C){const r=S.run;if(!C||C.endDone)return;C.endDone=true;t2C
 }
 /* 카드를 쓴 뒤 (특허·예술적 감각·고증·출혈·풍화) */
 function a2AfterPlay(c,d){const C=S.C;C.lastCardId=c.id;
-  if(liveFoes().some(f=>f.key==='examiner')&&C.patentFree!==c.uid){C.patent[c.id]=(C.patent[c.id]||0)+1;if(C.patent[c.id]===2){toast('특허',`「${d.name}」에 특허가 걸렸다 — 이후 사용할 때마다 10000실링`);clog(`특허: 「${d.name}」`,'e')}}
+  
   artTrack(c.id);
   const k=cardKind(d);if(k){C.kindUse=C.kindUse||{};C.kindUse[k]=(C.kindUse[k]||0)+1}
   weathPlay();bleedPlayer();

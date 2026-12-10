@@ -147,7 +147,7 @@ function gainGear(k,done){
   m.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const old=wearAt(r,k,e.s,+b.dataset.sell);if(old)r.gold+=sellPrice(old);toast('장비',`「${GEAR[old].n}」 판매 +${sellPrice(old)}실링 · 「${e.n}」 착용`);fin()});
   m.querySelector('[data-keep]').onclick=()=>{r.bag.push(k);toast('장비',`「${e.n}」 보관`);fin()};
 }
-function eq(k){const r=S.run;return!!(r&&r.equip&&r.equip.includes(k))||!!(S.C&&!S.C.over&&S.C.tempEq===k&&S.screen==='combat')}
+function eq(k){const r=S.run;return!!(r&&r.equip&&r.equip.includes(k))}
 /* 공통 키워드 (웹게임 문서: 기본 규칙 · 공통 키워드) — 카드 이름으로 묶임 */
 const KW={
   uniq:{n:'유일',t:'같은 유일 카드는 패에 1장만 보유할 수 있음',ids:['u_exec','u_purge']},

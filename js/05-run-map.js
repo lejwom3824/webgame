@@ -5,7 +5,7 @@ const talentBonus=h=>Math.max(0,heroTalentLeft(h));
 function newRun(hero){
   const tb=talentBonus(hero),base1=hero.base1*hpMulOf(hero.traits)*(1+.05*tb),hp=hpAt(base1,1);
   const run={mode:'human',act:1,fate:hero.fate||'pick',diff:hero.diff||'easy',lvl:1,exp:0,base1,hp,maxHp:hp,atk:hero.atk+tb,def:hero.def+tb,talentBonus:tb,acc:hero.acc,eva:hero.eva,traits:hero.traits.slice(),talent:hero.talent,
-    gold:TUNE.startGold,deck:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],dome:0,kills:0,turns:0,at:null,tut:false,tutStep:0,weapon:'n_dagger',ults:[]};
+    gold:TUNE.startGold,deck:[],map:null,pos:null,floor:0,flags:{kicked:false,events:[]},equip:[],kills:0,turns:0,at:null,tut:false,tutStep:0,weapon:'n_dagger',ults:[]};
   for(const[id,n]of(hero.deck||START_DECK))for(let i=0;i<n;i++)if(CARDS[id])run.deck.push({uid:UID++,id});
   ensureGear(run);run.map=newMap(run);
   return run;
@@ -122,7 +122,6 @@ function genOpts(r,row){
 }
 function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.map=m;m.opts=genOpts(r,1);return m}
 function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(S.screen==='map')sitTry('1-1')},800);
-  if(S.run&&storyMap())return;
   S.screen='map';viewFor('map');hideCombatUI();closeModal();if(S.run.at)S.run.at=null;heavySync(S.run);renderTop();save();setTimeout(tutShow,0);
   const r=S.run,M=r.map;if(!M.opts||(!M.opts.length&&M.row<BOSS_ROW))M.opts=genOpts(r,M.row+1);
   const VW=640,rowH=86,top=130,VH=top+ROWS*rowH+20;
@@ -175,26 +174,6 @@ function enterNode(i){
   r.at=at;if(at.kind==='shop')genShop();
   save();transition(resumeAt);
 }
-/* 곡해파 첫 만남 (V28) — 전투에 들어가기 전 그림과 선택지만. 반응은 각 50% */
-const GOK_FIRST={q:'신화 원전은 잔혹한가? 신성한가? 어떤 게 정론인가?',
-  c:[{b:'잔혹하다',no:'아닌데? 난 그렇게 생각 안 하는데?',yes:'그렇군, 참고하겠다.'},
-     {b:'신성하다',no:'아닌데? 난 그렇게 생각 안 하는데?',yes:'그렇군, 참고하겠다.'},
-     {b:'신화엔 정론이란 없다',no:'아닌데? 정론이 있어야 추론이 가능한데?',yes:'자네, 곡해파에 들어오지 않겠나?',offer:true}]};
-function gokFirst(at){const r=S.run;r.flags.gokMet=true;at.gokDone=true;save();
-  const E=at.enemies.find(f=>f.key==='interp'),m=$('#modal');m.hidden=false;S.modalLock=true;
-  const shell=(body)=>`<div class="panel viewask gokask"><div class="gokfig">${a2SVG('w_ash')}</div><div class="ptitle">${E.name}</div>${body}</div>`;
-  const pass=()=>{closeModal();at.enemies=at.enemies.filter(f=>f!==E);
-    if(at.enemies.length){save();return startCombat(JSON.parse(JSON.stringify(at.enemies)))}
-    if(r.act===2){const n=m3NodeOf(at);if(n)n.cleared=true}
-    r.at=null;save();showMap()};
-  const fight=()=>{closeModal();save();startCombat(JSON.parse(JSON.stringify(at.enemies)))};
-  m.innerHTML=shell(`<p class="vq">「${GOK_FIRST.q}」</p><div class="vopts">${GOK_FIRST.c.map((o,i)=>`<button class="plate-btn vopt" data-gok="${i}">${o.b}</button>`).join('')}</div>`);
-  m.querySelectorAll('[data-gok]').forEach(b=>b.onclick=()=>{const o=GOK_FIRST.c[+b.dataset.gok],ok=rnd()<.5;
-    if(!ok){m.innerHTML=shell(`<p class="vq">「${o.no}」</p><div class="vopts"><button class="plate-btn vopt" data-go="1">전투한다</button></div>`);m.querySelector('[data-go]').onclick=fight;return}
-    if(!o.offer){m.innerHTML=shell(`<p class="vq">「${o.yes}」</p><div class="vopts"><button class="plate-btn vopt" data-go="1">지나간다</button></div>`);m.querySelector('[data-go]').onclick=pass;return}
-    /* 입단 제의 — 수락 · 거절의 효과는 정해지면 넣음 (지금은 둘 다 전투 없이 지나감) */
-    m.innerHTML=shell(`<p class="vq">「${o.yes}」</p><div class="vopts"><button class="plate-btn vopt" data-join="1">수락한다</button><button class="plate-btn vopt" data-join="0">거절한다</button></div>`);
-    m.querySelectorAll('[data-join]').forEach(x=>x.onclick=()=>{if(x.dataset.join==='1'){r.flags.gokJoin=true;toast('곡해파','곡해파에 입단했다')}else toast('곡해파','입단을 거절했다');pass()})})}
 /* V2.45: 2장 열림 — 예전에 1장 끝 화면(a1end)에 멈춘 저장은 세계수 아래로 이어짐 */
 const A2_KINDS=['fall','land','dir','a2first','a2rain','shop2','contract','inn','a1end'];
 function showA1End(){const r=S.run;if(r){r.at={kind:'a1end'};save()}S.screen='a1end';try{hideCombatUI()}catch(e){}renderTop();
@@ -214,19 +193,15 @@ function showStagePick(){const r=S.run,M=r.map;S.screen='a1end';
     M.path=M.path.slice(0,n-1);M.row=n-1;r.floor=n-1;M.shops=M.path.filter(p=>p.t==='shop').length;M.bossDone=false;M.opts=genOpts(r,n);
     delete r.mapUndo;r.shop=null;r.at=null;save();toast('막 골라 이어하기',`${n}막부터 다시 오른다`);transition(showMap)})}
 function resumeAt(){
-  const r=S.run,at=r.at;if(at&&at.kind==='a1end')return r.act===2?showMap():showFall();if(!at)return showMap();
-  if(at.kind==='combat'&&A2_STORY&&!at.gokDone&&!(r.flags&&r.flags.gokMet)&&(at.enemies||[]).some(f=>f.key==='interp'))return gokFirst(at);
+  const r=S.run,at=r.at;if(at&&at.kind==='a1end')return r.act===2?showMap():a2Begin();if(!at)return showMap();
   if(at.kind==='combat')return startCombat(JSON.parse(JSON.stringify(at.enemies||at.enemy)));
   if(at.kind==='shopAsk')return eventPanel('상점','','길가에 상점이 열려 있다.',[{b:'상점에 입장한다',s:'물건을 둘러본다',f:()=>{r.at={kind:'shop'};r.shop=null;genShop();save();transition(resumeAt)}},{b:'지나간다',s:'들르지 않고 다음 막으로',f:()=>{r.at=null;save();showMap()}}]);
   if(at.kind==='inn')return showInn();
-  if(at.kind==='a2first')return showA2First();
-  if(at.kind==='a2rain')return showA2Rain();
-  if(at.kind==='fall')return showFall();
-  if(at.kind==='land')return showLand();
-  if(at.kind==='dir')return showDirPick();
+  if(['a2first','a2rain'].includes(at.kind)){r.at=null;save();return showMap()}
+  if(['fall','land','dir'].includes(at.kind))return r.act===2&&r.m2?(r.at=null,save(),showMap()):a2Begin();
   if(at.kind==='shop2')return showShop2();
   if(at.kind==='contract')return showContract();
-  if(at.kind==='mjol'||at.kind==='laev'){r.at=null;save();return showMap()}
+  if(at.kind==='mjol'||at.kind==='laev'){r.at=null;save();return showMap()}/* 예전 저장 — 삭제된 사건 */
   if(at.kind==='rush')return startRush();
   if(at.kind==='rest')return showRest();
   if(at.kind==='shop')return r.act===2?showShop2():showShop();

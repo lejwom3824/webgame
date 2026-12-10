@@ -39,10 +39,10 @@ const A2_GUIDE={
 const A2G_KEY='ash-midgard-a2guide-v1';
 function a2GuideSeen(){try{return JSON.parse(localStorage.getItem(A2G_KEY)||'{}')}catch(e){return{}}}
 function a2Guide(k,then){const g=A2_GUIDE[k];if(!g)return;const seen=a2GuideSeen();if(seen[k]&&tutDone())return then&&a2Guide(then);seen[k]=1;try{localStorage.setItem(A2G_KEY,JSON.stringify(seen))}catch(e){}
-  setTimeout(()=>{const m=$('#modal');if(!m.hidden)return;m.hidden=false;let i=0;const draw=()=>{m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div><div class="psub">${S.run&&S.run.pal&&S.run.pal.k==='girl'?'리테':'니다벨리르 안내'} · ${i+1} / ${g[1].length}</div><div class="ptitle">${g[0]}</div></div><button class="btn-ghost" id="gSkip">건너뛰기</button></div>
+  setTimeout(()=>{const m=$('#modal');if(!m.hidden)return;m.hidden=false;let i=0;const draw=()=>{m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div><div class="psub">니다벨리르 안내 · ${i+1} / ${g[1].length}</div><div class="ptitle">${g[0]}</div></div><button class="btn-ghost" id="gSkip">건너뛰기</button></div>
     <div class="ptext">${g[1][i]}</div><div class="choices"><button class="btn-main" id="gNext">${i<g[1].length-1?'다음':'알겠다'}</button></div></div>`;
     const end=()=>{closeModal();if(then)a2Guide(then)};$('#gSkip').onclick=end;$('#gNext').onclick=()=>{if(i<g[1].length-1){i++;draw()}else end()}};draw()},REDUCED?50:450)}
-function a2GuideRegion(reg){const r=S.run;if(!reg||reg==='C')return;r.flags.reg=r.flags.reg||{};if(!r.flags.reg[reg]){r.flags.reg[reg]=1;{r.flags.melReg=r.flags.melReg||{};r.flags.melReg[reg]=r.flags.melReg[reg]||1}}if(r.floor>=10&&r.mode==='human'&&!r.flags['zn'+reg]){r.flags['zn'+reg]=1;r.pendZone=reg}}
+function a2GuideRegion(reg){const r=S.run;if(!reg||reg==='C')return;r.flags.reg=r.flags.reg||{};if(!r.flags.reg[reg]){r.flags.reg[reg]=1;}if(r.floor>=10&&r.mode==='human'&&!r.flags['zn'+reg]){r.flags['zn'+reg]=1;r.pendZone=reg}}
 /* ================= 이야기 장면 · 동료 · 상태이상 설명 (V37) ================= */
 /* 장면: '글' | ['이름','대사'] | {c:[{b:'선택지',f:함수,then:[이어지는 장면]}]} */
 /* V2.28.47.11 대화 장면 — 비주얼 노벨식 (허리 위 인물, 이름표, 아래 대사창). 그림은 PORTRAIT에 이름으로 넣는다: {img, face:{x,y,w}, ar} — x·y·w는 그림 가로 기준 비율, ar은 세로/가로 */
@@ -79,42 +79,6 @@ ENEMY.nordJudge={name:'노르드교 이행자',sub:'노르드교',tier:'elite',l
   deck:{'행동-약점 찢기':3,'행동-표식 강제 부여':2,'행동-파쇄':2,'행동-처형 집행':1},
   passives:[['표식','노르드교 공통 패시브 — 한 턴에 대상을 공격으로 맞히면 다음 턴에 표식Ⅰ, 표식이 붙은 턴에 다시 맞히면 약점 노출, 그다음 턴에 표식 단계가 오름, 최대 Ⅴ, 표식이 붙은 턴에 한 번도 맞히지 못하면 소멸, 단계 1당 표식을 건 쪽에게 받는 데미지 +10%'],['도망 불가','이 전투에서는 도망칠 수 없음']]};
 const ZONE_TXT={N:'이전에 느껴본 적 없는 종류의 추위가 살결을 얼린다. 이번 거대 공방은 멈춤의 공방인 것 같다.',E:'매캐한 연기와 습한 분위기, 익숙한 분위기가 나를 반긴다. 이번 공방은 압력의 공방인 것 같다.',W:'역겨우면서도 달콤한 냄새가 코를 강타한다. 이번 공방은 배부름의 공방인 것 같다.',S:'이해할 수 없는 알 수 없는 무언가들이 나를 환영한다. 이번 공방은 교육과 예술의 공방인 것 같다.'};
-const DIR_VIRTUE={N:'본능',E:'욕구',S:'갈망',W:'허기'};
-const MEL_REGION={N:'여기 춥지? 사람들도 딱 날씨만큼 차가워. 말 걸 땐 손부터 녹이고 혀.',E:'여긴 전부 손으로 만드는 동네여. 증기 조심혀, 데면 손가락부터 세어 봐야 혀.',S:'작품 보면 그냥 \'오...\' 하고 지나가. 뭐냐고 물었다간 해설만 반나절 듣는 거여.',W:'밥은 맛있어. 뭘로 만들었는지만 묻지 마. 그럼 다들 친절혀.'};
-const josaUl=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c%28?'을':'를')};
-/* 2장 진입 — 하늘을 보고(하늘 배경) 페이드 아웃, 멜헬름과 대화, 선택 없이 손에 이끌려 상점으로 */
-function sceneA2(dir){const M='멜헬름';
-  return['뚫린 공간에 몸을 던졌다.','그곳에서 나는 내가 바라던 하늘을 보았다. 모든 게 밝고, 환하며, 푸르렀다.',{ty:'typing',t:'나는 한동안 멍하니 그 광경을 바라보았다.'},{fx:'fade'},
-   [M,'허허, 또 하나 떨어졌구먼. 주기적으로 내려오는 그 자살 집단 생존자여?'],[M,'여긴 니다벨리르여. 꿈이랑 기술의 동네지. 공방 다섯 개가 동서남북이랑 가운데에 하나씩 있고.'],'나는 위를 가리켰다.',[M,'저거? 하늘이여.'],
-   {c:[{b:'하늘이 무엇입니까?'}]},[M,'하늘이니까 하늘이지 뭐. 그렇게 정해진 거여. 이미 정해진 거에 꼭 뜻이 있어야 하나?'],'그렇다면, 왜 나는 당연한 걸 갈망한 것인가.','그렇다면, 그 꿈은 이곳에 오라고 나를 불렀던 것인가.','고개를 내리지 못하고 멍하니 하늘을 바라보는 나를, 상점 주인이 훑는다. 꾀죄죄한 몰골, 이가 나간 칼날, 해진 옷.',
-   [M,'나는 멜헬름이여. 행색 보아하니 주머니가 텅 비었구먼.'],
-   {auto:2200,t:'멜헬름이 대답도 듣지 않고 내 손목을 덥석 잡는다.'},{auto:2000,who:M,t:'일단 들어와. 밖에서 하늘만 보다간 목 꺾여.'},{auto:2100,cls:'tug',t:'나는 이끌리는 대로 상점 안으로 들어갔다.'}]}
-/* 첫 상점 — 멜헬름이 털털하게 설명하고 첫 종목을 줌 */
-function sceneMelShop(){const r=S.run,M='멜헬름';
-  const stk=k=>()=>{};/* 주식 삭제 */
-  return[[M,'자, 여기가 내 가게여. 미드가르드보다 값이 좀 셀 거여. 놀라지 말고.'],[M,'여기선 돈 없는 걸 게으르다고들 혀. 나 말고 딴 사람들이.'],[M,'니다벨리르부터는 흔해 빠진 카드는 안 팔아. 희귀랑 영웅 등급만 갖다 놓지.'],
-   [M,'산 카드랑 장비는 바로 손에 안 붙어. 보관함에 들어가니까 정비할 때 꺼내 써.'],[M,'장비는 머리, 몸통, 다리, 오른손, 왼손, 발에 차는 거여.'],
-   [M,'물건이 맘에 안 들면 새로고침 눌러. 그것도 돈이여.'],[M,'돈 버는 법 하나 알려 줄까. 주식이라는 거여. 물질적으로 만들어 낸, 기업에 대한 인정이지.'],[M,'그 인정의 값은 사람들이 얼마나 갖고 있냐에 따라 한 시간마다 바뀌어.'],
-   '전자음과 함께 기송관에서 문서 하나가 내려온다.',[M,'마침 시세표 왔구먼. 첫 종목은 내가 쏘는 거여. 골라 봐.'],{c:['stein','kriv','ash','remi'].map(k=>({b:WS2[k].n,f:stk(k)}))},
-   [M,'아, 그리고 내 가게에서 칼 뽑을 생각은 하지 마. 공방들이 전부 등 돌리고 가게도 문 닫아. 그래도 덤비면 도망은 못 가는 거여.']]}
-/* 2장 첫 사건 막 — 그 전에 아무도 쓰러뜨리지 않았으면 구출(리테 합류), 비는 언제나 */
-function sceneRescue(dir){const v=DIR_VIRTUE[dir]||'갈망',M='멜헬름',G='피투성이 청년',R='리테';
-  const join=()=>{};/* 동료 삭제 */
-  return['이곳에선 들려서는 안 될, 살이 터지는 피육음이 들린다.','상점 주인들이 사람 하나를 둘러싸고 있다.','나는 검을 뽑으려다, 이곳에선 그러면 안 된다고 생각해 다시 집어넣었다.',
-   ['상점 주인','훔쳐볼 눈빛으로 가판대를 쳐다봤다네.'],[G,'그냥... 멋있어서요. 돈이 없어서 못 샀어요.'],['상점 주인','생김새부터 직위, 재화, 목표까지 하급인 부랑아일세. 가판대를 쳐다볼 자격이 없지.'],['상점 주인','자네도 곧 같아질 걸세.'],{c:[{b:'여기가 어딥니까?'}]},['상점 주인',`여긴 ${WS_LAB[dir]||'니다벨리르'} 구역일세. 이곳에선 ${josaUl(v)} 따르는 사람만 존중받아.`],['상점 주인','변화가 멈추면 그 자리에서 벗어날 수 없거든. 현실에 안주한 사람은 더 나아갈 수도, 그 자리를 지킬 수도 없는 하급품이 되지.'],
-   {c:[{b:'죽일 생각이라면 이 검으로 확실히 죽여라',then:['멜헬름이 검을 쥐고 망설인다.',['주인공','이곳에선 그런 모습은 어울리지 않는다고 하지 않았나.'],['주인공','당신도 상점 주인이라는 현실에 만족하고 살면서, 왜 자신에겐 그 인식이 없지?']]},{b:'이곳의 법칙대로 하고 있으니 존중해 달라',then:['상점 주인들이 물러나고, 멜헬름이 다른 주인들을 몰아 해산시킨다.',[M,'자자, 구경 끝났어! 다들 장사들 하러 가!']]}]},
-   '나는 피투성이가 된 청년을 일으켜 세웠다.',{c:[{b:'이름을 묻는다'}]},
-   [R,'리테예요. 저, 살았어요? 와... 은인님이세요! 생명의 은인이에요!'],[R,'저 따라가도 돼요? 주신 걸로 충분해요! 아, 아직 아무것도 안 주셨구나.'],{c:[{b:'고개를 끄덕인다',f:join}]}]}
-function sceneRain(pal){const R='리테',M='멜헬름';
-  return['철제 돔 위쪽에서 묽고 투명한 액체가 떨어진다.','이것은 물이다. 미드가르드에서의 물은 구원에 가까운 생명력이었다.','나는 손을 모으고 입을 벌렸다. 곧 통을 꺼내 물을 받았다.',...(pal?[[R,'은인님, 그거 곧 소리 나요.']]:[]),
-   '지직거리는 소리와 함께, 태엽을 감은 듯한 이질적인 목소리가 들려온다.',['음성','스타인러 공방의 온도 급상승으로, 비 행위를 10분간 지속합니다.'],'이것은 물인데. 떨어진다는 이유만으로 비라는 행위가 되었다.','떨어지든, 올라가든, 엎어지든 물은 물이었다.','나는, 나도 모른 채 나만의 하늘을 뺏겨 버린 건 아닐까.',
-   {c:[{b:'비를 모은 양동이를 샘물이라 하고 판다',then:['사람들은 처음 듣는 샘물이라는 말에 관심을 보였고, 양동이는 금방 동났다.']},{b:'이것을 누가 정했는지 묻는다',then:[pal?[R,'저 목소리요? 가운데 있는 크리밀라에서 나온대요. 왜 그런지는 저도 몰라요.']:[M,'저 소리? 가운데 크리밀라에서 나오는 거여. 왜냐고는 묻지 마. 다들 모르니께.']]}]}]}
-function showA2First(){const r=S.run,at=r.at;if(at.node!=null&&r.m2){const n=r.m2.nodes[at.node];if(n)n.cleared=true}S.screen='event';renderTop();
-  const resc=!r.flags.a2Felled,list=resc?sceneRescue(r.dir):sceneRain(false);if(resc)r.flags.pendRain=1;
-  showScene(list.filter(x=>!(x&&x.fx==='none')),()=>{r.at=null;save();transition(()=>showMap())})}
-function showA2Rain(){const r=S.run,at=r.at;if(at&&at.node!=null&&r.m2){const n=r.m2.nodes[at.node];if(n)n.cleared=true}S.screen='event';renderTop();
-  showScene(sceneRain(false),()=>{r.at=null;save();transition(()=>showMap())})}
-function storyMap(){return false}
 /* 동료(리테 · 공방 동료 · 견습생 동료 · 동료 말풍선)는 삭제 (소유자 결정 12월 10일, 보류안). 말풍선 sayShow/sayHide는 다른 곳에서 씀 */
 let palHide=0;
 /* 말풍선 (V2.28, V2.29.49.13 수정) — 모든 화면 맨 앞, 조작을 막지 않음, 어디든 누르면 사라짐, 안 누르면 몇 초 뒤 사라짐 */

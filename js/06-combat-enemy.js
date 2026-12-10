@@ -250,7 +250,7 @@ async function enemyStrike(die,o={}){
   renderCombat();
   if(r.hp<=0){r.hp=0;await wait(400);gameOver();return loss}
   if(C.recoil>0&&!C.over)fixedDmg(C.recoil,'반동');
-  if(loss>0&&eq('dome')&&!C.over){r.dome=(r.dome||0)+loss;if(r.dome>=30){const n=r.dome;r.dome=0;clog(`열돔 주머니: 저장한 피해 ${n} 방출`);fixedDmg(n,'열돔 주머니')}}
+  
   await wait(260);return loss;
 }
 function chooseIntent(){

@@ -41,7 +41,7 @@ function winCombatGo(res){
   let killEx=0;if(!evb&&r.act===2&&r.mode==='human'){const dir=killed.filter(E=>!E.dotKill);killEx=dir.reduce((s,E)=>s+expFor(E.lv,r.lvl),0)}
   const loot=[];
   const info=C.atInfo||{};let then=null;
-  if(top.key==='bishop')then='fall';else if(top.key==='clerk')then='win2';else if(info.rush!=null)then='rush';else if(info.laev)then='laevWin';else if(info.ev1)then='ev1';
+  if(top.key==='bishop')then='fall';else if(top.key==='clerk')then='win2';else if(info.rush!=null)then='rush';else if(info.ev1)then='ev1';
   if(r.act===2&&info.node!=null&&r.m2){const n=m3NodeOf({node:info.node,layer:info.layer});if(n)n.cleared=true}
   const chase=fled.length?JSON.parse(JSON.stringify(fled)):null;
   setTimeout(()=>{

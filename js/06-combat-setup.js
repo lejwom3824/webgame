@@ -48,11 +48,9 @@ function startCombat(E0){try{ultReset()}catch(e){}
     evaMod:(r.next&&r.next.eva)||0,costMod:(r.next&&r.next.cost)||0,cost1:(r.next&&r.next.cost1)||0};
   if(C.E.tut){C.E.intent=null}
   for(const f of C.foes){if(f.apMax==null){f.apMax=f.boss?10:f.tier==='elite'?6:5}f.ap=f.apMax;f.early=false}
-  C.atInfo={rush:r.at&&r.at.rush!=null?r.at.rush:null,laev:!!(r.at&&r.at.laev),node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight),layer:(r.at&&r.at.layer)||null,bfight:(r.at&&r.at.bfight)||null,bdeep:(r.at&&r.at.bdeep)||null,bws:r.at&&r.at.bfight?regWS(r.at.bfight):null,patrol:!!(r.at&&r.at.patrol)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}C.noWs=C.rush===2&&r.rushWs?r.rushWs:null;
+  C.atInfo={rush:r.at&&r.at.rush!=null?r.at.rush:null,node:r.at?r.at.node:null,evb:r.at&&r.at.evb?r.at.evb:null,ev1:(r.at&&r.at.ev1)||null,shopFight:!!(r.at&&r.at.shopFight),layer:(r.at&&r.at.layer)||null,bfight:(r.at&&r.at.bfight)||null,bdeep:(r.at&&r.at.bdeep)||null,bws:r.at&&r.at.bfight?regWS(r.at.bfight):null,patrol:!!(r.at&&r.at.patrol)};C.rush=C.atInfo.rush;C.noFlee=!!(r.at&&r.at.noFlee);if(C.E&&C.E.riftHp){C.E.maxHp=C.E.hp=C.E.riftHp;C.E.riftHp=0}C.noWs=C.rush===2&&r.rushWs?r.rushWs:null;
   C.eqUsed={};C.wsUse={};
-  if(eqW('km_b')){const pool=EQ_ALL.filter(k=>!EQUIP[k].ws&&!EQUIP[k].held&&!(r.equip||[]).includes(k));if(pool.length)C.tempEq=pick(pool)}
   S.C=C;S.screen='combat';viewFor('combat');
-  if(C.tempEq)clog(`크리밀라 공방: 이번 전투 동안 「${EQUIP[C.tempEq].n}」 효과를 얻음`,'h');
   
   const sc=$('#screen');sc.hidden=true;sc.innerHTML='';sc.style.top='';
   $('#hand').innerHTML='';handEls.clear();
