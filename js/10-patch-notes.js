@@ -171,9 +171,10 @@ function openSettings(){
   const m=$('#modal');m.hidden=false;
   const row=(id,n,sub)=>`<li><button class="srow" id="${id}"><b>${n}${sub?`<small>${sub}</small>`:''}</b>${I_GO}</button></li>`;
   m.innerHTML=`<div class="spanel"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
-    <ul class="slist">${row('sEnv','환경 설정')}${row('sPatch','패치 내역',PATCH[0][0])}${S.setBack?'':row('sSlots','저장 기록',`세계선 ${slotCount()} / ${SLOT_MAX}`)}</ul></div>`;
+    <ul class="slist">${row('sEnv','환경 설정')}${row('sPatch','패치 내역',PATCH[0][0])}${S.setBack?'':row('sSlots','저장 기록',`세계선 ${slotCount()} / ${SLOT_MAX}`)}${row('sDev','개발자 모드','2장 건너뛰기 · 카드 넣기 · 적 고르기')}</ul></div>`;
   $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   $('#sEnv').onclick=openEnvSettings;
+  $('#sDev').onclick=openDevMenu;
   $('#sPatch').onclick=()=>openPatch(openSettings);
   if($('#sSlots'))$('#sSlots').onclick=()=>openSlots('manage',openSettings);
 }
