@@ -242,7 +242,7 @@ function runFx(list,done,notes=[]){
     case'keep':{const r=S.run;r.keep=r.keep||[];if(!r.keep.includes(a))r.keep.push(a);notes.push(`「${(KEEP_ITEM[a]||{n:a}).n}」 획득`);return next()}
     case'cardN':{const id=Object.keys(CARDS).find(x=>CARDS[x].name===a);if(id){addToDeck(id);notes.push(`「${a}」 — 카드 보관함으로`)}return next()}
     case'maxPct':{r.maxHp=Math.max(1,r.maxHp+Math.round(r.maxHp*a/100));r.hp=clamp(r.hp,hpFloor(),r.maxHp);return next()}
-    case'stock':{const st=ensureStock(r);st.p[a]=Math.round(st.p[a]*(1+b/100));notes.push('주가가 올랐다');return next()}
+    case'stock':{return next()}/* 주식 삭제 */
     case'evFight':{const E=makeEnemy(a);r.at={kind:'combat',enemy:E,evb:b||[]};save();if(notes.length)toast('사건',notes.join(' · '));return transition(resumeAt)}
     case'fight':{const E=makeEnemy(a);if(b&&b.noFlee)E.noFlee=true;r.at={kind:'combat',enemy:E};save();if(notes.length)toast('사건',notes.join(' · '));return transition(resumeAt)}
   }

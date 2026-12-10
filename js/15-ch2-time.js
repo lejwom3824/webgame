@@ -33,7 +33,7 @@ function t2Combat(C){if(!C||C.t2Done)return;C.t2Done=true;timeAdd((C.turn||1)*T2
 function openPass(){const r=S.run,m=$('#modal');m.hidden=false;const per=r.maxHp*T2.pass,slow=t2Stage()>=2,amt=(min,sl)=>Math.max(1,Math.round(per*(min/10)*(sl&&slow?.5:1)));
   const opt=(min,lab,sleep)=>{const h=amt(min,sleep);return`<button class="choice" data-min="${min}" data-sl="${sleep?1:0}"><b>${lab}</b><span>${t2Fmt(min)} · 체력 +${h}${sleep&&slow?' · 통제 때문에 잠이 얕다':''}</span></button>`};
   m.innerHTML=`<div class="panel evpanel" style="width:min(640px,100%)"><div class="maphead"><div><div class="psub">${t2Fmt(t2Now())} 경과 · 체력 ${r.hp} / ${r.maxHp}</div><div class="ptitle">시간 보내기</div></div><button class="btn-ghost" id="pClose">돌아가기</button></div>
-    <div class="ptext">자리에 앉아 숨을 돌린다. 시간이 흐르는 동안 우편과 자명종도 함께 흐른다.</div>
+    <div class="ptext">자리에 앉아 숨을 돌린다. 시간이 흐른다.</div>
     <div class="choices">${opt(10,'10분')}${opt(30,'30분')}${opt(60,'1시간')}${opt(480,'잠자기',true)}</div></div>`;
   $('#pClose').onclick=()=>{closeModal();showMap()};
   m.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{const min=+b.dataset.min,sl=b.dataset.sl==='1',h=amt(min,sl);
