@@ -51,7 +51,9 @@ function winCombatGo(res){
     showReward(gold,lines,loot);
   },REDUCED?100:900);
 }
-function rewardCards(){const pool=Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});return shuffle(pool).slice(0,3)}
+/* 장별 카드 (소유자 지시 12월 10일): 1장 미드가르드 카드는 1장에서만, 2장 니다벨리르 공방 카드는 2장에서만 나옴 */
+function rewardCards(){if(S.run&&S.run.act===2)return shuffle(Object.keys(CARD_PRICE2).filter(id=>CARDS[id]&&CARDS[id].rar==='rare')).slice(0,3);
+  const pool=Object.keys(CARDS).filter(id=>{const g=cardGrade(id);return g&&cardPrice(id)!=null&&GRADE_RANK[g]<=GRADE_RANK.rare});return shuffle(pool).slice(0,3)}
 /* 공방 건물 깊은 층 보상 — 그 공방 카드 중 비싼 6장에서 3장 */
 function wsRewardCards(ws,elite){const W=WS2[ws];if(!W)return[];let pool=W.cards.slice();if(elite){pool.sort((a,b)=>(CARD_PRICE2[b]||0)-(CARD_PRICE2[a]||0));pool=pool.slice(0,6)}return shuffle(pool).slice(0,3)}
 function showReward(gold,lines,loot){setTimeout(()=>sitTry('1-3'),700);
