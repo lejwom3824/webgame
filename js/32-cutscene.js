@@ -29,7 +29,9 @@ const SC_CUT={
     {art:'door',who:'성직자',text:'"하아.. 어쩜 이리 대단한 두분 사이에서.. 이단이"',dim:true},
     {art:'door',who:'성직자',text:'"뭐 어찌됐든, 이단은 처형입니다"',dim:true,punch:true,snd:'low'}]},
   win:{lb:true,steps:[{art:'fallen'},
-    {art:'fallen',who:'성직자',text:'"저를 살려놔도.. 이미 낙인이 찍히셧답니다..? 큰일나신거에요 당신..."'},
+    {art:'fallen',who:'성직자',text:'"저를 살려놔도.."'},
+    {art:'fallen',who:'성직자',text:'"이미 낙인이 찍히셧답니다..?"'},
+    {art:'fallen',who:'성직자',text:'"큰일나신거에요 당신..."'},/* 세 번 나눠 한 줄씩 (소유자 12월 11일) */
     {art:'fallen',dim:true,snd:'low'}]},
   fall:{lb:true,steps:[{art:'tower'},{art:'pushed',snd:'low'},{art:'watch'}]},
   /* 아래는 예시안 v5 (소유자 확인 12월 11일) — 전투 앞 컷은 칸을 눌렀을 때, 전투 화면보다 먼저 */
