@@ -314,16 +314,16 @@ function enterNode2(id){
   if(L===M&&patrolStep(n))return;
   m2Arrive(id,first)}
 function m2Arrive(id,first){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[id],lay=M.layer==='ring'?null:M.layer;
-  if(L===M){if(n.kind==='ws'&&n.reg==='S'&&r.mode==='human'){save();return gokStall()}}
+  if(L===M&&A2_STORY){if(n.kind==='ws'&&n.reg==='S'&&r.mode==='human'){save();return gokStall()}}
   const t=m3Type(n,L);let at=null;
   if(L===M.B){
     if(t==='combat')at={kind:'combat',enemies:bGroup(L.reg),node:id,layer:'bldg',bfight:L.reg};
     else if(t==='elite'||t==='deep')at={kind:'combat',enemies:bElite(L.reg,t==='deep'),node:id,layer:'bldg',bfight:L.reg,bdeep:t==='deep'?regWS(L.reg):null};
-    else if(t==='event'){const ev=pickEvent(L.reg);if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:'bldg'}}}}
+    else if(t==='event'&&A2_STORY){const ev=pickEvent(L.reg);if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:'bldg'}}}}
   else if(L===M.D){
     if(t==='combat')at={kind:'combat',enemies:[...Array(ri(1,3))].map(()=>makeEnemy(pick(DEEP_FOE))),node:id,layer:'deep'};
     else if(t==='elite')at={kind:'combat',enemies:[makeEnemy(pick(ELITE_REG.C))],node:id,layer:'deep'};
-    else if(t==='event'){const ev=pickEvent('C');if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:'deep'}}}
+    else if(t==='event'&&A2_STORY){const ev=pickEvent('C');if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:'deep'}}}
     else if(t==='power')return showPower();
     else if(t==='rush'){r.at={kind:'rush',i:0};save();return transition(resumeAt)}}
   else{
@@ -332,6 +332,7 @@ function m2Arrive(id,first){const r=S.run,M=r.m2,L=m3L(),n=L.nodes[id],lay=M.lay
     else if(t==='shop'||t==='event'){
       if(first&&L===M)r.quiet=(r.quiet||0)+1;
       if(t==='shop'){if(n.inn==null)n.inn=L===M&&rnd()<.25}
+      else if(!A2_STORY){n.cleared=true}
       else if(r.mode==='human'&&r.flags.a2New&&!r.flags.a2Ev1){r.flags.a2Ev1=1;timeAdd(T2.event);at={kind:'a2first',node:id}}
       else if(r.mode==='human'&&r.flags.pendRain){r.flags.pendRain=0;timeAdd(T2.event);at={kind:'a2rain',node:id}}
       else{const ev=pickEvent(L===M?n.reg:'C');if(ev){timeAdd(T2.event);at={kind:'event',ev,node:id,layer:lay}}}}}

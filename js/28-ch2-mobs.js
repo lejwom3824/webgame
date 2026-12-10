@@ -42,7 +42,7 @@ function mobInit(E){if(E.mob)return;E.mob={};E.sp=0;
   if(E.key==='keeper'){E.slots=shuffle(['atk','def','sup']);E.lore=E.lore||0}}
 /* 패 = 순서대로 다음 n장 (앞 장부터 낸다) */
 function mobHand(E,n=6){mobInit(E);const out=[];if(n<=0)return out;let sp=E.sp,seq=MOB_SEQ[E.key](E);
-  if(!E.asked&&VIEW_Q[E.key]&&!E.mob.q){out.push('견해 묻기')}
+  if(A2_STORY&&!E.asked&&VIEW_Q[E.key]&&!E.mob.q){out.push('견해 묻기')}
   for(let i=out.length;i<n;i++){if(sp>=seq.length){sp=0;if(E.key==='cadet'){E.cyc=null}seq=MOB_SEQ[E.key](E)}out.push(seq[sp++]);if(seq.length===1&&(E.key==='weaver'||E.key==='keeper'))break}
   return out}
 function mobRehand(E){E.hand=mobHand(E,(E.hand||[]).length)}
