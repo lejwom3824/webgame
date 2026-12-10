@@ -94,7 +94,7 @@ function canPlay(c){
   if(c.id==='e_anat'&&!(C.E&&C.E.apActN>0))return'상대가 행동 포인트 소모로 한 번 이상 행동해야 사용할 수 있습니다';
   if(c.id==='u_purge'&&(C.pPurge||0)<3)return`아직 쓸 수 없다 · ${Math.min(3,C.pPurge||0)}/3`;
   }
-  if(d.canFn){const w=d.canFn(C);if(w)return w}
+  if(d.canFn&&!trF){const w=d.canFn(C);if(w)return w}
   const k=costOf(c);
   if(k.hp!=null){if(r.hp<=k.hp)return'체력이 부족합니다';}
   else if(k.e>C.energy&&!C.flaskArm&&!(r.train&&r.tInf))return'불씨가 부족합니다';

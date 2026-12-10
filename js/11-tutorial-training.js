@@ -190,7 +190,7 @@ const TR_KEY='ash-midgard-train-v1';
 const TR_AP=[9,7,5,3,1,0],TR_ATK=[['none','없음'],['sure','무조건 맞춤'],['miss','못 맞춤']];
 const TR_BOT0={def:false,atk:'none',ap:5,eva:false};
 ACT['봇 타격']={k:'atk',d:[A(20,30)],cost:1};
-ENEMY.trbot={...ENEMY.priest,name:'훈련 봇',sub:'',deck:{'막기':1},passives:[]};
+ENEMY.trbot={...ENEMY.priest,name:'허수아비',sub:'',deck:{'막기':1},passives:[]};
 /* 정예 · 보스 목록 — 적 정의에서 자동으로 모음 */
 const trElites=()=>Object.keys(ENEMY).filter(k=>k!=='trbot'&&(ENEMY[k].tier==='elite'||ENEMY[k].tier==='boss')).map(k=>[k,ENEMY[k].name,ENEMY[k].act2||k==='clerk'?2:1,ENEMY[k].tier]);
 function trState(){if(!S.trS){let o=null;try{o=JSON.parse(localStorage.getItem(TR_KEY)||'null')}catch(e){}S.trS=Object.assign({deck:{},foe:'bot',inf:true,free:true,f:'전체',wpn:'n_dagger'},o||{});const T=S.trS;if(!WEAPON[T.wpn])T.wpn='n_dagger';
@@ -210,28 +210,35 @@ function trBotApply(E,B,live){const dk=[];if(B.def)dk.push('막기','막기','�
   E.trDeck=dk;E.trAtk=B.atk;E.trAp=B.ap;E.eva=B.eva?100:50;E.noAct=!B.ap||!dk.length;
   if(live&&S.C){E.fdeck=null;E.hand=[];E.fdisc=[];E.pendAct=false;foeRefill(E);renderCombat()}}
 function openTrain(){const T=trState(),m=$('#modal');m.hidden=false;m.classList.add('scn','scn-dark');
-  const ids=trIds().filter(id=>cfPass({id},T.f)),n=trN();
+  const ids=trIds().filter(id=>cfPass({id},T.f)),n=trN(),on=v=>v?' on':'';
   const dk=Object.entries(T.deck).filter(([,v])=>v>0);
-  m.innerHTML=`<div class="panel trn" style="width:min(1300px,100%);height:100%"><div class="maphead"><div><div class="ptitle">훈련장</div><div class="psub">모든 카드를 쓸 수 있고 쓰러지지 않는다 · 카드를 누르면 뒤집힌다</div></div><button class="btn-ghost" id="trBack">처음으로</button></div>
-    <div class="trrow"><span class="trlb">상대</span><button class="cfb${T.foe==='bot'?' on':''}" data-trf="bot">훈련 봇</button><span class="hint">쓰러지지 않는다 · 상태는 전투 중에도 바꿀 수 있다</span></div>
-    ${T.foe==='bot'?trBotRow(T.bot):''}
-    ${[1,2].map(a=>`<div class="trrow"><span class="trlb">${a}장 정예</span>${trElites().filter(x=>x[2]===a).map(([k,v,,t])=>`<button class="cfb${T.foe===k?' on':''}" data-trf="${k}">${v}${t==='boss'?' · 보스':''}</button>`).join('')}</div>`).join('')}
-    ${T.foe!=='bot'?'<div class="trrow"><span class="hint">정예와 보스는 실제로 처치할 수 있다 · 처치하면 훈련이 끝난다</span></div>':''}
-    <div class="trrow"><span class="trlb">규칙</span><button class="cfb${T.inf?' on':''}" id="trInf">불씨 무한 · ${T.inf?'켬':'끔'}</button><button class="cfb${T.free?' on':''}" id="trFree">사용 조건 무시 · ${T.free?'켬':'끔'}</button><button class="cfb${T.wpn==='t_spear'?' on':''}" id="trWpn">무기 · ${T.wpn==='t_spear'?'창':T.wpn==='t_hammer'?'망치':'단검'}</button></div>
-    <div class="trrow trdeck"><span class="trlb">덱 ${n}장</span>${dk.length?dk.map(([id,v])=>`<button class="trchip" data-trm="${id}">${CARDS[id].name} ×${v}</button>`).join(''):'<span class="hint">아래 카드의 + 를 눌러 넣는다</span>'}</div>
-    <div class="trrow">${cfBar(T.f)}<button class="cfb" id="trStart8">시작 덱</button><button class="cfb" id="trClear">비우기</button><button class="cfb" id="trFxGo">연출 보기</button><button class="plate-btn trgo" id="trGo">훈련 시작</button></div>
-    <div class="cardgrid trgrid">${ids.map(id=>`<div class="trcell">${staticCard(id,false)}<div class="trctl"><button data-trm="${id}">−</button><b>${T.deck[id]||0}</b><button data-trp="${id}">+</button></div></div>`).join('')}</div></div>`;
-  bindStatic(m);const re=()=>{trSave();const sc=m.querySelector('.trgrid').scrollTop;openTrain();m.querySelector('.trgrid').scrollTop=sc};
+  const foeB=(k,v)=>`<button class="trf${on(T.foe===k)}" data-trf="${k}">${v}</button>`;
+  const foes=foeB('bot','허수아비')+[1,2].map(a=>`<div class="trgrp">${a}장</div>`+trElites().filter(x=>x[2]===a).map(([k,v,,t])=>foeB(k,v+(t==='boss'?' · 보스':''))).join('')).join('');
+  const WP=[['n_dagger','단검'],['t_spear','창'],['t_hammer','망치']];
+  const tg=(id,lb,v)=>`<label class="trtg"><span>${lb}</span><button id="${id}" class="tgl${on(v)}" role="switch" aria-checked="${!!v}"><i></i></button></label>`;
+  m.innerHTML=`<div class="panel trn" style="width:100%;height:100%"><div class="maphead"><div class="trhd"><div class="ptitle">훈련장</div><div class="psub">모든 카드를 쓸 수 있고 쓰러지지 않는다</div></div><button class="btn-ghost" id="trBack">처음으로</button></div>
+   <div class="trbody"><aside class="trside">
+    <div class="trsec">상대</div><div class="trfoes">${foes}</div>
+    <div class="trsec">무기</div><div class="trseg">${WP.map(([k,v])=>`<button class="trf${on(T.wpn===k)}" data-trw="${k}">${v}</button>`).join('')}</div>
+    <div class="trsec">규칙</div>${tg('trInf','불씨 무한',T.inf)}${tg('trFree','사용 조건 무시',T.free)}
+    <div class="trdeckh"><b>덱 ${n}장</b><span><button class="trmini" id="trStart8">시작 덱</button><button class="trmini" id="trClear">비우기</button></span></div>
+    <div class="trdeck">${dk.length?dk.map(([id,v])=>`<div class="trdrow"><span>${CARDS[id].name}</span><em>×${v}</em><button data-trm="${id}" aria-label="빼기">−</button></div>`).join(''):'<div class="hint">오른쪽 카드의 + 를 눌러 넣는다</div>'}</div>
+    <button class="trgo" id="trGo">훈련 시작</button><button class="trfx" id="trFxGo">연출 보기</button>
+   </aside><section class="trmain"><div class="trtop">${cfBar(T.f)}<span class="hint">카드를 누르면 뒤집힌다 · ${ids.length}장</span></div>
+    <div class="trgrid">${ids.map(id=>`<div class="trcell${T.deck[id]?' in':''}">${staticCard(id,false)}<div class="trctl"><button data-trm="${id}">−</button><b>${T.deck[id]||0}</b><button data-trp="${id}">+</button></div></div>`).join('')}</div></section></div></div>`;
+  bindStatic(m);const keep=()=>{const g=m.querySelector('.trgrid'),d=m.querySelector('.trdeck'),f=m.querySelector('.trfoes');return[g&&g.scrollTop,d&&d.scrollTop,f&&f.scrollTop]};
+  const re=()=>{trSave();const k=keep();openTrain();const g=m.querySelector('.trgrid'),d=m.querySelector('.trdeck'),f=m.querySelector('.trfoes');if(g)g.scrollTop=k[0];if(d)d.scrollTop=k[1];if(f)f.scrollTop=k[2]};
   $('#trBack').onclick=()=>{closeModal();showTitle({menu:true})};
-  m.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{T.foe=b.dataset.trf;re()});trBotBind(m,T.bot,re);
-  $('#trInf').onclick=()=>{T.inf=!T.inf;re()};$('#trFree').onclick=()=>{T.free=!T.free;re()};$('#trWpn').onclick=()=>{T.wpn=T.wpn==='n_dagger'?'t_spear':T.wpn==='t_spear'?'t_hammer':'n_dagger';re()};
+  m.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{T.foe=b.dataset.trf;re()});
+  m.querySelectorAll('[data-trw]').forEach(b=>b.onclick=()=>{T.wpn=b.dataset.trw;re()});
+  $('#trInf').onclick=()=>{T.inf=!T.inf;re()};$('#trFree').onclick=()=>{T.free=!T.free;re()};
   m.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{T.f=b.dataset.cf;re()});
   m.querySelectorAll('[data-trp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.trp;T.deck[k]=(T.deck[k]||0)+1;re()});
   m.querySelectorAll('[data-trm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.trm;T.deck[k]=Math.max(0,(T.deck[k]||0)-1);if(!T.deck[k])delete T.deck[k];re()});
   $('#trStart8').onclick=()=>{T.deck={};for(const[k,v]of START_DECK)T.deck[k]=v;re()};$('#trClear').onclick=()=>{T.deck={};re()};
   $('#trFxGo').onclick=()=>{closeModal();trStart('inquisitor',trFxPanel)};
   $('#trGo').onclick=()=>{if(!trN())return toast('훈련장','카드를 한 장 이상 넣어야 한다');closeModal();trStart()}}
-function trFoe(k){if(k==='bot'||k==='dummy'||!ENEMY[k]){const E=makeEnemy('trbot');Object.assign(E,{name:'훈련 봇',sub:'',traits:[],dummy:true,maxHp:5000,hp:5000,block:0});trBotApply(E,trState().bot);return E}const E=makeEnemy(k);E.hp=E.maxHp;return E}
+function trFoe(k){if(k==='bot'||k==='dummy'||!ENEMY[k]){const E=makeEnemy('trbot');Object.assign(E,{name:'허수아비',sub:'',traits:[],dummy:true,maxHp:5000,hp:5000,block:0});trBotApply(E,trState().bot);return E}const E=makeEnemy(k);E.hp=E.maxHp;return E}
 function trStart(fk,then){const T=trState(),r=tbHero();delete r.tutB;r.train=true;r.tInf=T.inf;r.tFree=T.free;r.weapon=T.wpn||'n_dagger';r.deck=[];
   for(const[id,v]of Object.entries(T.deck))if(CARDS[id])for(let i=0;i<v;i++)r.deck.push({uid:UID++,id});
   let hp=r.hp;Object.defineProperty(r,'hp',{enumerable:true,configurable:true,get(){return hp},set(v){if(v<1){v=r.maxHp;setTimeout(()=>{if(S.C&&!S.C.over){fxAt('player','회복','heal');toast('훈련장','쓰러지지 않는다 · 체력 회복')}},0)}hp=v}});

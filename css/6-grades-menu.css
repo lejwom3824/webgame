@@ -170,15 +170,6 @@
 .trfxg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 .trfxg .cfb{padding:12px;font-size:16px}
 /* 훈련장 */
-.trn .trrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
-.trn .trlb{min-width:64px;color:var(--brass-hi);font-size:15px}
-.trn .trdeck{max-height:92px;overflow:auto}
-.trn .trchip{font-size:14px;padding:5px 10px;border-radius:8px;border:1px solid var(--brass);background:#1d2127;color:var(--bone)}
-.trn .trgo{margin-left:auto;font-size:19px;padding:10px 26px;border:2px solid var(--brass);color:var(--brass-hi)}
-.trn .trcell{display:flex;flex-direction:column;align-items:center;gap:6px}
-.trn .trctl{display:flex;align-items:center;gap:10px}
-.trn .trctl button{width:40px;height:34px;border-radius:8px;border:1px solid var(--brass);background:#1d2127;color:var(--brass-hi);font-size:20px}
-.trn .trctl b{min-width:24px;text-align:center;color:var(--bone);font-size:17px}
 #tbov{position:absolute;inset:0;z-index:12;pointer-events:none}
 #tbov svg.tbdim{position:absolute;inset:0;width:100%;height:100%;transition:opacity .25s}
 #tbov svg path{fill:rgba(5,7,10,.66)}
@@ -252,4 +243,36 @@
 /* 훈련장 봇 상태 버튼 (V3.0) */
 #trBotBtn{position:absolute;left:14px;top:146px;z-index:9;padding:8px 16px;border-radius:10px;border:2px solid var(--brass);background:#1d2127e6;color:var(--brass-hi);font-size:17px}
 .port #trBotBtn{top:200px}
-.trn .trrow .trlb+.cfb{margin-left:0}.trn .trrow .cfb+.trlb{margin-left:18px}
+
+/* 훈련장 (12월 10일 단순화) — 왼쪽 설정 칸 + 오른쪽 카드 */
+.trn{display:flex;flex-direction:column;padding:22px 26px!important}
+.trn .trhd{display:flex;align-items:baseline;gap:14px}.trn .trhd .psub{font-size:13px;opacity:.75}
+.trn .trbody{display:grid;grid-template-columns:300px 1fr;gap:18px;flex:1;min-height:0;margin-top:14px}
+.trn .trside{display:flex;flex-direction:column;gap:8px;min-height:0;padding:16px;border:1px solid #2c323a;border-radius:12px;background:#14181d}
+.trn .trsec{font-size:12px;color:#9aa3ad;margin-top:4px}
+.trn .trfoes{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:150px;overflow:auto;padding-right:2px}
+.trn .trgrp{grid-column:1/-1;font-size:11px;color:#7d8690;margin-top:4px}
+.trn .trf{font-size:13px;padding:8px 6px;border-radius:8px;border:1px solid #2c323a;background:#1b2027;color:var(--bone);cursor:pointer;line-height:1.2}
+.trn .trf.on{border-color:var(--brass);background:#2a2418;color:var(--brass-hi)}
+.trn .trseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.trn .trtg{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--bone);padding:2px 0}
+.trn .tgl{width:38px;height:20px;border-radius:10px;border:1px solid #3a414a;background:#262b31;position:relative;cursor:pointer;padding:0}
+.trn .tgl i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#7d8690;transition:left .15s}
+.trn .tgl.on{background:#8a6a3a;border-color:var(--brass)}.trn .tgl.on i{left:20px;background:#f3dfb0}
+.trn .trdeckh{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid #2c323a;color:var(--bone);font-size:15px}
+.trn .trmini{font-size:12px;padding:4px 8px;margin-left:4px;border-radius:6px;border:1px solid #3a414a;background:#1b2027;color:var(--bone);cursor:pointer}
+.trn .trdeck{flex:1;min-height:60px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.trn .trdrow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#1b2027;font-size:13px;color:var(--bone)}
+.trn .trdrow span{flex:1}.trn .trdrow em{font-style:normal;color:#9aa3ad}
+.trn .trdrow button{border:0;background:none;color:#9aa3ad;font-size:16px;cursor:pointer;padding:0 2px}
+.trn .trgo{margin-top:6px;font-size:20px;padding:12px;border-radius:10px;border:2px solid var(--brass);background:#2a2418;color:var(--brass-hi);cursor:pointer;font-family:inherit}
+.trn .trfx{font-size:14px;padding:8px;border-radius:10px;border:1px solid #3a414a;background:none;color:var(--bone);cursor:pointer}
+.trn .trmain{display:flex;flex-direction:column;min-height:0}
+.trn .trtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.trn .trtop .hint{font-size:12px}
+.trn .trgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;align-content:start;padding:2px}
+.trn .trcell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.trn .trcell .scard{font-size:8.2px}
+.trn .trctl{display:flex;align-items:center;gap:8px}
+.trn .trctl button{width:30px;height:26px;border-radius:6px;border:1px solid #3a414a;background:#1b2027;color:var(--bone);font-size:15px;cursor:pointer}
+.trn .trctl b{min-width:20px;text-align:center;color:#7d8690;font-size:14px}.trn .trcell.in .trctl b{color:var(--brass-hi)}
+.trn .trtop .cfilt{margin:0;justify-content:flex-start}.trn .trfoes>.trf:first-child{grid-column:1/-1}
