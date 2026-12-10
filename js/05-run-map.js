@@ -118,6 +118,7 @@ function genOpts(r,row){
     out.push(wpick(w))}
   if((row===BOSS_ROW-1||ELITE_ROWS.includes(row+1))&&!out.includes('rest'))out[ri(0,2)]='rest';
   if(r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&row===ch1SpRow(r)&&spLeft(r)&&!out.includes('event'))out[out.indexOf('battle')>=0?out.indexOf('battle'):ri(0,2)]='event';
+  if(r.mode==='human'&&(!r.act||r.act===1)&&!r.tut&&typeof ch1HomeRow==='function'&&row===ch1HomeRow(r)&&homeLeft(r)&&!out.includes('event'))out[out.indexOf('battle')>=0?out.indexOf('battle'):ri(0,2)]='event';
   return out;
 }
 function newMap(r){const m={v:3,row:0,path:[],opts:[],shops:0,bossDone:false};r.map=m;m.opts=genOpts(r,1);return m}

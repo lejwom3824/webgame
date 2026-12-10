@@ -29,6 +29,17 @@ const EV1={
     stayWin:{L:[['p','2명은 스스로 불에 뛰어 들었고 1명은 감사하다고 한후 도망간다']],end:1},
     fleeWin:{L:[['p','전부 제압했으니깐 인형처럼 앉아 아무것도 하지않는다.'],['i','이게 번제인걸까.']],end:1}}},
 };
+/* 돌아간 고향 (웹게임new 1장 사건, 1~9막 중 무작위 한 막) — "5년"은 소유자 지시로 "2년" (12월 11일) */
+EV1.home={title:'돌아간 고향',scene:'ash',nodes:{
+  start:{L:[['p','오랜만에 고아원에 들렀다. 반가운 얼굴들 대신 새로운 아이들만 보인다. 리바스, 줄리, 마리에는 아마 독립한것 같다. 핀터는 여전히 남아있다. 말을 걸어볼까?']],
+    C:[{b:'말을 걸어본다',go:'talk'},{b:'그냥 지나간다',go:'pass'}]},
+  talk:{L:[['p','핀터는 주교가 되어있었다, 이전 우리를 돌봐주신 주교님은 어떻게 되었냐고 물으니 그는 쓸쓸한 미소를 지었다. 핀터가 잠시 쉬고 가라고 한다 어떻게 할까?']],
+    C:[{b:'잠시 쉰다',go:'rest'},{b:'그냥 지나간다',go:'pass'}]},
+  rest:{L:[['p','앉아서 핀터와 많은 이야기를 나누었다.'],['s','"네가 나간지 2년 만에 많은 일이 있었어"'],['s','"수녀주교님은 음... 은퇴하셨어"'],['s','"그렇구나 너는 주교님 따라서 수녀..? 주교가 된거야?"'],['s','"응 내가 요즘엔 아이들을 관리하고있.. 관리라기보단 보듬고 있지"'],['s','"요즘 피로 때문에 말이 헛 나왔네 미안 편히 쉬다가 편할 때 가 너는 언제나 환영이니깐"'],['p','찜찜하지만 푹 쉰거 같다.'],['y','최대 체력의 35% 회복']],
+    fx(r){r.hp=Math.min(r.maxHp,r.hp+Math.round(r.maxHp*.35))},end:1},
+  pass:{L:[['y','아무 일도 일어나지 않았다']],end:1}}};
+function ch1HomeRow(r){const M=r.map||{};if(M.evHome==null){const sp=ch1SpRow(r),L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&i!==sp&&i>(M.row||0))L.push(i);M.evHome=L.length?pick(L):0}return M.evHome}
+const homeLeft=r=>!(((r.flags&&r.flags.ev1Used)||[]).includes('home'));
 /* 1~11막 사건 칸에서 나오는 사건 (한 판에 한 번씩) · 백색불의 기사는 12~14막 중 한 막에 한 번만 */
 const EV1_POOL=['burnnight','extort'];
 function ch1EvLeft(r){const u=(r.flags&&r.flags.ev1Used)||[];return EV1_POOL.filter(k=>!u.includes(k))}
@@ -38,7 +49,7 @@ function ch1TowerOpts(r,row){const M=r.map||{};if(M.ev12==null)M.ev12=ri(12,14);
 function ch1SpRow(r){const M=r.map||{};if(M.evSp==null){const L=[];for(let i=2;i<=9;i++)if(!ELITE_ROWS.includes(i)&&i>(M.row||0))L.push(i);M.evSp=L.length?pick(L):0}return M.evSp}
 const spLeft=r=>!(((r.flags&&r.flags.ev1Used)||[]).includes('spear'));
 function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];let k=null;
-  if(row===ch1SpRow(r)&&spLeft(r))k='spear';else
+  if(row===ch1SpRow(r)&&spLeft(r))k='spear';else if(row===ch1HomeRow(r)&&homeLeft(r))k='home';else
   if(row>=12&&row<=14)k='whitefire';else{const L=ch1EvLeft(r);if(L.length)k=pick(L)}
   if(!k)return{kind:'combat',enemy:makeEnemy('priest')};
   r.flags.ev1Used.push(k);return{kind:'ev1',ev:k,node:'start',shown:1,hist:[]}}
