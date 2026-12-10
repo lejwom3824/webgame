@@ -141,7 +141,7 @@ const WCARDS={
  as_cling:WN('ash','미완성의 집착',1,'hero',{fac:'pres',d:[D(40,55)],pre(C){C.clingOn=S.run.hp<=S.run.maxHp*.5;if(C.clingOn){C.lore=(C.lore||0)+2;fxAt('player',`고증 ${C.lore}`,'info');clog(`미완성의 집착: 체력 50% 이하 — 고증 +2 (현재 ${C.lore})`)}},defFn:(C,v)=>C.clingOn?v*2:v,text:'방어 40~55\n내 체력 50% 이하면 고증 +2, 방어 2배'}),
  /* 다리 */
  as_soap:WN('ash','물과 기름과 비누',1,'hero',{exhaust:true,text:'이번 턴 서로 다른 공방 카드 3장을 이어 쓰면 세 번째 카드 효과를 한 번 더, 소멸',fx(){const C=S.C;C.soapT=C.turn;C.soapSeq=[];clog('물과 기름과 비누: 이번 턴 서로 다른 공방 카드 3장을 이어 쓴다')}}),
- as_odd:WN('ash','괴짜가 괴짜를',0,'rare',{draw:1,costFn:(C,c)=>new Set(C.hand.filter(x=>x!==c&&CARDS[x.id]&&CARDS[x.id].ws2&&CARDS[x.id].ws2!=='ash').map(x=>CARDS[x.id].ws2)).size>=2?1:0,text:'드로우 1\n패에 다른 공방 카드가 2종 이상이면 코스트 +1'}),
+ as_odd:WN('ash','괴짜가 괴짜를',0,'rare',{draw:1,text:'드로우 1\n패에 다른 공방 카드가 2종 이상이면 불씨 +1',fx(){const C=S.C;if(new Set(C.hand.filter(x=>CARDS[x.id]&&CARDS[x.id].ws2&&CARDS[x.id].ws2!=='ash').map(x=>CARDS[x.id].ws2)).size>=2){C.energy+=1;clog('괴짜가 괴짜를: 다른 공방 카드 2종 · 불씨 +1')}}}),
  /* ── 레미 공방: 먹기 · 포만감 (생존·내구) + 지혈 ── */
  nr_ladle:WC('remi','국자 들기',1,'rare',{d:[A(70,95)],flatFn:C=>(C.food||0)*8,text:'공격 70~95, 먹기 1당 피해 +8'}),
  nr_press:WC('remi','식감 찍어내기',1,'rare',{d:[D(35,50)],text:'방어 35~50, 먹기 +1',fx(){foodGain(null,1,true)}}),
