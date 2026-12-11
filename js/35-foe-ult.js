@@ -14,9 +14,19 @@ const FU_OWN={'꺼지지 않을 맥동':'elder','수만번의 담금질':'master
   '운명 절단':'fate','피사체의왜곡을경험':'warp','보존되어야 한다.':'vigil','아무것도.':'connector','책임 전달':'zoneChief','해체 분석':'observer','재창조':'observer'};
 const fuKey=(E,name)=>FU_OWN[name]||(E&&E.key);
 function fuCol(E,name){const c=FU_C[fuKey(E,name)];return c?{col:c[0],tone:c[1]}:null}
-/* 눈빛 자리 — 그림이 없는 정예는 머리 높이 어림, 왼쪽 눈 · 오른쪽 눈은 8-11-5 (화면에서 보이는 쪽) */
+/* 눈빛 자리 — 2장 정예의 임시 실루엣은 얼굴 조각(.pt-head 첫 path: 폭 44, 눈은 가운데에서 ±9)에서 잡음.
+   1 = 오른쪽 눈, -1 = 왼쪽 눈 (8-11-5). 오른쪽 눈 = 캐릭터의 오른쪽 = 화면 왼쪽 — 06-combat-enemy.js ULT_EYES 와 같은 기준 */
 const FU_EYE={elder:1,masterA:-1,masterB:1,freezer:-1,carrier:1,tuner:-1,fate:-1,warp:1,vigil:-1,connector:-1,zoneChief:1,observer:-1};
-function fuEye(E,name){const sd=FU_EYE[fuKey(E,name)];if(!sd)return null;const o=L[S.orient];return{x:o.ex+sd*o.eh*.04,y:o.efeet-o.eh*.84}}
+function fuEye(E,name){const sd=FU_EYE[fuKey(E,name)];if(!sd)return null;const f=document.querySelector('#eart .pt-head path'),o=L[S.orient];
+  if(!f)return{x:o.ex-sd*o.eh*.035,y:o.efeet-o.eh*.78};
+  const c=stXY(f),w=f.getBoundingClientRect().width/(S.scale||1);return{x:c.x-sd*w*.2,y:c.y-w*.07}}
+/* 예고 — 눈빛만 (소유자 12월 11일): 궁극기 조건이 차 있는 동안 5초마다 퍼스널 컬러 십자 눈빛. 커넥터는 제외.
+   자세 · 맥박치는 가장자리는 아직 없음. 06-combat-enemy.js ultCheck 가 부름 */
+const FUW={E:null,T:0};
+function fuWarnSync(E){if(!S.C||S.C.over||(E&&(!FU_EYE[E.key]||E.key==='connector')))E=null;if(FUW.E===E)return;clearInterval(FUW.T);FUW.E=E;if(!E)return;
+  const spark=()=>{if(FUW.E!==E||!S.C||S.C.over||S.C.E!==E||!E.ultArmed||E.ulting){clearInterval(FUW.T);if(FUW.E===E)FUW.E=null;return}
+    const p=fuEye(E,E.ultArmed),c=fuCol(E,E.ultArmed);if(p&&c)eyeSpark(p.x,p.y,c.col)};
+  setTimeout(spark,300);FUW.T=setInterval(spark,5000)}
 const FU_G='#5d626b',FU_G2='#3a3e45',FU_D='#22252a',FU_W='#f4efe6';
 const fuT=(x,y,r=0,s=1,sy)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s}${sy!=null?','+sy:''})`;
 function fuOpen(E,fx,dim=.93){const o=L[S.orient],W=o.W,H=o.H,pt=S.orient==='port',sc=Math.min(W/1600,H/900)*(pt?1.55:.92),cy=H*(pt?.44:.5),col=(FU_C[fuKey(E,fx&&fx.name)]||['#c0392b'])[0];
