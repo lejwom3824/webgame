@@ -318,7 +318,7 @@ function a2AfterAct(E,name){
   if(E.key!=='docent')return;E.seq=E.seq||{last:null,n:0};if(E.seq.last===name)E.seq.n++;else{E.seq.last=name;E.seq.n=1}
   if(E.seq.n>=3){E.seq.n=0;E.art=(E.art||0)+1;fxAt('enemy',`예술적 감각 ${E.art}`,'info');if(E.art>=3&&E.wipT==null&&!E.done){E.art=0;E.wipT=2;toast('작품 준비',`${E.name}이(가) 작품을 만들기 시작했다`)}}}
 /* 적이 쓰러질 때 — 남은 적이 있으면 대상만 바꿈 */
-function foeDown(E){const C=S.C;if(E.dead)return false;if(E.dummy&&S.run&&S.run.train){E.hp=E.maxHp;E.block=0;fxAt('enemy','복구','heal');renderCombat();return false}E.dead=true;$('#enemy').classList.add('dead');
+function foeDown(E){const C=S.C;if(E.dead)return false;if(E.dummy&&S.run&&S.run.train){E.hp=E.maxHp;E.block=0;fxAt('enemy','복구','heal');renderCombat();return false}E.dead=true;try{sfx('foeDown')}catch(e){}$('#enemy').classList.add('dead');
   if(E.boss&&C.foes&&C.foes.some(f=>f.knight)){C.foes=C.foes.filter(f=>!f.knight);clog('에인헤랴르가 물러난다','e')}
   const left=liveFoes();if(!left.length){winCombat({});return true}
   clog(`${E.name} 쓰러짐`,'h');toast('처치',`${E.name}`);

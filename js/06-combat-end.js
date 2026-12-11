@@ -1,6 +1,6 @@
 "use strict";
 /* ================= combat end ================= */
-function winCombat(res){const C=S.C,r=S.run;if(C.over)return;
+function winCombat(res){const C=S.C,r=S.run;if(C.over)return;try{sfx('foeDown')}catch(e){}
   const back=ULT_ON?ultBack():Promise.resolve();
   if(!r.tutB&&foes().some(f=>f.tier==='boss')&&!REDUCED){C.over=true;C.phase='over';S.busy=true;back.then(bossFinish).then(()=>{S.busy=false;r.train?trEnd():winCombatGo(res)});return}
   if(r.train){C.over=true;C.phase='over';back.then(()=>setTimeout(trEnd,REDUCED?100:700));$('#enemy').classList.add('dead');return}

@@ -33,7 +33,7 @@ function sfxOut(a){if(!sfxOut.g||sfxOut.a!==a){sfxOut.g=a.createGain();/* V3.5.0
 const SFX_FILE={card:'sfx/n_card.mp3',dead:'sfx/n_dead.mp3',block:'sfx/05_block.wav',miss:'sfx/06_miss.wav',reach:'sfx/07_enemy_reach.wav',breath:'sfx/09_optional_hurt_breath.wav',
   /* 타격 — 무기마다 3가지를 돌려 씀 (V3.5.0.0) */
   sword1:'sfx/h_sword_1.wav',sword2:'sfx/h_sword_2.wav',sword3:'sfx/h_sword_3.wav',spear1:'sfx/h_spear_1.wav',spear2:'sfx/h_spear_2.wav',spear3:'sfx/h_spear_3.wav',
-  hammer1:'sfx/h_hammer_1.wav',hammer2:'sfx/h_hammer_2.wav',hammer3:'sfx/h_hammer_3.wav',hurt:'sfx/hurt_2.wav',
+  hammer1:'sfx/n_snap_a.wav',hammer2:'sfx/n_snap_b.wav',foeDown:'sfx/n_puff.wav',hurt:'sfx/hurt_2.wav',
   /* 무기 모션 */
   pose:'sfx/10_pose.wav',swSword:'sfx/11_sword_swing.wav',aim:'sfx/12_spear_aim.wav',swSpear:'sfx/13_spear_thrust.wav',quiver:'sfx/14_spear_quiver.wav',swHammer:'sfx/15_hammer_swing.wav',rumble:'sfx/16_hammer_rumble.wav',
   /* 합성 카드 · 궁극기 */
@@ -44,15 +44,17 @@ const SFX_FILE={card:'sfx/n_card.mp3',dead:'sfx/n_dead.mp3',block:'sfx/05_block.
   /* 공방 카드가 맞을 때 덧붙는 소리 */
   ws_stein:'sfx/ws_steam.wav',ws_kriv:'sfx/ws_ice.wav',ws_krim:'sfx/ws_electric.wav'};
 /* 이름 → 파일. 표에 없는 이름은 조용함. 'wpn' 은 지금 낸 카드의 무기(검 · 창 · 둔기)에 맞는 타격음, 'swing' 은 그 무기의 휘두름 */
-const SFX_KIND={dead:'dead',card:'card',hit:'wpn',block:'block',miss:'miss',reach:'reach',hurt:'hurt',test:'card',swing:'swing'};
+const SFX_KIND={foeDown:'foeDown',dead:'dead',card:'card',hit:'wpn',block:'block',miss:'miss',reach:'reach',hurt:'hurt',test:'card',swing:'swing'};
 for(const k of['pose','aim','quiver','rumble','rise','cleave','slashEx','shatter','ult','ultHit','chime','chord','lock','gore','diceTick','diceOk','diceNg','door','link','cut:knock','cut:step','cut:low','cut:flesh'])SFX_KIND[k]=k;
 /* 숫자가 단계인 소리 — 한 단계에 온음 하나씩 높아짐(1~5) */
 const SFX_STEP={slashEx:1,chime:1};
 /* V3.5.0.1 '띵 똥 땅' 으로 들리는 순음 소리는 끔 (소유자 피드백) — 파일은 남겨 두고, 새 소리가 오면 여기서 이름을 지움 */
 const SFX_MUTE={aim:1,swHammer:1,chime:1,chord:1,lock:1,diceTick:1,diceOk:1,diceNg:1,link:1,pose:1};
 /* V3.5.1.0 녹음된 소리(소유자가 고른 것) — 높은 대역을 깎지 않고, 파일 앞의 무음은 건너뜀. 출처는 SFX_CREDIT */
-const SFX_REAL={card:1,dead:1,'cut:step':1},SFX_OFF={};
-const SFX_CREDIT=[['카드 내기','Puzzle piece picked up from table','el_boss','CC0','https://freesound.org/s/560699/'],['쓰러짐','Player death via endless pit','ZY7','CC BY 4.0','https://freesound.org/s/791967/'],['발소리','Footsteps - Stone, Rock, Concrete, Cement','SecureSubset','CC0','https://freesound.org/s/813622/']];
+const SFX_REAL={card:1,dead:1,'cut:step':1,hammer1:1,hammer2:1,foeDown:1},SFX_OFF={};
+/* 무기마다 돌려 쓰는 타격음 수 · 한 번 난 뒤 이만큼은 다시 안 나는 소리(초) */
+const SFX_POOL={sword:3,spear:3,hammer:2},SFX_GAP={foeDown:1.5};
+const SFX_CREDIT=[['카드 내기','Puzzle piece picked up from table','el_boss','CC0','https://freesound.org/s/560699/'],['쓰러짐','Player death via endless pit','ZY7','CC BY 4.0','https://freesound.org/s/791967/'],['발소리','Footsteps - Stone, Rock, Concrete, Cement','SecureSubset','CC0','https://freesound.org/s/813622/'],['둔기 타격','branch break snap crunch nice','kyles','CC0','https://freesound.org/s/452109/'],['적이 쓰러짐','Puff of Smoke','qubodup','CC0','https://freesound.org/s/714257/']];
 const SFX_BUF={},SFX_LAST={};
 function sfxCtx(){if(!SET.sound)return null;try{const a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a}catch(e){return null}}
 function sfxLoad(a){if(sfxLoad.on)return;sfxLoad.on=true;
@@ -65,9 +67,10 @@ function sfxWpn(id){const C=S.C,key=id||(C&&C.fxCard),d=CARDS[key]||{},w=(typeof
   const cls=d.hammer?'둔기':d.sword?'검':(d.spear||(w.length===1&&w[0]==='창'))?'창':rw;return cls==='둔기'?'hammer':cls==='창'?'spear':'sword'}
 const SFX_SW={sword:'swSword',spear:'swSpear',hammer:'swHammer'};let SFX_ROT=0;
 function sfx(kind,amt=1,id){const m=SFX_KIND[kind];if(!m)return;
+  if(SFX_GAP[m]){const t=performance.now()/1000;if(t-(SFX_GAP['_'+m]||-9)<SFX_GAP[m])return;SFX_GAP['_'+m]=t}
   if(kind==='hurt'){sfxPlay('hurt',Math.min(1.3,.75+amt*.25));if(amt>1)sfxPlay('breath',.45);return}
   if(m==='wpn'){const w=sfxWpn(id),key=typeof id==='string'?id:(S.C&&S.C.fxCard),ws=CARDS[key]&&CARDS[key].ws2;
-    sfxPlay(w+(1+(SFX_ROT++%3)),Math.min(1.5,.7+amt*.3),1,w);if(ws&&SFX_FILE['ws_'+ws])sfxPlay('ws_'+ws,.55);return}
+    sfxPlay(w+(1+(SFX_ROT++%SFX_POOL[w])),Math.min(1.5,.7+amt*.3),1,w);if(ws&&SFX_FILE['ws_'+ws])sfxPlay('ws_'+ws,.55);return}
   if(m==='swing'){sfxPlay(SFX_SW[sfxWpn(id)],Math.min(1.2,amt));return}
   if(SFX_STEP[m]){const st=Math.max(1,Math.min(6,Math.round(amt)||1));sfxPlay(m,1,Math.pow(2,(st-1)*2/12),m+st);return}
   sfxPlay(m,typeof amt==='number'?Math.max(.2,Math.min(1.3,amt)):1)}
