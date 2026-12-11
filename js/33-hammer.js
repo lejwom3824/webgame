@@ -10,7 +10,7 @@ function hx(id){
   const root=usv('g',{transform:`translate(${o.ex} ${o.efeet}) scale(${k}) translate(-800 -790)`}),ground=usv('g',{},root),fx=usv('g',{},root);
   const el=(t,a,p)=>usv(t,a,p||fx),an=(e,kf,op)=>e.animate(kf,Object.assign({fill:'forwards'},op));
   const px=s=>s.replace(/(-?[\d.]+)px/g,(m,v)=>(v*k).toFixed(1)+'px');
-  const X={o,k,ground,fx,el,an,
+  const X={id,o,k,ground,fx,el,an,
     done(ms=1700){setTimeout(()=>root.remove(),ms)},
     /* 무대 좌표 → 시안 좌표 (여러 적을 칠 때) */
     at(t){return{x:800+(t.x-o.ex)/k,y:790+(t.y-o.efeet)/k,feet:790+(t.feet-o.efeet)/k,el:t.el}},
@@ -29,7 +29,7 @@ function hx(id){
       if(lay)kf.unshift({transform:`translate(800px,1000px) rotate(-90deg) scale(${sc*.8})`,opacity:0},{transform:`translate(800px,900px) rotate(0deg) scale(${sc*.9})`,opacity:1,offset:lay/(lay+ms)});
       else kf.unshift({transform:`translate(${x+40}px,${y+60}px) rotate(${r}deg) scale(${sc})`,opacity:0});
       an(h,kf,{duration:ms+lay,easing:'cubic-bezier(.3,.7,.3,1)'});return h},
-    swing(pts,ms,sc=1.3,rot=[0,0]){const h=X.ham(),n=pts.length-1;
+    swing(pts,ms,sc=1.3,rot=[0,0]){const h=X.ham(),n=pts.length-1;sfx('swing',1,id);
       an(h,pts.map(([x,y],i)=>({transform:`translate(${x}px,${y}px) rotate(${rot[0]+(rot[1]-rot[0])*i/n}deg) scale(${sc})`})),{duration:ms,easing:'cubic-bezier(.55,0,.3,1)'});
       h.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:ms*2.4,fill:'forwards'});return h},
     trail(d,w,ms,col='#fffaf0',glow=true){const g=el('g',{});if(glow)el('path',{d,fill:'none',stroke:typeof glow==='string'?glow:'#e7cfa6','stroke-width':w*(typeof glow==='string'?3.6:2.8),opacity:typeof glow==='string'?.8:.5,filter:'url(#ugl)','stroke-linecap':'round'},g);el('path',{d,fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round'},g);
@@ -45,7 +45,7 @@ function hx(id){
         const p=el('path',{d,fill:'none',stroke:'#efe3cf','stroke-width':w,'stroke-linecap':'round'},par),Ln=p.getTotalLength();p.style.strokeDasharray=Ln;p.style.strokeDashoffset=Ln;
         an(p,[{strokeDashoffset:Ln},{strokeDashoffset:0}],{duration:ms});p.animate([{opacity:1},{opacity:0}],{duration:900,delay:ms+500,fill:'forwards'})}},
     /* 면으로 때림: 카드가 찌그러졌다 튕기고, 맞은 자리에 카드 면 모양 네모 충격파 */
-    impact(h,x,y,sc=1.4,ang=0,big=1){if(h&&h.q)h.q.animate([{transform:'none'},{transform:'scale(1.22,.66)',offset:.22},{transform:'scale(.93,1.08)',offset:.6},{transform:'none'}],{duration:280});
+    impact(h,x,y,sc=1.4,ang=0,big=1){setTimeout(()=>sfx('rumble',.6*big),70);if(h&&h.q)h.q.animate([{transform:'none'},{transform:'scale(1.22,.66)',offset:.22},{transform:'scale(.93,1.08)',offset:.6},{transform:'none'}],{duration:280});
       const W=160*sc,H=110*sc,g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`});
       const pl=el('rect',{x:-W/2,y:-H/2,width:W,height:H,rx:6,fill:'#fff3dc',opacity:.55},g);an(pl,[{opacity:.55},{opacity:0}],{duration:140});
       for(let i=0;i<2;i++){const r=el('rect',{x:-W/2,y:-H/2,width:W,height:H,rx:8,fill:'none',stroke:i?'#e7cfa6':'#fff3dc','stroke-width':i?3:8},g);r.style.transformBox='fill-box';r.style.transformOrigin='50% 50%';
@@ -140,13 +140,13 @@ Object.assign(SPX,{hm_spin:hmSpin,hm_lift:hmLift,hm_throw:hmThrow,hm_drop:hmDrop
 const WC_THIN=.17;
 const wcPose=(x,y,rz,s,o=1,thin=WC_THIN)=>({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rz.toFixed(1)}deg) scale(${(s*thin).toFixed(3)},${s})`,opacity:o});
 /* 손에서 올라온 카드(앞면)가 자세를 잡음 */
-async function wcDraw(X,h,pose,first){const lay=first&&!SET.auto?110:0;
+async function wcDraw(X,h,pose,first){const lay=first&&!SET.auto?110:0;if(lay)setTimeout(()=>sfx('pose',.8),60);
   if(lay){X.an(h,[wcPose(800,1010,0,1.1,0,1),wcPose(800,900,0,1.2,1,1),pose],{duration:lay,easing:'cubic-bezier(.3,.7,.3,1)'});await wait(lay)}
   else{X.an(h,[Object.assign({},pose,{opacity:0}),pose],{duration:40});await wait(40)}}
 async function wcSword(X,hit,n,col,gl=true){const dir=n%2?-1:1,px=800+dir*270,py=1100,cy=500,R=Math.hypot(270,py-cy),S=1.9,a0=dir*26,a1=-dir*76,aH=-dir*Math.atan2(270,py-cy)*180/Math.PI;
   const at=a=>{const r=a*Math.PI/180;return[px+R*Math.sin(r),py-R*Math.cos(r)]},pose=(a,o=1)=>{const[x,y]=at(a);return wcPose(x,y,a,S,o)};
   const h=X.ham(true);await wcDraw(X,h,pose(a0),n===0);
-  const K=[];for(let i=0;i<=10;i++)K.push(pose(a0+(a1-a0)*i/10));K.push(pose(a1,0));X.an(h,K,{duration:180,easing:'cubic-bezier(.4,0,.3,1)'});
+  sfx('swing',1,X.id);const K=[];for(let i=0;i<=10;i++)K.push(pose(a0+(a1-a0)*i/10));K.push(pose(a1,0));X.an(h,K,{duration:180,easing:'cubic-bezier(.4,0,.3,1)'});
   const[sx,sy]=at(a0),[ex,ey]=at(a1);X.trail(`M${sx.toFixed(1)} ${sy.toFixed(1)} A${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${dir>0?0:1} ${ex.toFixed(1)} ${ey.toFixed(1)}`,10,140,col||'#fffaf0',gl);
   await wait(180*(a0-aH)/(a0-a1)*.9);
   if(hit){const r=aH*Math.PI/180,nx=Math.cos(r)*dir,ny=Math.sin(r)*dir,cut=X.el('path',{d:`M${800+nx*150} ${cy+ny*150-10} L${800-nx*150} ${cy-ny*150+10}`,fill:'none',stroke:'#b3261e','stroke-width':5,'stroke-linecap':'round',opacity:0});
@@ -159,17 +159,17 @@ async function wcSpear(X,hit,n,tot,col,gl=true){const S=1.9,half=74*S,last=n>=to
   const ctr=d=>[to[0]-ux*(half+d),to[1]-uy*(half+d)],back=ctr(Ln-half*2-40),stop=ctr(hit?-26:-150),pose=(p,o=1)=>wcPose(p[0],p[1],rz,S,o);
   const h=X.ham(true);await wcDraw(X,h,pose(back),n===0);
   /* 조준선이 먼저 감 */
-  const aim=X.el('line',{x1:back[0]+ux*half,y1:back[1]+uy*half,x2:to[0],y2:to[1],stroke:'#fffaf0','stroke-width':2,'stroke-dasharray':'3 12',opacity:0});X.an(aim,[{opacity:0},{opacity:.8},{opacity:0}],{duration:240});
+  sfx('aim',.7);const aim=X.el('line',{x1:back[0]+ux*half,y1:back[1]+uy*half,x2:to[0],y2:to[1],stroke:'#fffaf0','stroke-width':2,'stroke-dasharray':'3 12',opacity:0});X.an(aim,[{opacity:0},{opacity:.8},{opacity:0}],{duration:240});
   const dot=X.el('circle',{cx:to[0],cy:to[1],r:14,fill:'none',stroke:'#fffaf0','stroke-width':2,opacity:0});X.an(dot,[{r:26,opacity:0},{r:7,opacity:1},{r:7,opacity:0}],{duration:240});
   await wait(n===0&&!SET.auto?80:40);
   const pull=[back[0]-ux*34,back[1]-uy*34];X.an(h,[pose(back),pose(pull)],{duration:40,easing:'ease-out'});await wait(40);
-  X.an(h,[pose(pull),pose(stop)],{duration:70,easing:'cubic-bezier(.7,0,1,.6)'});
+  sfx('swing',1,X.id);X.an(h,[pose(pull),pose(stop)],{duration:70,easing:'cubic-bezier(.7,0,1,.6)'});
   X.trail(`M${back[0]+ux*half} ${back[1]+uy*half} L${to[0]+ux*(hit?10:140)} ${to[1]+uy*(hit?10:140)}`,6,70,col||'#fffaf0',gl);await wait(70);
   if(hit){/* 꽂혀서 멈춤 — 한 점에서 고리 */
     for(let i=0;i<2;i++){const r=X.el('circle',{cx:to[0],cy:to[1],r:6,fill:'none',stroke:i?'#e7cfa6':'#fff3dc','stroke-width':i?2:6});X.an(r,[{r:6,opacity:1},{r:110+i*60,opacity:0}],{duration:320+i*140,delay:i*40,easing:'cubic-bezier(.1,.8,.3,1)'})}
     const pt=X.el('circle',{cx:to[0],cy:to[1],r:9,fill:'#b3261e',opacity:0});X.an(pt,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:700});
     X.react([{transform:'none'},{transform:`translate(${ux*14}px,-10px) scale(.97)`,offset:.25},{transform:'none'}],300);
-    const v=[];for(let i=0;i<5;i++)v.push(pose([stop[0]+ux*(i%2?4:-4),stop[1]+uy*(i%2?4:-4)]));v.push(pose(stop));X.an(h,v,{duration:110})}
+    setTimeout(()=>sfx('quiver',last?1:.6),30);const v=[];for(let i=0;i<5;i++)v.push(pose([stop[0]+ux*(i%2?4:-4),stop[1]+uy*(i%2?4:-4)]));v.push(pose(stop));X.an(h,v,{duration:110})}
   else dodgeAnim();
   /* 뽑아서 돌아옴 — 타격은 이미 들어갔으므로 기다리지 않음 */
   setTimeout(()=>X.an(h,[pose(stop),pose(back,0)],{duration:last?200:90,easing:'cubic-bezier(.4,0,.6,1)'}),hit?(last?240:110):60);
