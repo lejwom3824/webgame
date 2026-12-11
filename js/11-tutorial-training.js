@@ -364,7 +364,7 @@ function openCard(id){
 const CLERIC_DEATH=['정화되었다','제물로 바쳐졌다'];
 function redout(){const el=$('#redout');el.className='';void el.offsetWidth;el.className=REDUCED?'stay':'on';sfx('gore',1,true)}
 function gameOver(){
-  const C=S.C;if(C&&C.dead)return;
+  const C=S.C;if(C&&C.dead)return;try{sfx('dead')}catch(e){}
   if(C&&C.atInfo&&C.atInfo.shopFight&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;const lost=Math.min(r.gold,5000);r.gold-=lost;a2CombatEnd(C);hideCombatUI();toast('패배',lost>=5000?'체력 1 · 5000실링을 잃고 상점에서 쫓겨났다':'체력 1 · 가진 돈을 전부 잃고 상점에서 쫓겨났다');r.at=null;r.next=null;save();showMap();0;return}
   if(C&&C.atInfo&&C.atInfo.ev1&&C.atInfo.ev1.spar1&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=Math.min(r.maxHp,10);a2CombatEnd(C);hideCombatUI();r.at={kind:'ev1',ev:C.atInfo.ev1.ev,node:'lose',shown:1,hist:[]};r.next=null;save();return transition(resumeAt)}
   if(C&&C.atInfo&&C.atInfo.bfight&&!C.over){C.over=true;C.phase='over';S.busy=false;const r=S.run;r.hp=1;a2CombatEnd(C);hideCombatUI();const M=r.m2;if(M){M.layer='ring';M.B=null}toast('패배','체력 1로 공방 건물 밖으로 쫓겨났다');r.at=null;r.next=null;save();return showMap()}

@@ -29,8 +29,8 @@ function ringFx(x,y,tier){if(REDUCED)return;fxEl('shock',x,y,{'--rs':tier>=3?5:3
 let AC=null;
 /* 음량 (환경설정) — 모든 효과음이 지나는 출구. SET.vol 0~100, 기본 100 */
 const sfxVol=()=>Math.max(0,Math.min(100,SET.vol==null?100:SET.vol))/100;
-function sfxOut(a){if(!sfxOut.g||sfxOut.a!==a){sfxOut.g=a.createGain();/* V3.5.0.1 높은 소리가 피로하다는 소유자 피드백 — 2.5kHz 위를 12dB 깎음 */const f=a.createBiquadFilter();f.type='highshelf';f.frequency.value=2500;f.gain.value=-12;sfxOut.g.connect(f).connect(a.destination);sfxOut.a=a}sfxOut.g.gain.value=sfxVol();return sfxOut.g}
-const SFX_FILE={card:'sfx/01_card_play.wav',block:'sfx/05_block.wav',miss:'sfx/06_miss.wav',reach:'sfx/07_enemy_reach.wav',breath:'sfx/09_optional_hurt_breath.wav',
+function sfxOut(a){if(!sfxOut.g||sfxOut.a!==a){sfxOut.g=a.createGain();/* V3.5.0.1 높은 소리가 피로하다는 소유자 피드백 — 2.5kHz 위를 12dB 깎음 */const f=a.createBiquadFilter();f.type='highshelf';f.frequency.value=2500;f.gain.value=-12;sfxOut.g.connect(a.destination);f.connect(sfxOut.g);sfxOut.f=f;sfxOut.a=a}sfxOut.g.gain.value=sfxVol();return sfxOut.g}
+const SFX_FILE={card:'sfx/n_card.mp3',dead:'sfx/n_dead.mp3',block:'sfx/05_block.wav',miss:'sfx/06_miss.wav',reach:'sfx/07_enemy_reach.wav',breath:'sfx/09_optional_hurt_breath.wav',
   /* 타격 — 무기마다 3가지를 돌려 씀 (V3.5.0.0) */
   sword1:'sfx/h_sword_1.wav',sword2:'sfx/h_sword_2.wav',sword3:'sfx/h_sword_3.wav',spear1:'sfx/h_spear_1.wav',spear2:'sfx/h_spear_2.wav',spear3:'sfx/h_spear_3.wav',
   hammer1:'sfx/h_hammer_1.wav',hammer2:'sfx/h_hammer_2.wav',hammer3:'sfx/h_hammer_3.wav',hurt:'sfx/hurt_2.wav',
@@ -40,24 +40,27 @@ const SFX_FILE={card:'sfx/01_card_play.wav',block:'sfx/05_block.wav',miss:'sfx/0
   rise:'sfx/17_rise.wav',cleave:'sfx/18_cleave.wav',slashEx:'sfx/19_slash_ex.wav',shatter:'sfx/20_shatter.wav',ult:'sfx/21_ult_start.wav',ultHit:'sfx/22_ult_hit.wav',chime:'sfx/23_chime.wav',chord:'sfx/24_chord.wav',lock:'sfx/25_lock.wav',gore:'sfx/26_gore.wav',
   /* 화면 · 사건 · 장면 */
   diceTick:'sfx/27_dice_tick.wav',diceOk:'sfx/28_dice_ok.wav',diceNg:'sfx/29_dice_fail.wav',door:'sfx/30_door.wav',link:'sfx/31_link.wav',
-  'cut:knock':'sfx/sc_knock.wav','cut:step':'sfx/sc_step.wav','cut:low':'sfx/sc_low.wav','cut:flesh':'sfx/sc_flesh.wav',
+  'cut:knock':'sfx/sc_knock.wav','cut:step':'sfx/n_step.wav','cut:low':'sfx/sc_low.wav','cut:flesh':'sfx/sc_flesh.wav',
   /* 공방 카드가 맞을 때 덧붙는 소리 */
   ws_stein:'sfx/ws_steam.wav',ws_kriv:'sfx/ws_ice.wav',ws_krim:'sfx/ws_electric.wav'};
 /* 이름 → 파일. 표에 없는 이름은 조용함. 'wpn' 은 지금 낸 카드의 무기(검 · 창 · 둔기)에 맞는 타격음, 'swing' 은 그 무기의 휘두름 */
-const SFX_KIND={card:'card',hit:'wpn',block:'block',miss:'miss',reach:'reach',hurt:'hurt',test:'card',swing:'swing'};
+const SFX_KIND={dead:'dead',card:'card',hit:'wpn',block:'block',miss:'miss',reach:'reach',hurt:'hurt',test:'card',swing:'swing'};
 for(const k of['pose','aim','quiver','rumble','rise','cleave','slashEx','shatter','ult','ultHit','chime','chord','lock','gore','diceTick','diceOk','diceNg','door','link','cut:knock','cut:step','cut:low','cut:flesh'])SFX_KIND[k]=k;
 /* 숫자가 단계인 소리 — 한 단계에 온음 하나씩 높아짐(1~5) */
 const SFX_STEP={slashEx:1,chime:1};
 /* V3.5.0.1 '띵 똥 땅' 으로 들리는 순음 소리는 끔 (소유자 피드백) — 파일은 남겨 두고, 새 소리가 오면 여기서 이름을 지움 */
 const SFX_MUTE={aim:1,swHammer:1,chime:1,chord:1,lock:1,diceTick:1,diceOk:1,diceNg:1,link:1,pose:1};
+/* V3.5.1.0 녹음된 소리(소유자가 고른 것) — 높은 대역을 깎지 않고, 파일 앞의 무음은 건너뜀. 출처는 SFX_CREDIT */
+const SFX_REAL={card:1,dead:1,'cut:step':1},SFX_OFF={};
+const SFX_CREDIT=[['카드 내기','Puzzle piece picked up from table','el_boss','CC0','https://freesound.org/s/560699/'],['쓰러짐','Player death via endless pit','ZY7','CC BY 4.0','https://freesound.org/s/791967/'],['발소리','Footsteps - Stone, Rock, Concrete, Cement','SecureSubset','CC0','https://freesound.org/s/813622/']];
 const SFX_BUF={},SFX_LAST={};
 function sfxCtx(){if(!SET.sound)return null;try{const a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a}catch(e){return null}}
 function sfxLoad(a){if(sfxLoad.on)return;sfxLoad.on=true;
-  for(const k in SFX_FILE)fetch(SFX_FILE[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>a.decodeAudioData(b,ok,ng))).then(b=>{SFX_BUF[k]=b}).catch(()=>{})}
+  for(const k in SFX_FILE)fetch(SFX_FILE[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>a.decodeAudioData(b,ok,ng))).then(b=>{SFX_BUF[k]=b;if(SFX_REAL[k]){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;SFX_OFF[k]=Math.max(0,i/b.sampleRate-.003)}}).catch(()=>{})}
 /* 같은 소리가 겹치면: 0.05초 안은 건너뛰고, 0.22초 안은 작게. rate: 재생 속도(음높이), lk: 겹침을 따질 이름 */
 function sfxPlay(k,vol=1,rate=1,lk){if(SFX_MUTE[k])return;const a=sfxCtx();if(!a)return;sfxLoad(a);const b=SFX_BUF[k];if(!b)return;lk=lk||k;
   const now=a.currentTime,gap=now-(SFX_LAST[lk]==null?-9:SFX_LAST[lk]);if(gap<.05)return;if(gap<.22)vol*=.6;SFX_LAST[lk]=now;
-  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=Math.max(0,Math.min(1.6,vol));s.connect(g).connect(sfxOut(a));s.start()}
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=Math.max(0,Math.min(1.6,vol));const out=sfxOut(a);s.connect(g).connect(SFX_REAL[k]?out:sfxOut.f);s.start(0,SFX_OFF[k]||0)}
 function sfxWpn(id){const C=S.C,key=id||(C&&C.fxCard),d=CARDS[key]||{},w=(typeof CARD_WPN!=='undefined'&&CARD_WPN[key])||[],rw=S.run&&WCLS[S.run.weapon];
   const cls=d.hammer?'둔기':d.sword?'검':(d.spear||(w.length===1&&w[0]==='창'))?'창':rw;return cls==='둔기'?'hammer':cls==='창'?'spear':'sword'}
 const SFX_SW={sword:'swSword',spear:'swSpear',hammer:'swHammer'};let SFX_ROT=0;

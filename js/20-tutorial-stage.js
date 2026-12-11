@@ -95,9 +95,13 @@ function openOutMenu(){const m=$('#modal');m.hidden=false;
     <button class="choice" id="mVault"><b>보관함</b><span>${memoSeen().length?`${memoSeen().length}장`:'아직 모은 것이 없다...'}</span></button>
     <button class="choice" id="mSlots"><b>저장 기록</b><span>세계선 ${slotCount()} / ${SLOT_MAX}</span></button>
     <button class="choice" id="mPatch"><b>패치 내역</b><span>${PATCH[0][0]}</span></button>
+    <button class="choice" id="mCred"><b>소리 출처</b><span>효과음을 만든 사람들</span></button>
     <button class="choice" id="mDev"><b>개발자 모드</b><span>2장 건너뛰기 · 카드 넣기 · 적 고르기</span></button></div></div>`;
   $('#mSlots').onclick=()=>openSlots('manage',openOutMenu);$('#mPatch').onclick=()=>openPatch(openOutMenu);$('#mDev').onclick=()=>{S.devBack=openOutMenu;openDevMenu()};
-  $('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;$('#mTrain').onclick=()=>{closeModal();endTitleScene();openTrain()};$('#mVault').onclick=()=>{closeModal();openVault(openOutMenu)};$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
+  $('#mCred').onclick=openCredits;$('#ogX').onclick=closeModal;$('#mTut').onclick=openTutMenu;$('#mTrain').onclick=()=>{closeModal();endTitleScene();openTrain()};$('#mVault').onclick=()=>{closeModal();openVault(openOutMenu)};$('#mLinks').onclick=()=>{closeModal();openLinks(openOutMenu)}}
+/* 소리 출처 — 받아 쓴 효과음의 제목 · 만든 사람 · 라이선스 (CC BY 는 표기가 조건) */
+function openCredits(){const m=$('#modal');m.hidden=false;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  m.innerHTML=`<div class="panel" style="width:min(640px,100%)"><div class="maphead"><div class="ptitle">소리 출처</div><button class="btn-ghost" id="crX">돌아가기</button></div><div class="choices">${SFX_CREDIT.map(c=>`<div class="choice" style="cursor:default"><b>${esc(c[0])}</b><span>“${esc(c[1])}” — ${esc(c[2])} · ${esc(c[3])} · ${esc(c[4])}</span></div>`).join('')}</div></div>`;$('#crX').onclick=openOutMenu}
 /* 세계수 등반: 처음인 것 같을 때만 튜토리얼로 넘어갈지 물음 */
 const tbAsked=()=>{try{return localStorage.getItem(TBASK_KEY)==='no'}catch(e){return false}};
 function climbStart(){if(tutDone()||tbAsked()){S.sitOn=sitTutOn();S.tutRun=false;return transition(showClimbPrep)}tbAsk()}
