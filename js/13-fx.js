@@ -72,6 +72,7 @@ const cutKind=id=>CUT_SWORD[id]||(CARDS[id]&&CARDS[id].ws2&&CUT[CARDS[id].ws2]?C
 async function cardCut(hit){
   const C=S.C;if(!C||!C.fxCard||S.screen!=='combat')return null;
   if(SPX[C.fxCard])return SPX[C.fxCard](hit);/* 고유 카드 연출 (21-ult.js) */
+  if(typeof wpnCut==='function')return wpnCut(hit);/* 무기별 기본 연출 (33-hammer.js) — 아래는 그 파일이 없을 때만 */
   const id=C.fxCard,kind=cutKind(id),K=CUT[kind],n=C.fxN||0;C.fxN=n+1;
   const o=L[S.orient],cx=o.ex,cy=o.efeet-o.eh*.55,sc=S.orient==='port'?.82:1;
   let P=K.p.map(q=>[q[0]*sc,q[1]*sc]);

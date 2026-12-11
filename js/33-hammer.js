@@ -17,7 +17,7 @@ function hx(id){
     dim(on,ms=160){const r=usv('rect',{x:0,y:0,width:o.W,height:o.H,fill:'#000',opacity:0});usvg().insertBefore(r,root);an(r,[{opacity:0},{opacity:on}],{duration:ms});
       r.off=(d=400)=>{an(r,[{opacity:on},{opacity:0}],{duration:d});setTimeout(()=>r.remove(),d+40)};return r},
     /* 망치머리 = 옆으로 누운 카드 */
-    ham(){const g=el('g',{}),q=el('g',{},g),c=el('g',{transform:'rotate(90)'},q);g.q=q;
+    ham(up){const g=el('g',{}),q=el('g',{},g),c=el('g',up?{}:{transform:'rotate(90)'},q);g.q=q;
       el('rect',{x:-58,y:-80,width:116,height:160,rx:9,fill:'#e7cfa6',opacity:.35,filter:'url(#ugl)'},c);
       el('rect',{x:-52,y:-74,width:104,height:148,rx:8,fill:'#1c1916',stroke:'#c98a5a','stroke-width':4},c);
       el('rect',{x:-43,y:-58,width:86,height:72,rx:3,fill:'#2e2925'},c);el('circle',{cx:-40,cy:-62,r:13,fill:'#c98a5a'},c);
@@ -130,3 +130,64 @@ async function hfHeavy(hit){const res=spRes('hf_heavy');if(REDUCED)return res;aw
   setTimeout(()=>{try{sfxPlay('block',.6)}catch(e){}X.shards(800,440,40,420,1);X.sparks(800,480,26,300);X.shake(10);h.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'});d.off(600)},980);
   X.done(3200);return res}
 Object.assign(SPX,{hm_spin:hmSpin,hm_lift:hmLift,hm_throw:hmThrow,hm_drop:hmDrop,hf_spin:hfSpin,hf_big:hfBig,hf_inert:hfInert,hf_heavy:hfHeavy});
+
+/* ================= 무기별 기본 연출 (V3.4.0.0) — 카드를 변형하지 않고 돌리는 방향만으로 검 · 창 · 둔기를 나눔 =================
+   소유자가 고른 예시안 「무기 연출 예시안」을 옮김. 고유 연출(SPX)이 없는 모든 공격 카드가 여기를 지남.
+   검: 옆으로 돌려 얇은 날, 자루 쪽을 축으로 호를 그리며 베고 지나감 · 칼선이 남음
+   창: 같은 얇은 날이지만 긴 쪽이 적을 향함, 조준선이 먼저 가고 곧게 찌른 뒤 꽂혀서 떨림 · 한 점에서 고리
+   둔기: 눕힌 면 그대로, 떨어지거나 옆에서 후려침 · 찌그러졌다 튕기고 네모 충격파
+   한 타는 0.4초 안, 연타는 첫 타에만 자세를 잡음, AUTO 중에는 자세 잡는 동작 생략. 공방 카드는 궤적 색만 그 공방 색 */
+const WC_THIN=.17;
+const wcPose=(x,y,rz,s,o=1,thin=WC_THIN)=>({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rz.toFixed(1)}deg) scale(${(s*thin).toFixed(3)},${s})`,opacity:o});
+/* 손에서 올라온 카드(앞면)가 자세를 잡음 */
+async function wcDraw(X,h,pose,first){const lay=first&&!SET.auto?110:0;
+  if(lay){X.an(h,[wcPose(800,1010,0,1.1,0,1),wcPose(800,900,0,1.2,1,1),pose],{duration:lay,easing:'cubic-bezier(.3,.7,.3,1)'});await wait(lay)}
+  else{X.an(h,[Object.assign({},pose,{opacity:0}),pose],{duration:40});await wait(40)}}
+async function wcSword(X,hit,n,col){const dir=n%2?-1:1,px=800+dir*270,py=1100,cy=500,R=Math.hypot(270,py-cy),S=1.9,a0=dir*26,a1=-dir*76,aH=-dir*Math.atan2(270,py-cy)*180/Math.PI;
+  const at=a=>{const r=a*Math.PI/180;return[px+R*Math.sin(r),py-R*Math.cos(r)]},pose=(a,o=1)=>{const[x,y]=at(a);return wcPose(x,y,a,S,o)};
+  const h=X.ham(true);await wcDraw(X,h,pose(a0),n===0);
+  const K=[];for(let i=0;i<=10;i++)K.push(pose(a0+(a1-a0)*i/10));K.push(pose(a1,0));X.an(h,K,{duration:180,easing:'cubic-bezier(.4,0,.3,1)'});
+  const[sx,sy]=at(a0),[ex,ey]=at(a1);X.trail(`M${sx.toFixed(1)} ${sy.toFixed(1)} A${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${dir>0?0:1} ${ex.toFixed(1)} ${ey.toFixed(1)}`,10,140,col||'#fffaf0');
+  await wait(180*(a0-aH)/(a0-a1)*.9);
+  if(hit){const r=aH*Math.PI/180,nx=Math.cos(r)*dir,ny=Math.sin(r)*dir,cut=X.el('path',{d:`M${800+nx*150} ${cy+ny*150-10} L${800-nx*150} ${cy-ny*150+10}`,fill:'none',stroke:'#b3261e','stroke-width':5,'stroke-linecap':'round',opacity:0});
+    X.an(cut,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.7},{opacity:0}],{duration:800});
+    X.react([{transform:'none'},{transform:`translate(${-dir*34}px,0px) rotate(${-dir*4}deg)`,offset:.3},{transform:'none'}])}
+  else dodgeAnim();
+  return -dir}
+async function wcSpear(X,hit,n,tot,col){const S=1.9,half=74*S,last=n>=tot-1,from=[[1010,960],[620,970],[900,980]][n%3],to=[[800,500],[770,440],[820,570]][n%3];
+  const dx=to[0]-from[0],dy=to[1]-from[1],Ln=Math.hypot(dx,dy),ux=dx/Ln,uy=dy/Ln,rz=Math.atan2(dx,-dy)*180/Math.PI;
+  const ctr=d=>[to[0]-ux*(half+d),to[1]-uy*(half+d)],back=ctr(Ln-half*2-40),stop=ctr(hit?-26:-150),pose=(p,o=1)=>wcPose(p[0],p[1],rz,S,o);
+  const h=X.ham(true);await wcDraw(X,h,pose(back),n===0);
+  /* 조준선이 먼저 감 */
+  const aim=X.el('line',{x1:back[0]+ux*half,y1:back[1]+uy*half,x2:to[0],y2:to[1],stroke:'#fffaf0','stroke-width':2,'stroke-dasharray':'3 12',opacity:0});X.an(aim,[{opacity:0},{opacity:.8},{opacity:0}],{duration:240});
+  const dot=X.el('circle',{cx:to[0],cy:to[1],r:14,fill:'none',stroke:'#fffaf0','stroke-width':2,opacity:0});X.an(dot,[{r:26,opacity:0},{r:7,opacity:1},{r:7,opacity:0}],{duration:240});
+  await wait(n===0&&!SET.auto?80:40);
+  const pull=[back[0]-ux*34,back[1]-uy*34];X.an(h,[pose(back),pose(pull)],{duration:40,easing:'ease-out'});await wait(40);
+  X.an(h,[pose(pull),pose(stop)],{duration:70,easing:'cubic-bezier(.7,0,1,.6)'});
+  X.trail(`M${back[0]+ux*half} ${back[1]+uy*half} L${to[0]+ux*(hit?10:140)} ${to[1]+uy*(hit?10:140)}`,6,70,col||'#fffaf0',true,2.4);await wait(70);
+  if(hit){/* 꽂혀서 멈춤 — 한 점에서 고리 */
+    for(let i=0;i<2;i++){const r=X.el('circle',{cx:to[0],cy:to[1],r:6,fill:'none',stroke:i?'#e7cfa6':'#fff3dc','stroke-width':i?2:6});X.an(r,[{r:6,opacity:1},{r:110+i*60,opacity:0}],{duration:320+i*140,delay:i*40,easing:'cubic-bezier(.1,.8,.3,1)'})}
+    const pt=X.el('circle',{cx:to[0],cy:to[1],r:9,fill:'#b3261e',opacity:0});X.an(pt,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:700});
+    X.react([{transform:'none'},{transform:`translate(${ux*14}px,-10px) scale(.97)`,offset:.25},{transform:'none'}],300);
+    const v=[];for(let i=0;i<5;i++)v.push(pose([stop[0]+ux*(i%2?4:-4),stop[1]+uy*(i%2?4:-4)]));v.push(pose(stop));X.an(h,v,{duration:110})}
+  else dodgeAnim();
+  /* 뽑아서 돌아옴 — 타격은 이미 들어갔으므로 기다리지 않음 */
+  setTimeout(()=>X.an(h,[pose(stop),pose(back,0)],{duration:last?200:90,easing:'cubic-bezier(.4,0,.6,1)'}),hit?(last?240:110):60);
+  return ux>0?1:-1}
+async function wcHam(X,hit,n){
+  if(n%2===0){const S=1.7,w=X.windup(840,180,70,S,-10);await wait(X.WU(70));w.remove();
+    const h=X.swing([[850,130],[820,420],[800,530]],90,S,[-18,4]);X.trail('M850 80 L800 570',24,90);await wait(90);
+    if(hit){X.impact(h,800,530,S,0,1);X.sparks(800,530,12,170);X.react([{transform:'none'},{transform:'translate(0px,24px) scale(1.04,.92)',offset:.2},{transform:'none'}],400);X.dust(800,790,200)}
+    else{dodgeAnim();X.dust(900,790,150)}
+    return 1}
+  const S=1.5,w=X.windup(1380,760,70,S,-70);await wait(X.WU(70));w.remove();
+  const h=X.swing(hit?[[1380,760],[1100,620],[860,530]]:[[1380,760],[1100,620],[800,560],[420,600],[160,700]],hit?110:180,S,hit?[-70,-150]:[-70,-200]);
+  X.trail(hit?'M1500 760 Q1200 540 840 520':'M1500 760 Q1150 520 800 540 Q450 560 120 720',16,hit?110:160);await wait(100);
+  if(hit){X.impact(h,830,510,S,-80);X.sparks(820,500,12,170);X.react([{transform:'none'},{transform:'translate(-70px,0px) rotate(-7deg)',offset:.35},{transform:'none'}],380)}else dodgeAnim();
+  return -1}
+async function wpnCut(hit){const C=S.C,id=C.fxCard,res=spRes(id);if(REDUCED)return res;
+  const K=res.K||{},w=sfxWpn(id),X=hx(id),ws=CARDS[id]&&CARDS[id].ws2?K.col:null,{cx,cy}=ectr(),sc=S.orient==='port'?.82:1;
+  res.dirx=w==='hammer'?await wcHam(X,hit,res.n):w==='spear'?await wcSpear(X,hit,res.n,C.fxTot||1,ws):await wcSword(X,hit,res.n,ws);
+  /* 카드 고유의 곁들임은 그대로 */
+  if(hit){if(K.steam)sparks(cx,cy+40*sc,5,'#e8eef2',1);if(K.frost)sparks(cx,cy,5,'#bfe9ff',1);if(K.shake)shake(1.2);if(K.ret)setTimeout(()=>castFx('def'),120)}
+  X.done(1500);return res}
