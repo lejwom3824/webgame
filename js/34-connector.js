@@ -27,22 +27,26 @@ const CN_WORKS={
     rule:'패 1장에 빨간펜 강조 · 그 카드를 쓰면 파훼 · 안 쓰고 턴을 넘기면 오답'},
   heat:{n:'터질듯한 열기',line:'아아 당장이라도 터질 것 같은 감정에 녹아내리는 기분이.. 느껴지지 않으신가요?',
     rule:`힘 +${CN_NUM.str} · 이번 턴에 공격하면 파훼 · 공격하지 않으면 열기가 터져 피해, 오답`},
+  end:{n:'모든 것의 끝',line:'이번 주제는... "모든 것의 끝" 입니다!',
+    rule:'퇴비 집하장을 쓰면 파훼'},
   none:{n:'아무것도 없는',line:'이번 주제는... "아무것도 없는" 입니다!',
     rule:'강제 없음 · 아무것도 하지 않으면 파훼 · 쓴 카드 1장당 오답 1'},
 };
-const CN_ORDER=['spear','shield','hammer','cocoon','cool','frost','heat'];
+const CN_ORDER=['spear','shield','hammer','cocoon','cool','frost','heat','end'];
 /* 강제 덱 (소유자 12월 11일) — 기믹을 못 따라가는 덱일 수 있으니, 이 전투 동안 덱을 작품별 가장 기본 카드로 완전히 교체
    창 = 어설픈 베기 · 방패 = 막기 · 아무것도 없는 = 숨 고르기 · 냉매 = 냉매 한 통 · 열기 = 새는 밸브(증기)
    ★ 망치 = 납치(거리 당기기) · 고치 = 팽팽한 실 · 서리 = 서리 낀 외투, 그리고 '매 턴 8장 모두 패로'는 Claude가 고른 것 — 소유자 확인 필요
    (망치질 카드는 둔기가 있어야 쓸 수 있어 뺌 · 무기 제한 있는 카드도 뺌) r.deck은 건드리지 않고 전투 더미만 바꿈 → 전투가 끝나면 원래 덱 */
 /* 소유자 12월 11일 수정: 망치 = 내려치기(같은 이름 카드가 없어 「두 번 내려치기」) · 모든 것의 끝 = 레미 기본 카드(「진흙의 맛」, Claude가 고름) · 서리 낀 외투 · 납치는 뺌
    「모든 것의 끝」 작품의 강제 · 파훼 · 오답은 소유자가 아직 안 정함 → 작품 순서에는 안 넣음 */
-const CN_DECK=['slash','guard','breath','kv_barrel','st_leak','st_twice','as_taut','re_mud'];
+/* 소유자 12월 11일 재수정: 숨 고르기 뺌 · 모든 것의 끝 = 퇴비 집하장을 쓰면 파훼 · 흘러내리는 서리 = 말뿐인 저주 → 작품 8개에 카드 8장, 「아무것도 없는」만 카드 없음
+   ★ 모든 것의 끝은 '쓰면 파훼'만 정해짐 — 강제 상태 · 오답은 없음 (안 쓰면 감상 없이 다음 작품) · 소멸된 덱 카드는 다음 턴에 돌아옴(패시브 키워드 무시, Claude 해석) */
+const CN_DECK=['slash','guard','kv_barrel','st_leak','st_twice','as_taut','re_compost','e_curse'];
 /* 패시브 「아무것도」 (소유자 12월 11일): 모든 종류의 키워드 무시 — 커넥터에게 건 키워드 상태는 남지 않음 */
 function cnKwClear(E){if(!E||E.key!=='connector')return;let n=0;for(const k of['weak','vuln','wkF','el','numb','bleed','weath','burn','steam','cool','crack','frost','para','coolPend'])if(E[k]){E[k]=0;n++}
   if(E.brandN&&E.brandN.length){E.brandN=[];n++}if(E.pmk&&E.pmk.lv){E.pmk.lv=0;n++}if(n)clog('아무것도: 키워드 무시','e')}
 function cnDeckSwap(C){if(!C||!C.foes||!C.foes.some(f=>f.key==='connector'))return;const ids=CN_DECK.filter(id=>CARDS[id]);if(ids.length<5)return;
-  C.draw=shuffle(ids.map(id=>({uid:UID++,id})));C.cnDeck=ids.length;C.loreOn=false;C.artOn=true;
+  C.draw=shuffle(ids.map(id=>({uid:UID++,id,cn:1})));C.cnDeck=ids.length;C.loreOn=false;C.artOn=true;
   toast('덱 교체',`이 전투 동안 작품별 기본 카드 ${ids.length}장`);clog(`덱 교체: 이 전투 동안 작품별 기본 카드 ${ids.length}장 — ${ids.map(id=>CARDS[id].name).join(' · ')}`,'h')}
 const CN_KIND={atk:'공격',def:'방어',sup:'지원'};
 const cnKind=d=>d.type==='atk'?'atk':d.type==='def'?'def':'sup';
@@ -56,7 +60,7 @@ function cnEnsureUlt(E){if(!E.hand||E.hand.includes(CN_ULT))return;for(const p o
 
 /* ── 내 턴 시작 (드로우 뒤) — 예고 ↔ 전시 ── */
 function cnTurnStart(){const C=S.C,E=cnFoe();if(!E)return;const cn=E.cn||(E.cn=cnNew());
-  if(C.cnDeck){let g=0;while(g++<20&&C.hand.length<Math.min(C.cnDeck,MAX_HAND)&&drawOne());}/* 강제 덱: 매 턴 8장 모두 패로 */
+  if(C.cnDeck){const bk=C.exh.filter(x=>x.cn);if(bk.length){C.exh=C.exh.filter(x=>!x.cn);C.draw.push(...bk);clog(`아무것도: 소멸 무시 — ${bk.length}장 돌아옴`,'e')}let g=0;while(g++<20&&C.hand.length<Math.min(C.cnDeck,MAX_HAND)&&drawOne());}/* 강제 덱: 매 턴 8장 모두 패로 */
   for(const c of C.hand)if(c._cnKeep)delete c._cnKeep;
   cn.fire=false;cn.wrong=[];cn.okN=0;cn.pen=null;cn.penDone=false;cn.allow=null;cn.noMove=false;cn.res=null;cn.ap0=null;
   for(const t in cn.kinds)if(+t<C.turn-1)delete cn.kinds[t];
@@ -71,9 +75,10 @@ function cnForce(E,cn){const C=S.C,k=cn.q[cn.i],w=CN_WORKS[k],N=CN_NUM;
   else if(k==='hammer'){const b=Math.min(C.block,cnScale(E,N.crush));C.block-=b;fxAt('player',b?`파쇄 · 방어도 -${b}`:'파쇄','info');clog(`으스러트리는 망치: 파쇄 — 내 방어도 -${b}`,'e')}
   else if(k==='cocoon'){cn.noMove=true;if(C.hand.length)C.draw.push(C.hand.pop());fxAt('player','실에 묶임','info');clog('고치와 자연현상: 실에 묶임 — 이동 불가 · 드로우 -1','e')}
   else if(k==='cool'){const pv=cn.kinds[C.turn-1];cn.allow=pv&&pv.length?pv.slice():null;a2Give('cool',N.cool);clog(`냉매와 고정의 이상관념: 냉매 +${N.cool}${cn.allow?` · 지난 턴 갈래 ${cn.allow.map(x=>CN_KIND[x]).join(' · ')}`:''}`,'e')}
-  else if(k==='frost'){const ok=C.hand.filter(c=>!CARDS[c.id].unplayable&&!(C.seal[c.uid]>0)),can=ok.filter(c=>!canPlay(c)),L=can.length?can:ok,c=L.length?pick(L):null;
+  else if(k==='frost'){const ok=C.hand.filter(c=>!CARDS[c.id].unplayable&&!(C.seal[c.uid]>0)),can=ok.filter(c=>!canPlay(c)),L=can.length?can:ok,fx0=C.cnDeck?C.hand.find(x=>x.id==='e_curse'&&!(C.seal[x.uid]>0)):null,c=fx0||(L.length?pick(L):null);
     if(c){cn.pen=c.id;fxAt('player','빨간펜','info');clog(`흘러내리는 서리: 「${CARDS[c.id].name}」에 빨간펜`,'e')}}
   else if(k==='heat'){C.pStr=(C.pStr||0)+N.str;fxAt('player',`힘 +${N.str}`,'info');clog(`터질듯한 열기: 힘 +${N.str}`,'e')}
+  else if(k==='end')clog('모든 것의 끝: 퇴비 집하장을 쓰면 파훼','e')
   else clog('아무것도 없는: 강제 없음','e')}
 
 /* ── 카드를 내기 전 · 낸 뒤 (playCardRaw) ── */
@@ -91,12 +96,13 @@ function cnAfter(c,d,ctx){const C=S.C,E=cnFoe(),cn=E&&E.cn;cnKwClear(E);if(!cn||
       if(!C.pFrozen&&!gs('coolImm')){C.pCool=0;C.pFrozen=true;C.pFrzN=(C.pFrzN||0)+1;C.pFrozenTurn=C.turn;toast('빙결','냉매가 터졌다 — 이번 턴은 더 행동할 수 없다');clog('냉매가 터짐 — 빙결 · 이번 턴 행동 불가','e')}}}
     else if(k==='frost'){if(cn.pen&&c.id===cn.pen&&!cn.penDone){cn.penDone=true;clog('흘러내리는 서리: 빨간펜 카드를 썼다')}}
     else if(k==='heat'){if(kind==='atk')cn.okN++}
+    else if(k==='end'){if(c.id==='re_compost')cn.okN++}
     else if(k==='none')cnWrong(E,cn,c,'카드를 썼다')}
   /* 대사 (시나리오 기획서 커넥터) — 공격이 빗나갔을 때 · 좋은 공격을 받았을 때 */
   if(C.E===E&&alive(E)&&ctx&&ctx.hadAtk){if(!ctx.hit)say(pick(['행위예술인가요?','자세는 좋았지만 아쉽네요']));else if((C.cardHit||0)>=E.maxHp*.1)say(pick(['좋은 연격이에요','나쁘지 않군요']))}}
 
 /* ── 내 턴 끝 (패를 버리기 전) — 파훼 · 오답 판정 ── */
-function cnPassed(cn,k){return k==='spear'||k==='shield'||k==='hammer'||k==='heat'?cn.okN>0:k==='frost'?!cn.pen||cn.penDone:true}
+function cnPassed(cn,k){return k==='spear'||k==='shield'||k==='hammer'||k==='heat'||k==='end'?cn.okN>0:k==='frost'?!cn.pen||cn.penDone:true}
 function cnFreePrep(){const E=cnFoe(),cn=E&&E.cn;return!!(cn&&cn.freePrep)}
 function cnEndTurn(){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')return;const k=cn.q[cn.i],w=CN_WORKS[k],N=CN_NUM;cn.freePrep=false;
   if(k==='frost'&&cn.pen&&!cn.penDone){const c=C.hand.find(x=>x.id===cn.pen);if(c)c._cnKeep=1;cn.wrong.push({id:cn.pen,uid:c?c.uid:0});clog(`오답 ${cn.wrong.length} — 빨간펜 카드를 안 썼다`,'e')}
@@ -141,6 +147,7 @@ const CN_ART={
   cool:`<g fill="none" stroke="${CN_LINE}" stroke-width="1.6"><path d="M10 30l5-9 5 9-5 9z"/><path d="M22 30l5-9 5 9-5 9z"/><path d="M10 54l5-9 5 9-5 9z"/><path d="M22 54l5-9 5 9-5 9z"/><path d="M34 54l5-9 5 9-5 9z"/></g><path d="M35 33l9-6 3 10-9 5z" fill="none" stroke="${CN_INK}" stroke-width="1.8"/>`,
   frost:`<path d="M8 10h44" stroke="${CN_LINE}" stroke-width="2.4"/><path d="M14 10v22q0 5 3 0V10M26 10v34q0 6 3 0V10M40 10v16q0 5 3 0V10" fill="none" stroke="${CN_LINE}" stroke-width="1.5"/><path d="M27.5 54q-4 6 0 9 4-3 0-9z" fill="${CN_INK}"/>`,
   heat:`<path d="M12 24q18-16 36 0v32q-18 16-36 0z" fill="none" stroke="${CN_LINE}" stroke-width="2"/><path d="M30 20l-4 12 7 6-5 10 4 10M26 32l-8 3M33 38l9-2" fill="none" stroke="${CN_INK}" stroke-width="1.7"/>`,
+  end:`<path d="M30 8v40" stroke="${CN_LINE}" stroke-width="2"/><path d="M12 68h36" stroke="${CN_LINE}" stroke-width="1.4" opacity=".6"/><circle cx="30" cy="58" r="3.2" fill="${CN_INK}"/>`,
   none:`<circle cx="30" cy="30" r="8" fill="${CN_LINE}" opacity=".12"/><path d="M14 68q0-22 16-22t16 22z" fill="${CN_LINE}" opacity=".12"/>`,
 };
 function cnRender(){const C=S.C,old=document.getElementById('cnFrame'),E=C&&!C.over&&S.screen==='combat'?cnFoe():null,cn=E&&E.cn,host=document.getElementById('enemy');
