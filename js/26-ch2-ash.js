@@ -90,3 +90,5 @@ function ashLinkHit(E,loss){const C=S.C;if(!E||loss<=0||!E.linkTo||E.linkT<C.tur
 /* 전투 시작 — 보존파 카드가 덱에 있으면 순서를 뽑음 */
 function ashCombatStart(C){const r=S.run;C.loreOn=r.deck.some(c=>CARDS[c.id]&&CARDS[c.id].fac==='pres');if(C.loreOn)ordRoll('보존파');
   C.weaving=0;C.rageArm=0;C.angryNext=0;C.moodOn=0;C.mood=null;C.linkP=null}
+/* 앞에 넣음 — 뒤에 넣으면 다른 /분노/ 설명이 먼저 걸림 */
+STATUS_INFO.unshift([/^조울 · 감동/,'드로우 +1 · 방어도 +30%'],[/^조울 · 분노/,'공격 피해 +30% · 받는 피해 +15%']);

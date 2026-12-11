@@ -48,5 +48,5 @@ function rkAfter(c,d,ctx){const C=S.C;if(!C||C.over)return;
   if(d.type==='atk'){if(C.rkSureN&&c.id!=='re_miss')C.rkSureN=0;
     if(d.needFull&&(C.full||0)<3&&C.reFreeT===C.turn)C.reFreeUsed=1}
   /* 음식 카드 덤: 배식대 뒤로 숨기(먹기 2배) · 긴 쇠스랑(먹기 +1) · 모양과 질감(회복 2배) */
-  if(d.food||d.isFood){let ex=0;if(C.reFoodX2){ex+=d.food||0;C.reFoodX2=0;clog('연계 · 배식대 뒤로 숨기: 음식 카드 먹기 2배')}if(C.reFoodT>=C.turn)ex+=1;if(ex)foodGain(null,ex,true);
+  if(d.food||d.isFood){let ex=0;if(C.reFoodX2){ex+=d.food||0;C.reFoodX2=0;clog('연계 · 배식대 뒤로 숨기: 음식 카드 먹기 2배');linkCard('배식대 뒤로 숨기')}if(C.reFoodT>=C.turn)ex+=1;if(ex)foodGain(null,ex,true);
     if(d.heal&&C.reHealX&&C.reHealX.t===C.turn){C.reHealX=null;clog('모양과 질감: 음식 카드 회복 2배');heal(d.heal)}}}

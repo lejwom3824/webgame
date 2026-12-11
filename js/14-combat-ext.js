@@ -157,7 +157,7 @@ function kvFoeHit(E,loss,hadBlk){const C=S.C;if(!E||!alive(E))return;
 /* 카드를 낸 뒤 — 얼음벽 쌓기 · 빙판 미끄러지기 연계 */
 function kvAfter(c,d,ctx){const C=S.C;
   if(d.type==='atk'&&C.kvWallT===C.turn&&!C.kvWallUsed){C.kvWallUsed=true;if(ctx.hit){clog('얼음벽 쌓기: 첫 공격 적중 — 대상에게 냉매 2');a2Hit('cool',2)}}
-  if(C.kvSpear&&d.wpn&&d.wpn.includes('창')&&ctx.hit){C.kvSpear=0;clog('연계 · 빙판 미끄러지기: 피한 다음 창 카드 적중 — 냉매 +1');a2Hit('cool',1)}}
+  if(C.kvSpear&&d.wpn&&d.wpn.includes('창')&&ctx.hit){C.kvSpear=0;clog('연계 · 빙판 미끄러지기: 피한 다음 창 카드 적중 — 냉매 +1');linkCard('빙판 미끄러지기');a2Hit('cool',1)}}
 /* ── 스타인러 새 카드의 훅 (V3.0) ── */
 const stVulnX=()=>{const C=S.C,v=C&&C.stVuln;return v&&v.t===C.turn?v.x:1};
 const hamFlat=d=>{if(!d.ham)return 0;const C=S.C,n=(d.d||[]).filter(x=>x.t==='atk').length+(d.moreHits?d.moreHits(C):0);return Math.round(((C.hamNext||0)+(C.hamNextT||0))/Math.max(1,n))};
@@ -166,8 +166,8 @@ function stFreeAP(c,d,ctx){const C=S.C;
   if(C.kvFreeNow){C.kvFreeNow=false;return true}
   if(ctx.slot==='def'){clog('순서 · 방어 칸: 남은 거리가 줄지 않음');return true}
   if(d.freeFn&&d.freeFn(C,ctx,c))return true;
-  if(c.id==='st_cold'&&ctx.afterHam){clog('연계 · 식은 쇠 두드리기: 망치질 다음 — 버리지 않고 남은 거리도 줄지 않음');return true}
-  if(d.ham&&C.hamFree){C.hamFree=0;clog('연계 · 맞받아치는 김: 맞은 다음 망치질 — 남은 거리가 줄지 않음');return true}
+  if(c.id==='st_cold'&&ctx.afterHam){clog('연계 · 식은 쇠 두드리기: 망치질 다음 — 버리지 않고 남은 거리도 줄지 않음');linkCard('식은 쇠 두드리기');return true}
+  if(d.ham&&C.hamFree){C.hamFree=0;clog('연계 · 맞받아치는 김: 맞은 다음 망치질 — 남은 거리가 줄지 않음');linkCard('맞받아치는 김');return true}
   return false}
 function stAfter(c,d){const C=S.C;C.stPrev={id:c.id,t:C.turn};if(d.ham&&((C.hamNext||0)+(C.hamNextT||0))){C.hamNext=0;C.hamNextT=0}}
 function stTurnStart(){const C=S.C;if(C.forge)C.forgeTurns=(C.forgeTurns||0)+1;

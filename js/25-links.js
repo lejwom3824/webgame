@@ -17,6 +17,11 @@ const LINK2=[
 /* 심화 연계 (3~5단) — 순서대로 내면 마지막 카드가 강해짐. 자유로울 지니만 원문 보상 */
 const LINK_DEEP=[
   {k:'jini',n:'자유로울 지니',s:['ms_slash','skew','stab','h_strike','weave2'],r:{free:1},t:'불씨 최대 10 · 드로우 최대 12 상한이 없어짐, 그 뒤 3턴마다 불씨 · 드로우 +2'}].filter(x=>x.s.every(id=>CARDS[id]));
+/* V3.7.4.0 (소유자 12월 11일) 카드에는 연계를 적지 않음 — 카드마다 따로 있는 연계는 여기 모으고, 발동했을 때만 알림 · 기록에 열림. [뒤 카드 이름, 앞 조건, 효과] */
+const LINK_CARD=[['김 서림','숨 참기 다음','방어도 1.5배'],['식은 쇠 두드리기','망치질 다음','버리지 않고 남은 거리도 줄지 않음'],['맞받아치는 김','맞은 다음','다음 망치질은 남은 거리가 줄지 않음'],
+  ['맞물린 손','냉매 찔러 넣기 다음','냉매 1 더, 남은 거리가 줄지 않음'],['빙판 미끄러지기','피한 다음','다음 창 카드 적중 시 냉매 +1'],['실을 따라간다','실로 묶기 다음','실 카드 1장 더'],
+  ['쏟아지는 해설','납치 다음','남은 거리가 줄지 않음'],['배식대 뒤로 숨기','피한 다음','다음 음식 카드 먹기 2배'],['시제품 기폭','연마기 다음','풍화 50%가 남음']];
+function linkCard(n){try{if(LINK_CARD.some(x=>x[0]===n))linkOpen('c:'+n,n)}catch(e){}}
 const LINK_KEY='ash-midgard-links-v2';
 function linkSeen(){if(!S.lkSeen){try{S.lkSeen=JSON.parse(localStorage.getItem(LINK_KEY)||'{}')||{}}catch(e){S.lkSeen={}}}return S.lkSeen}
 function linkOpen(k,name){const o=linkSeen();if(o[k])return;o[k]=1;try{localStorage.setItem(LINK_KEY,JSON.stringify(o))}catch(e){}toast('연계 발견',name)}
@@ -49,7 +54,8 @@ const linkDmgX=()=>{const C=S.C;return(C&&C.lk&&C.lk.x)||1};
 function openLinks(back){const m=$('#modal');m.hidden=false;const seen=linkSeen(),nm=id=>CARDS[id].name;
   const two=LINK2.map(x=>seen['2:'+x[0]]?`<li><b>${x[0]}</b><span>${nm(x[1])} → ${nm(x[2])}</span><em>${x[4]}</em></li>`:'<li class="q"><b>???</b></li>').join('');
   const deep=LINK_DEEP.map(x=>seen['d:'+x.k]?`<li><b>${x.n}</b><span>${x.s.map(nm).join(' → ')}</span><em>${x.t}</em></li>`:'<li class="q"><b>???</b></li>').join('');
+  const card=LINK_CARD.map(x=>seen['c:'+x[0]]?`<li><b>${x[0]}</b><span>${x[1]}</span><em>${x[2]}</em></li>`:'<li class="q"><b>???</b></li>').join(''),nc=LINK_CARD.filter(x=>seen['c:'+x[0]]).length;
   const n2=LINK2.filter(x=>seen['2:'+x[0]]).length,nd=LINK_DEEP.filter(x=>seen['d:'+x.k]).length;
   m.innerHTML=`<div class="panel" style="width:min(820px,100%)"><div class="maphead"><div><div class="psub">한 번 발동하면 열린다 · 판이 끝나도 남는다</div><div class="ptitle">연계</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    <div class="lk-scroll"><div class="jm-h">연계 ${n2} / ${LINK2.length}</div><ul class="lk-l">${two}</ul><div class="jm-h">심화 연계 ${nd} / ${LINK_DEEP.length}</div><ul class="lk-l">${deep}</ul></div></div>`;
+    <div class="lk-scroll"><div class="jm-h">연계 ${n2+nc} / ${LINK2.length+LINK_CARD.length}</div><ul class="lk-l">${two}${card}</ul><div class="jm-h">심화 연계 ${nd} / ${LINK_DEEP.length}</div><ul class="lk-l">${deep}</ul></div></div>`;
   $('#mClose').onclick=()=>{closeModal();if(back)back()}}
