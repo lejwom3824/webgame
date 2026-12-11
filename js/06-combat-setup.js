@@ -60,7 +60,7 @@ function startCombat(E0){try{ultReset()}catch(e){}
   if(C.noWs)toast('계약 파기 전투',`이 전투에서는 ${WS2[C.noWs].n} 카드를 쓸 수 없다`);
   if(E.boss){say(BOSS_LINES.start)}
   if(r.next){const t=[];if(r.next.eva)t.push(`회피 ${r.next.eva}`);if(r.next.cost)t.push(`불씨 ${r.next.cost}`);if(r.next.cost1)t.push(`첫 턴 불씨 +${r.next.cost1}`);if(t.length){toast('사건의 여파',t.join(' · '));clog('사건의 여파: '+t.join(' · '))}}
-  a2CombatStart(C);
+  a2CombatStart(C);if(typeof cnDeckSwap==='function')cnDeckSwap(C);/* 커넥터전: 덱을 작품별 기본 카드로 잠시 교체 (34-connector.js) */
   for(const f of C.foes)if(f.boss)bossGuard(f);for(const f of C.foes)ch1Guard(f);
   for(const f of C.foes){C.E=f;chooseIntent()}C.E=C.foes[0];
   startPlayerTurn();sitCheck();

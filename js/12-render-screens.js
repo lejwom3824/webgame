@@ -32,7 +32,7 @@ function renderTop(){
 /* 정비 시간 — 노드가 끝나고 지도 화면에서 카드 보관함과 덱을 오가며 편성, 덱 최소 5장 */
 const PREP_MIN=5;
 /* 전투 중에도 정비를 열어 카드를 빼고 넣을 수 있음 — 바꾸면 이번 턴을 소모함 */
-function prepSync(c,out){const C=S.C;if(!C||C.over)return;if(out){for(const p of[C.draw,C.disc,C.hand,C.exh]){const i=(p||[]).findIndex(x=>x.uid===c.uid);if(i>=0)p.splice(i,1)}}else C.draw.push(c)}/* V2.42.95.31 전투 중 보관함에서 넣은 카드는 버린 카드 더미가 아니라 뽑을 카드 맨 위 — 다음 턴에 바로 패로 */
+function prepSync(c,out){const C=S.C;if(!C||C.over||C.cnDeck)return;if(out){for(const p of[C.draw,C.disc,C.hand,C.exh]){const i=(p||[]).findIndex(x=>x.uid===c.uid);if(i>=0)p.splice(i,1)}}else C.draw.push(c)}/* V2.42.95.31 전투 중 보관함에서 넣은 카드는 버린 카드 더미가 아니라 뽑을 카드 맨 위 — 다음 턴에 바로 패로 */
 /* 카드를 옮겨 다시 그려도 스크롤 위치 유지 — 보관함→덱은 덱이 늘어난 만큼 보관함 제목 기준으로 맞춤 */
 const prepView=()=>{const a=$('#prepScroll'),d=$('#prepDeck');return a?{top:a.scrollTop,dt:d?d.scrollTop:0}:null};
 /* 장비 보관함 — 왼쪽 사람 그림 위 제 몸 자리에 6칸(V3.6.15.5: 머리는 머리에, 손은 손에), 오른쪽 빽빽한 칸. 전투 중에는 확인만, 소유 효과는 발동 중(황금빛) */
@@ -185,7 +185,7 @@ function renderPlayer(){
   if(C.recoil)chips.push(stChip('recoil',C.recoil,`반동 ${C.recoil}`));
   if(C.hold)chips.push(stChip('hold','','버팀'));
   if(C.ashBonus)chips.push(stChip('ash',`+${C.ashBonus}`,`재의 흔적 · 다음 카드 +${C.ashBonus}`));
-  if(C.nextEnergy)chips.push(stChip('nextE',`+${C.nextEnergy}`,`다음 턴 불씨 +${C.nextEnergy}`));if(C.nextDraw)chips.push(stChip('nextD',`+${C.nextDraw}`,`다음 턴 드로우 +${C.nextDraw}`));if(C.lockDisc&&C.lockDisc.length){const t=Math.min(...C.lockDisc.map(x=>x.t))-C.turn;chips.push(stChip('fuse',t,`합성 재료 ${t}턴 뒤 복귀`,'steel'))}
+  if(C.nextEnergy)chips.push(stChip('nextE',`+${C.nextEnergy}`,`다음 턴 불씨 +${C.nextEnergy}`));if(C.nextDraw)chips.push(stChip('nextD',`+${C.nextDraw}`,`다음 턴 드로우 +${C.nextDraw}`));if(C.lockDisc&&C.lockDisc.length){for(const[u,nm]of[[false,'합성 재료'],[true,'궁극기']]){const L=C.lockDisc.filter(x=>!!x.u===u);if(L.length){const t=Math.min(...L.map(x=>x.t))-C.turn;chips.push(stChip('fuse',t,`${nm} ${t}턴 뒤 복귀`,'steel'))}}}
   if(C.pas){if(C.pas.storm!=null)chips.push(stChip('storm','',`몰아치는 격류${pasOn('storm')?'':' · 다음 턴부터'}`,'#9fdcff',!pasOn('storm')));if(C.pas.legend)chips.push(stChip('legend',legendLv(),`전설 ${legendLv()}단계${pasOn('legend')?` · ${C.pas.legend.dmg}/${Math.min(2000,(legendLv()+1)*1000)}`:' · 다음 턴부터'}`,'brass',!pasOn('legend')));if(C.pas.trance!=null)chips.push(stChip('trance','',`무아지경${pasOn('trance')?'':' · 다음 턴부터'}`,'#cfe0f0',!pasOn('trance')));for(const[k,n,col]of[['zone','권역','#f1e2c4'],['ilgyeok','일격필살','#ffd27a'],['fixate','필살의 집념','#f6efe2'],['sea','해수면','#9fdcff'],['rot','회전률','#e8d6b0'],['chainF','연쇄골절','#d9c3a5'],['inertia','관성의 법칙','#cfd8e2'],['heavy','천근','#b9a48a']])if(C.pas[k]!=null)chips.push(stChip(k,'',`${n}${pasOn(k)?'':' · 다음 턴부터'}`,col,!pasOn(k)));if(C.rot)chips.push(stChip('rot',C.rot,`회전 ${C.rot} · 공격 +${C.rot*10}% · 회피 -${C.rot*5}`,'#e8d6b0'))}
   if(noBlk())chips.push(stChip('noBlk',C.noBlkT-C.turn+1,`방어도 획득 불가 ${C.noBlkT-C.turn+1}턴`,'bad'));
   if(C.discount)chips.push(stChip('discount','','파편 장식 · 다음 카드 -1'));

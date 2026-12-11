@@ -90,8 +90,8 @@ const CARDS={
   hf_spin:{name:'진회전',hammer:1,cost:4,type:'atk',rar:'mastery',d:[A(320,440)],text:'공격 320~440\n광역 가중치 3\n다음 턴부터 회전률',flavor:''},
   hf_heavy:{name:'천근추',hammer:1,cost:4,type:'atk',rar:'mastery',d:[A(430,600)],text:'공격 430~600\n다음 턴부터 천근',flavor:''},
   /* 궁극기 */
-  u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅰ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가`},flavor:''},
-  u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%`},flavor:''},
+  u_exec:{name:'처형 집행',cost:3,type:'atk',rar:'ult',ult:1,nord:1,sure:true,d:[A(400,600)],get text(){return`유일\n표식 ${ultMk()}/Ⅴ\n대상의 표식이 Ⅰ 이상일 때 사용\n표식을 전부 소모해 공격 400~600\n회피 불가\n재사용까지 2턴`},flavor:''},
+  u_purge:{name:'처단',cost:4,type:'atk',rar:'ult',ult:1,d:[A(300,450)],xFn:(C,E)=>E&&E.nord?(E.block>0?.5:5):1,sureFn:(C,E)=>!!(E&&E.nord),get text(){return`유일\n피해 ${ultPurge()}/3\n공격 300~450\n노르드교에게 데미지 +400%\n회피 불가\n방어도가 있으면 데미지 -90%\n재사용까지 2턴`},flavor:''},
 };
 const START_DECK=[['slash',3],['guard',3],['breath',2]];/* V2.33.65.16: 시작 덱 8장 — 어설픈 베기 3 · 막기 3 · 숨 고르기 2 */
 const POOL={common:['ms_slash','stab','double','smash','shield','gap','hardtack','prayer','duck','parry','tidy','c_est','c_stance','n_weak','n_tear','n_force'],rare:['steam','mimic','f_pi','ornament','hook','temper']};

@@ -214,6 +214,8 @@ async function playCardRaw(uid,o={}){
   if(d.type==='power')C.powers.push(c);
   else if(exhaust){C.exh.push(c);clog(`「${CARDS[c.id].name}」 소멸`);tutEvent('exh');}
   else if(c._back){delete c._back;C.hand.push(c);clog(`「${CARDS[c.id].name}」 패로 돌아옴`)}
+  /* 궁극기 쿨타임 (소유자 12월 11일) — 합성 재료처럼 2턴 동안 패에서 제외, 그 뒤 버린 카드로 */
+  else if(U&&d.rar==='ult'){(C.lockDisc=C.lockDisc||[]).push({c,t:C.turn+3,u:1});clog(`「${CARDS[c.id].name}」 재사용까지 2턴`)}
   else{C.disc.push(c)}
   if(U){stAfter(c,d);kvAfter(c,d,ctx);ashAfter(c,d,ctx);rkAfter(c,d,ctx);linkAfter();a2AfterPlay(c,d);if(typeof cnAfter==='function')cnAfter(c,d,ctx);C.lastKind=cardKind(d)||d.type;C.useN=C.useN||{};C.useN[c.id]=(C.useN[c.id]||0)+1}
   S.busy=false;

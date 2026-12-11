@@ -31,6 +31,14 @@ const CN_WORKS={
     rule:'강제 없음 · 아무것도 하지 않으면 파훼 · 쓴 카드 1장당 오답 1'},
 };
 const CN_ORDER=['spear','shield','hammer','cocoon','cool','frost','heat'];
+/* 강제 덱 (소유자 12월 11일) — 기믹을 못 따라가는 덱일 수 있으니, 이 전투 동안 덱을 작품별 가장 기본 카드로 완전히 교체
+   창 = 어설픈 베기 · 방패 = 막기 · 아무것도 없는 = 숨 고르기 · 냉매 = 냉매 한 통 · 열기 = 새는 밸브(증기)
+   ★ 망치 = 납치(거리 당기기) · 고치 = 팽팽한 실 · 서리 = 서리 낀 외투, 그리고 '매 턴 8장 모두 패로'는 Claude가 고른 것 — 소유자 확인 필요
+   (망치질 카드는 둔기가 있어야 쓸 수 있어 뺌 · 무기 제한 있는 카드도 뺌) r.deck은 건드리지 않고 전투 더미만 바꿈 → 전투가 끝나면 원래 덱 */
+const CN_DECK=['slash','guard','breath','kv_barrel','st_leak','as_abduct','as_taut','kv_coat'];
+function cnDeckSwap(C){if(!C||!C.foes||!C.foes.some(f=>f.key==='connector'))return;const ids=CN_DECK.filter(id=>CARDS[id]);if(ids.length<5)return;
+  C.draw=shuffle(ids.map(id=>({uid:UID++,id})));C.cnDeck=ids.length;C.loreOn=false;C.artOn=true;
+  toast('덱 교체',`이 전투 동안 작품별 기본 카드 ${ids.length}장`);clog(`덱 교체: 이 전투 동안 작품별 기본 카드 ${ids.length}장 — ${ids.map(id=>CARDS[id].name).join(' · ')}`,'h')}
 const CN_KIND={atk:'공격',def:'방어',sup:'지원'};
 const cnKind=d=>d.type==='atk'?'atk':d.type==='def'?'def':'sup';
 const cnQueue=()=>[...shuffle(CN_ORDER.slice()),'none'];
@@ -43,6 +51,7 @@ function cnEnsureUlt(E){if(!E.hand||E.hand.includes(CN_ULT))return;for(const p o
 
 /* ── 내 턴 시작 (드로우 뒤) — 예고 ↔ 전시 ── */
 function cnTurnStart(){const C=S.C,E=cnFoe();if(!E)return;const cn=E.cn||(E.cn=cnNew());
+  if(C.cnDeck){let g=0;while(g++<20&&C.hand.length<Math.min(C.cnDeck,MAX_HAND)&&drawOne());}/* 강제 덱: 매 턴 8장 모두 패로 */
   for(const c of C.hand)if(c._cnKeep)delete c._cnKeep;
   cn.fire=false;cn.wrong=[];cn.okN=0;cn.pen=null;cn.penDone=false;cn.allow=null;cn.noMove=false;cn.res=null;cn.ap0=null;
   for(const t in cn.kinds)if(+t<C.turn-1)delete cn.kinds[t];
