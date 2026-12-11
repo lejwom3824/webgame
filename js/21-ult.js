@@ -80,12 +80,12 @@ function ultWarnSync(E){if(!S.C||S.C.over)E=null;if(UW.E===E)return;const prev=U
   const spark=()=>{if(UW.E!==E||!S.C||S.C.over||S.C.E!==E||!E.ultArmed||E.ulting){clearInterval(UW.T);return}const p=foeEye(E);if(p)eyeSpark(p.x,p.y,F.col)};
   setTimeout(spark,300);UW.T=setInterval(spark,5000)}
 /* ---------- 발동 공통 ---------- */
-async function ultIntro(E,name,w2){const F=ENEMY_FRAMES[E.key]||{col:'#c0392b',tone:'#7a1a14'},o=L[S.orient];try{sfx('ult')}catch(e){}
+async function ultIntro(E,name,w2){const F=ENEMY_FRAMES[E.key]||(typeof fuCol==='function'&&fuCol(E,name))||{col:'#c0392b',tone:'#7a1a14'},o=L[S.orient];try{sfx('ult')}catch(e){}
   $('#uvig')&&$('#uvig').classList.remove('on');
   const tn=uLayer('utone',null,$('#scene'));tn.style.background=F.tone;tn.animate([{opacity:0},{opacity:.32}],{duration:160,fill:'forwards'});
   for(const[id,pos]of[['ulbT','top:0'],['ulbB','bottom:0']]){const b=uLayer(id,`position:absolute;left:0;right:0;${pos};height:${Math.round(o.H*.08)}px;background:#000;z-index:8;pointer-events:none;transform-origin:50% ${id==='ulbT'?0:100}%`);
     b.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'})}
-  await w2(220);const p=foeEye(E);if(p)eyeSpark(p.x,p.y,F.col,true);await w2(300);
+  await w2(220);const p=foeEye(E)||(typeof fuEye==='function'&&fuEye(E,name));if(p)eyeSpark(p.x,p.y,F.col,true);await w2(300);
   const nm=name.includes('-')?name.split('-').slice(1).join('-'):name,box=uLayer('uname',`position:absolute;left:0;right:0;top:${Math.round(o.H*.4)}px;height:${Math.round(o.H*.14)}px;z-index:8;pointer-events:none`);
   box.innerHTML=['0 0 50% 0','50% 0 0 0'].map(c=>`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-serif);font-size:${Math.round(o.H*.1)}px;font-weight:900;letter-spacing:.18em;color:#fff6e6;text-shadow:0 0 18px ${F.col},0 4px 0 #000;clip-path:inset(${c});opacity:0">${nm}</div>`).join('');
   const[T,B]=box.children;T.animate([{opacity:0,transform:'translateX(-80px)'},{opacity:1,transform:'translateX(-18px)',offset:.6},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
@@ -129,9 +129,11 @@ async function foeUltFx(E,name){const C=S.C;if(REDUCED||!C)return;const o=L[S.or
         const y=cy+10*k;uSlash(cx,y,W+80,y-6,20,90,'#ffffff','#ff6a4a',700);uSlash(cx,y,-80,y-6,20,90,'#ffffff','#ff6a4a',700);lines.push([-80,y-6,W+80,y-6]);try{sfx('cleave')}catch(e){}
         await wait(90);uFlash(.9,140);await wait(60);fx.cracks.forEach(g=>g.remove());fx.cracks=[];try{sfx('shatter')}catch(e){}
         fx.sh=shatterBG(lines,cx,cy,24,420);await wait(150)}}
+    /* 2장 정예 고유 연출 — 35-foe-ult.js */
+    else if(typeof FUX==='object'&&FUX[name])await FUX[name](E,fx,w2);
   }finally{stage.removeEventListener('pointerdown',sk)}}
 async function foeUltEnd(E,name){const C=S.C;if(!C)return;const fx=C.ultFx;C.ultFx=null;E.ulting=false;
-  if(fx){if(fx.sh)await fx.sh;(fx.cracks||[]).forEach(g=>g.remove())}
+  if(fx){if(fx.sh)await fx.sh;(fx.cracks||[]).forEach(g=>g.remove());if(fx.clean)try{fx.clean()}catch(e){}}
   if(document.querySelector('#eart .kfr[data-f]')){await wait(REDUCED?0:450);if(fx&&fx.step)fx.step.cancel();eartReset();kPose('',true);eartAnim([{opacity:.6},{opacity:1}],{duration:300})}
   await ultOutro();ultCheck()}
 /* ---------- 고유 카드 ---------- */

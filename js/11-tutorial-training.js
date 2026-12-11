@@ -264,10 +264,12 @@ const TR_FX_WS=[['stein','스타인러'],['kriv','크리뷔스'],['ash','아쉬�
 const TR_FX_OLD=['명령 이행-처단','행동-처형 집행'];
 function trFxList(){const C=S.C,E=C&&C.E,en=k=>ENEMY[k]?ENEMY[k].name:k,cd=(p,ids)=>ids.filter(id=>CARDS[id]).map(id=>['c:'+id,`${p} · ${cardName(id)}`]);
   const own=E?[...new Set([...(E.fdeck||[]),...(E.hand||[]),...(E.fdisc||[])])].filter(n=>ACT[n]&&ACT[n].ult&&!TR_FX_OLD.includes(n)):[];
+  /* 2장 정예 궁극기 13개는 상대가 누구든 전부 나옴 (35-foe-ult.js) */
+  const fu=typeof FUX==='object'&&typeof FU_OWN==='object'?Object.keys(FUX):[];
   const ws=TR_FX_WS.map(([w,n])=>{const id=Object.keys(CARDS).find(k=>CARDS[k].ws2===w&&CARDS[k].type==='atk'&&!CARDS[k].unplayable);return id?['c:'+id,`${n} · ${cardName(id)}`]:null}).filter(Boolean);
   return[['표식 · 제압',[['chime','표식 종소리 Ⅰ→Ⅴ'],['fin','보스 제압']]],
     ['내 궁극기',[['p_exec',cardName('u_exec')],['p_purge',cardName('u_purge')]]],
-    ['적 궁극기',[...[1,2,3,4,5].map(i=>['e_exec'+i,`처형 집행 · 표식${ROMAN[i]}`]),['e_purge','처단'],...own.map(n=>['u:'+n,`${E.name} · ${n.includes('-')?n.split('-').slice(1).join('-'):n}`])]],
+    ['적 궁극기',[...[1,2,3,4,5].map(i=>['e_exec'+i,`처형 집행 · 표식${ROMAN[i]}`]),['e_purge','처단'],...fu.map(n=>['u:'+n,`${en(FU_OWN[n])} · ${n}`]),...own.filter(n=>!fu.includes(n)).map(n=>['u:'+n,`${E.name} · ${n.includes('-')?n.split('-').slice(1).join('-'):n}`])]],
     ['검',[['w:sword','기본 공격'],...cd('합성',['f_ryeo','f_dae','f_shin','f_yeon']),['storm','몰아치는 격류']]],
     ['창',[['w:spear','기본 공격'],...cd('합성',['sp_zone','sp_tri','sp_pierce','sp_wave'])]],
     ['둔기',[['w:hammer','기본 공격'],...cd('자세',['hm_spin','hm_lift','hm_throw','hm_drop']),...cd('합성',['hf_spin','hf_big','hf_inert','hf_heavy'])]],
