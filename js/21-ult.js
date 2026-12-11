@@ -67,7 +67,7 @@ function eyeSpark(x,y,col,big=false){if(REDUCED)return;const R=big?80:46,w=big?5
   for(const r of[0,90]){usv('path',{d:ray(1),fill:col,opacity:.8,filter:'url(#ugl)',transform:`rotate(${r})`},g);usv('path',{d:ray(1),fill:mixW(col,.35),transform:`rotate(${r})`},g);usv('path',{d:ray(.55),fill:mixW(col,.85),transform:`rotate(${r})`},g)}
   usv('circle',{r:w*1.3,fill:mixW(col,.92)},g);const T=(r,s)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
   g.animate([{transform:T(0,0),opacity:1},{transform:T(15,1.15),opacity:1,offset:.25},{transform:T(30,.9),opacity:1,offset:.55},{transform:T(45,0),opacity:0}],{duration:big?600:500,easing:'ease-out',fill:'forwards'});
-  setTimeout(()=>g.remove(),big?640:540);try{sfx('lock')}catch(e){}}
+  setTimeout(()=>g.remove(),big?640:540)/* V3.6.2.1 눈빛 소리는 끔 — 궁극기 예고 중 5초마다 반복돼서 거슬림 (소유자 지시) */}
 function foeEye(E){const F=ENEMY_FRAMES[E.key];if(!F)return null;return layPt(F.eye[0],F.eye[1])}
 /* ---------- 예고 — 자세 · 맥박치는 가장자리 · 5초마다 눈빛 ---------- */
 const UW={E:null,T:0};
