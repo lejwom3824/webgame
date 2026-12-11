@@ -181,7 +181,7 @@ function markChime(lv){try{sfx('chime',lv)}catch(e){}if(lv<5||REDUCED)return;
 /* 패의 궁극기 카드가 쓸 수 있게 되면 금빛으로 숨 쉼 */
 function ultReadyMark(){const C=S.C;if(!C)return;for(const el of handEls.values()){const c=el._uids&&C.hand.find(x=>x.uid===el._uids[0]);el.classList.toggle('ultok',!!(c&&CARDS[c.id]&&CARDS[c.id].rar==='ult'&&!canPlay(c)))}}
 /* 내 궁극기 — 흑백으로 멈추고 카드 이름, 표식(처단은 칼날 셋)이 빨려 든 뒤 적에게 돌진 */
-let ULT_ON=false;
+let ULT_ON=false,ULT_Z=false,ULT_BACK=null;
 async function ultDash(id){if(REDUCED)return;const C=S.C,E=C.E,o=L[S.orient],x=o.ex,y=o.efeet-o.eh*.55,W=o.W,H=o.H;ULT_ON=true;
   stage.classList.add('ultme');const nm=document.createElement('div');nm.className='ultname';nm.textContent=CARDS[id].name;$('#fx').appendChild(nm);
   const cx=W/2,cy=H*.42;
@@ -196,14 +196,19 @@ async function ultDash(id){if(REDUCED)return;const C=S.C,E=C.E,o=L[S.orient],x=o
       await wait(90);uFlash(.85,140);{const fl=$('#uflash');if(fl)fl.style.background='#e3f4ff'}await wait(60);cr.forEach(g=>g.remove());try{sfx('shatter')}catch(e){}
       const sh=shatterBG(lines,x,y,24,380);await wait(150);nm.classList.add('out');setTimeout(()=>nm.remove(),600);ULT_ON=false;await sh;return}}
   else{for(let i=0;i<3;i++)setTimeout(()=>{const g=fxEl('ultblade',cx+(i-1)*90,cy+160,{'--r':((i-1)*18)+'deg'},900);try{sfx('chime',3+i)}catch(e){}},150+i*140);await wait(900)}
+  /* 기다리는 사이 연출이 걷혔으면(전투가 끝남 등) 확대하지 않음 */
+  if(!ULT_ON){nm.remove();return}
   try{sfx('rise')}catch(e){}
-  for(const el of[$('#scene'),$('#bg')]){el.style.transformOrigin=`${x/W*100}% ${y/H*100}%`;el.animate([{transform:'scale(1)'},{transform:'scale(1.5)'}],{duration:230,easing:'cubic-bezier(.65,0,.95,.45)',fill:'forwards'})}
+  /* 확대한 모습은 인라인 스타일이 잡고 움직임만 애니메이션으로 — 끝난 애니메이션에 기대면 일부 휴대폰에서 확대가 남음 */
+  ULT_Z=true;for(const el of[$('#scene'),$('#bg')]){el.style.transformOrigin=`${x/W*100}% ${y/H*100}%`;el.style.transform='scale(1.5)';el.animate([{transform:'scale(1)'},{transform:'scale(1.5)'}],{duration:230,easing:'cubic-bezier(.65,0,.95,.45)'})}
   await wait(220);fxEl('ultline',W/2,y,{},700);try{sfx('ultHit')}catch(e){}shake(1.5);nm.classList.add('out');setTimeout(()=>nm.remove(),600)}
-async function ultBack(){if(!ULT_ON)return;ULT_ON=false;const els=[$('#scene'),$('#bg')];
-  const an=els.map(el=>el.animate([{transform:'scale(1.5)'},{transform:'scale(.95)',offset:.65},{transform:'scale(1)'}],{duration:440,easing:'ease-out',fill:'forwards'}));
-  await wait(450);ultReset()}
+function ultBack(){if(ULT_BACK)return ULT_BACK;if(!ULT_ON){ultSettle();return Promise.resolve()}ULT_ON=false;
+  const mine=ULT_BACK=(async()=>{try{if(ULT_Z)for(const el of[$('#scene'),$('#bg')]){el.style.transform='';el.animate([{transform:'scale(1.5)'},{transform:'scale(.95)',offset:.65},{transform:'scale(1)'}],{duration:440,easing:'ease-out'})}
+    await wait(450)}finally{if(ULT_BACK===mine){ULT_BACK=null;ultReset()}}})();return mine}
+/* 연출이 끝났는데 확대가 남아 있으면 걷어 냄 — 카드를 다 쓴 뒤, 화면을 다시 그릴 때마다 확인 */
+function ultSettle(){if(ULT_Z&&!ULT_ON&&!ULT_BACK)ultReset()}
 /* 궁극기 돌진의 확대를 완전히 걷어 냄 — 앞으로 당긴 확대(fill forwards)까지 지워야 화면이 원래대로 돌아옴 */
-function ultReset(){ULT_ON=false;for(const el of[$('#scene'),$('#bg')]){if(!el)continue;el.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation)&&!(window.CSSTransition&&a instanceof CSSTransition))a.cancel()});el.style.transformOrigin=''}stage.classList.remove('ultme');document.querySelectorAll('#fx .ultname').forEach(x=>x.remove())}
+function ultReset(){ULT_ON=false;ULT_Z=false;ULT_BACK=null;for(const el of[$('#scene'),$('#bg')]){if(!el)continue;el.getAnimations().forEach(a=>{if(!(window.CSSAnimation&&a instanceof CSSAnimation)&&!(window.CSSTransition&&a instanceof CSSTransition))a.cancel()});el.style.transform='';el.style.transformOrigin='';void el.offsetWidth}stage.classList.remove('ultme');document.querySelectorAll('#fx .ultname').forEach(x=>x.remove())}
 /* 보스 제압 — 마지막 일격 뒤 멈춤, 하얗게 번쩍, 무릎 꿇음, 화면 틀이 깨졌다가 맞춰지고 글자 */
 async function bossFinish(){if(REDUCED)return;const o=L[S.orient],x=o.ex,y=o.efeet-o.eh*.55,W=o.W,H=o.H;let skip=false;const sk=()=>{skip=true};
   const w2=ms=>skip?Promise.resolve():wait(ms);setTimeout(()=>stage.addEventListener('pointerdown',sk,{once:true}),300);

@@ -68,7 +68,7 @@
 .port #modal>.spanel{width:94%}.port .spanel .srow b{font-size:30px}.port .spanel .sopt>span{font-size:22px}
 /* V2.39.86.27 전투 화면 배치 정리 — 색·그림·질감은 그대로, 위치와 크기만 */
 @media (max-aspect-ratio:3/4){#wrap{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px));padding-block:max(4px,env(safe-area-inset-top,0px)) max(4px,env(safe-area-inset-bottom,0px))}}
-#stage.port #ppanel{top:calc((808px + var(--ph,0px) - (var(--uiz,1) - 1)*60px)/var(--uiz,1))}
+#stage.port #ppanel{top:calc((808px + var(--ph,0px) - var(--ppx,0px) - (var(--uiz,1) - 1)*60px)/var(--uiz,1))}
 /* 세로: 폰에서 글자가 12px 아래로 내려가지 않게 */
 #stage.port #topbar{font-size:26px}
 #stage.port #topbar .tb-chip{height:52px;font-size:26px;padding:0 16px}
@@ -335,3 +335,14 @@
 .evchk-c.off{opacity:.45}.evchk-c.on{border-color:#e4c48e;background:#232a3288}
 .evchk-v{font-size:15px;color:var(--bone-dim);min-height:22px}.evchk-v b{color:#f1e6cc;font-size:18px}
 .evchk-v.ok b{color:#8ed3a8}.evchk-v.ng b{color:#ee8a7c}
+/* V3.7.0.2 전투 오른쪽 아래 — 턴 종료 위에 뽑을 카드 · 버린 카드, 그 밑에 도망치기 · 계산 로그: 패가 덮지 않는 자리 */
+#stage.land #piles{flex-direction:column;align-items:stretch;gap:8px;width:212px}
+#stage.land #piles .pcol{gap:8px}
+#stage.land #piles .pilegrp{gap:8px}
+#stage.land #piles .pile{flex:1;width:auto;height:62px;gap:2px;font-size:13px}
+#stage.land #piles .pile b{font-size:24px;line-height:1}
+#stage.land #piles .pilex{flex-wrap:wrap;gap:8px}
+#stage.land #piles .pilex .plate-btn{flex:1 1 40%;min-height:34px;padding:5px 6px}
+#stage.land #dockR.fight{right:24px;bottom:236px}
+/* 세로 화면: 아래 줄 그대로 — 뽑을 카드 · 버린 카드 · (도망치기 / 계산 로그) · 턴 종료 */
+#stage.port #piles .pcol{flex-direction:row}

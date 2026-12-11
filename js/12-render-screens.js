@@ -115,13 +115,13 @@ function openPrep(v,anchor){if(S.prepTab==='pal')S.prepTab='card';const r=S.run,
     save();openPrep(view,to==='deck')});
   if(v&&typeof v.top==='number'){const a=$('#prepScroll'),d=$('#prepDeck');if(a)a.scrollTop=v.top;if(d)d.scrollTop=v.dt}}
 function showCombatUI(){$('#cui').hidden=false;$('#enemy').hidden=false;$('#enemy').className='';positionScene()}
-function hideCombatUI(){try{ultReset()}catch(e){}{const b=document.getElementById('trFxBtn');if(b)b.remove()}{const b=document.getElementById('trBotBtn');if(b)b.remove()}stSheet(null);for(const k of['#dockL','#dockR']){const e=$(k);if(e){e.style.top='';e.style.bottom=''}}if(S.screen!=='title')endTitleScene();{document.querySelectorAll('.knfig').forEach(k=>k.hidden=true)}$('#foebar').hidden=true;{const bx=$('#foefigs');if(bx){bx.hidden=true;bx.innerHTML=''}const o=L[S.orient];if(o.ex0!=null){o.ex=o.ex0;o.ew=o.ew0;o.eh=o.eh0}}const df=$('#dfocus');if(df)df.hidden=true;$('#tut').hidden=true;stage.removeAttribute('data-tut');$('#cui').hidden=true;$('#enemy').hidden=true;$('#hand').innerHTML='';handEls.clear();hideSpeech();$('#prompt').hidden=true}
+function hideCombatUI(){try{ultReset()}catch(e){}S.ppx=0;stage.style.removeProperty('--ppx');{const b=document.getElementById('trFxBtn');if(b)b.remove()}{const b=document.getElementById('trBotBtn');if(b)b.remove()}stSheet(null);for(const k of['#dockL','#dockR']){const e=$(k);if(e){e.style.top='';e.style.bottom=''}}if(S.screen!=='title')endTitleScene();{document.querySelectorAll('.knfig').forEach(k=>k.hidden=true)}$('#foebar').hidden=true;{const bx=$('#foefigs');if(bx){bx.hidden=true;bx.innerHTML=''}const o=L[S.orient];if(o.ex0!=null){o.ex=o.ex0;o.ew=o.ew0;o.eh=o.eh0}}const df=$('#dfocus');if(df)df.hidden=true;$('#tut').hidden=true;stage.removeAttribute('data-tut');$('#cui').hidden=true;$('#enemy').hidden=true;$('#hand').innerHTML='';handEls.clear();hideSpeech();$('#prompt').hidden=true}
 const EFEET0={land:L.land.efeet,port:L.port.efeet};
 function positionScene(){
   const o=L[S.orient],en=$('#enemy');
   /* 적은 그림의 바닥선에 발을 딛음 */
   const gnd=S.screen==='combat'&&S.bg==='view'?sceneGround():null;
-  o.efeet=(gnd?clamp(gnd,S.orient==='land'?560:560,S.orient==='land'?700:800):EFEET0[S.orient])-(S.orient==='port'?(UIZ-1)*180-(L.port.H-1600)*.3:0);
+  o.efeet=(gnd?clamp(gnd,S.orient==='land'?560:560,S.orient==='land'?700:800):EFEET0[S.orient])-(S.orient==='port'?(UIZ-1)*180-(L.port.H-1600)*.3+(S.ppx||0):0);
   if(S.orient==='port'){const ex=L.port.H-1600;o.eh=440+ex*.4;o.ew=Math.round(330*o.eh/440)}
   en.style.width=o.ew+'px';en.style.height=o.eh+'px';en.style.left=(o.ex-o.ew/2)+'px';en.style.top=(o.efeet-o.eh)+'px';
   const sp=$('#speech');
@@ -228,12 +228,12 @@ async function autoLoop(){if(AUTO_RUN)return;AUTO_RUN=true;const skip=new Set();
 function autoToggle(){if(!SET.auto&&S.tb&&S.screen==='combat'){toast('자동 전투','튜토리얼 중에는 쓸 수 없다');return}SET.auto=!SET.auto;saveSet();toast('자동 전투',SET.auto?'켬 — 전투에서 오른쪽 카드부터 쓸 수 있는 카드를 전부 쓴다':'끔');renderTop();if(S.screen==='combat')renderCombat();if(SET.auto)autoLoop()}
 function pilesHTML(C,label,dis,onEnd){
   const tutA=S.screen==='combat'&&!!S.tb;
-  $('#piles').innerHTML=`<div class="pcol"><div class="pilex">${S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}<button class="plate-btn" id="pExh">소멸 ${C.exh.length}</button>${C.log?'<button class="plate-btn" id="pLog">계산 로그</button>':''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div>
-    <div class="pilegrp"><button class="pile" id="pDraw">뽑을 카드<b>${C.draw.length}</b></button><button class="pile" id="pDisc">버린 카드<b>${C.disc.length}</b></button></div></div>
+  /* 턴 종료 위에 뽑을 카드 · 버린 카드 · 도망치기 · 계산 로그 — 패가 덮지 않는 자리 (소멸 더미 버튼은 없앰) */
+  $('#piles').innerHTML=`<div class="pcol"><div class="pilegrp"><button class="pile" id="pDraw">뽑을 카드<b>${C.draw.length}</b></button><button class="pile" id="pDisc">버린 카드<b>${C.disc.length}</b></button></div>
+    <div class="pilex">${S.screen==='combat'?`<button class="plate-btn" id="pFlee" ${dis||!canFlee()?'disabled':''} title="${canFlee()?'1턴을 쓰고 주사위로 도망친다':'정예·보스 전투에서는 도망칠 수 없다'}">도망치기</button>`:''}${C.log?'<button class="plate-btn" id="pLog">계산 로그</button>':''}${S.screen==='combat'&&S.run&&((S.run.equip||[]).length||C.tempEq)?`<button class="plate-btn" id="pEq">장비</button>`:''}</div></div>
     <button id="endTurn" ${dis?'disabled':''}>${label}</button>`;
   $('#pDraw').onclick=()=>openList('뽑을 카드 더미',[...C.draw].sort(deckSort),'순서는 섞여 있습니다');
   $('#pDisc').onclick=()=>openList('버린 카드 더미',[...C.disc]);
-  $('#pExh').onclick=()=>openList('소멸한 카드',[...C.exh],'이번 전투 동안 덱에서 제외');
   if(C.log)$('#pLog').onclick=openLog;
   if($('#pEq'))$('#pEq').onclick=openEquip;
   $('#endTurn').onclick=onEnd;if($('#pFlee'))$('#pFlee').onclick=fleeTry;
@@ -247,5 +247,5 @@ function openLog(){
 }
 /* 아픈건 싫어서: 어떤 방식이든 체력이 줄면 0 */
 function hurtWatch(){const C=S.C,r=S.run;if(!C||!r)return;if(C.hpSeen!=null&&r.hp<C.hpSeen){C.hurtR=true;if(C.noHurtN){C.noHurtN=0;clog(`${PTRAIT.noHurt.n}: 체력이 줄어 0`)}}C.hpSeen=r.hp}
-function renderCombat(){if(!S.C||S.screen!=='combat')return;hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();try{gapRender()}catch(e){}}
+function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle==='function')ultSettle();hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();try{gapRender()}catch(e){}}
 
