@@ -256,21 +256,64 @@ function trBotPanel(){const C=S.C;if(!C||!C.E||C.E.key!=='trbot')return;if(S.bus
   m.innerHTML=`<div class="panel trn" style="width:min(760px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">봇 상태</div></div><button class="btn-ghost" id="trBX">닫기</button></div>${trBotRow(T.bot)}<div class="hint">바꾸면 바로 적용된다 · 봇의 패와 행동 포인트가 새로 채워진다</div></div>`;
   $('#trBX').onclick=closeModal;trBotBind(m,T.bot,()=>{trSave();trBotApply(C.E,T.bot,true);trBotPanel()})}
 function trFxBtn(){let b=$('#trFxBtn');if(!(S.run&&S.run.train)){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='trFxBtn';b.textContent='연출';stage.appendChild(b);b.onclick=e=>{e.stopPropagation();trFxPanel()}}b.hidden=false}
-const TR_FX=[['chime','표식 종소리 Ⅰ→Ⅴ'],['p_exec','내 처형 집행'],['p_purge','내 처단'],['e_exec1','적 처형 집행 · 표식Ⅰ'],['e_exec2','적 처형 집행 · 표식Ⅱ'],['e_exec3','적 처형 집행 · 표식Ⅲ'],['e_exec4','적 처형 집행 · 표식Ⅳ'],['e_exec5','적 처형 집행 · 표식Ⅴ'],['e_purge','적 처단'],['fin','보스 제압']];
-function trFxPanel(){if(!(S.run&&S.run.train&&S.C))return;const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(620px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">연출 보기</div></div><button class="btn-ghost" id="trFxX">닫기</button></div><div class="trfxg">${TR_FX.map(([k,v])=>`<button class="cfb" data-fx="${k}">${v}</button>`).join('')}</div></div>`;
-  $('#trFxX').onclick=closeModal;m.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{closeModal();trFxPlay(b.dataset.fx)})}
+/* 연출 보기 목록 — [묶음, [[키, 글]...]]. 카드 · 적 이름은 정의에서 읽고, 지금 상대가 가진 궁극기는 적 궁극기 묶음 끝에 붙음
+   키: c:카드 = 카드 연출 · w:무기 = 무기별 기본 공격 · u:이름 = 적 궁극기 · s:장면 = 장면 연출 */
+const TR_FX_CARD={f_shin:{pre:()=>shinSuck(120)},f_yeon:{n:6,pre:()=>{S.C.yeonFast={n:5,i:0,dt:100}}},sp_tri:{n:3},hf_inert:{n:4}};
+const TR_FX_WPN={sword:['slash','n_dagger',2],spear:['sp_butt','t_spear',3],hammer:['h_hit','t_hammer',2]};
+const TR_FX_WS=[['stein','스타인러'],['kriv','크리뷔스'],['ash','아쉬부티'],['remi','레미'],['krim','크리밀라']];
+const TR_FX_OLD=['명령 이행-처단','행동-처형 집행'];
+function trFxList(){const C=S.C,E=C&&C.E,en=k=>ENEMY[k]?ENEMY[k].name:k,cd=(p,ids)=>ids.filter(id=>CARDS[id]).map(id=>['c:'+id,`${p} · ${cardName(id)}`]);
+  const own=E?[...new Set([...(E.fdeck||[]),...(E.hand||[]),...(E.fdisc||[])])].filter(n=>ACT[n]&&ACT[n].ult&&!TR_FX_OLD.includes(n)):[];
+  const ws=TR_FX_WS.map(([w,n])=>{const id=Object.keys(CARDS).find(k=>CARDS[k].ws2===w&&CARDS[k].type==='atk'&&!CARDS[k].unplayable);return id?['c:'+id,`${n} · ${cardName(id)}`]:null}).filter(Boolean);
+  const has=typeof cutScene==='function';
+  return[['표식 · 제압',[['chime','표식 종소리 Ⅰ→Ⅴ'],['fin','보스 제압']]],
+    ['내 궁극기',[['p_exec',cardName('u_exec')],['p_purge',cardName('u_purge')]]],
+    ['적 궁극기',[...[1,2,3,4,5].map(i=>['e_exec'+i,`처형 집행 · 표식${ROMAN[i]}`]),['e_purge','처단'],...own.map(n=>['u:'+n,`${E.name} · ${n.includes('-')?n.split('-').slice(1).join('-'):n}`])]],
+    ['검',[['w:sword','기본 공격'],...cd('합성',['f_ryeo','f_dae','f_shin','f_yeon']),['storm','몰아치는 격류']]],
+    ['창',[['w:spear','기본 공격'],...cd('합성',['sp_zone','sp_tri','sp_pierce','sp_wave'])]],
+    ['둔기',[['w:hammer','기본 공격'],...cd('자세',['hm_spin','hm_lift','hm_throw','hm_drop']),...cd('합성',['hf_spin','hf_big','hf_inert','hf_heavy'])]],
+    ['공방 카드',ws],
+    ['타격',[['crit','치명타'],['miss','빗나감'],['knock','넉백'],['flee','도망']]],
+    ['장면',has?[['s:open','오프닝'],['s:win',`${en('priest')} 제압 뒤`],['s:cultist',`${en('cultist')} 앞`],['s:knight1',`${en('inquisitor')} 앞 Ⅰ`],['s:knight2',`${en('inquisitor')} 앞 Ⅱ`],['s:council','성역구 회의'],['s:judge',`${en('nordJudge')} 앞`],['s:flash',`${en('nordJudge')} 제압 뒤`],['s:sortie',`${en('bishop')} 앞`],['s:fall',`${en('bishop')} 제압 뒤`]].filter(x=>SC_CUT[x[0].slice(2)]):[]],
+    ['장면 밖 글',has?[['mono','지도 독백'],['say_me','전투 한마디 · 나'],['say_foe','전투 한마디 · 적'],['strip','전투 로그 띠'],['big','전투 외침']]:[]]].filter(g=>g[1].length)}
+function trFxPanel(){if(!(S.run&&S.run.train&&S.C))return;const m=$('#modal');m.hidden=false;const G=trFxList(),flat=G.flatMap(g=>g[1]);let i=0;
+  m.innerHTML=`<div class="panel trfxp" style="width:min(900px,100%)"><div class="maphead"><div><div class="psub">훈련장</div><div class="ptitle">연출 보기</div></div><button class="btn-ghost" id="trFxX">닫기</button></div>${G.map(([g,xs])=>`<div class="trfxh">${g}</div><div class="trfxg">${xs.map(x=>`<button class="cfb" data-fx="${i++}">${x[1]}</button>`).join('')}</div>`).join('')}</div>`;
+  const p=m.querySelector('.trfxp');p.scrollTop=trFxPanel.top||0;
+  $('#trFxX').onclick=closeModal;m.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{trFxPanel.top=p.scrollTop;closeModal();trFxPlay(flat[+b.dataset.fx][0])})}
+/* 피해 없이 맞는 모습만 — 불꽃 · 타격음 · 멈칫 · 밀림 */
+async function trFxHit(CK,tier){const C=S.C,o=L[S.orient],x=o.ex,y=o.efeet-o.eh*.55,K=CK&&CK.K;sparks(x,y,3+tier*2,K?K.col:null,tier);if(tier>=3)ringFx(x,y,tier);sfx('hit',tier,CK&&CK.id);
+  if(CK)$('#enemy').style.setProperty('--kx',CK.dirx);if(!C.yeonFast)await hitStop(tier,K?(K.stop||0):0);hitEnemyAnim(false)}
+/* 카드 한 장의 연출 — 합성 컷인 → 타마다 카드 연출. wpn: 이 무기를 든 것으로 보고 재생 */
+async function trFxCard(id,o={}){const C=S.C,r=S.run,w0=r.weapon,n=o.n||1;if(!CARDS[id])return;if(o.wpn)r.weapon=o.wpn;
+  try{C.fxCard=id;C.fxN=0;C.fxRe=0;C.fxTot=n;if(CUT_ART[id])await fusionCut(id);if(o.pre)await o.pre();
+    for(let i=0;i<n;i++){const CK=await cardCut(!o.miss);if(o.storm&&!i)stormWhirl();
+      if(o.miss){fxAt('enemy','빗나감','miss');sfx('miss')}else await trFxHit(CK,o.tier||2);await wait(C.yeonFast?0:150)}
+    await wait(o.tail||500)}
+  finally{r.weapon=w0;C.fxCard=null;C.yeonFast=null;if(C.shinBlade){C.shinBlade.remove();C.shinBlade=null}}}
 async function trFxPlay(k){const C=S.C;if(!C||S.busy||C.phase!=='player')return toast('연출','지금은 볼 수 없다');
   const need=k==='e_purge'?'inquisitor':k.startsWith('e_exec')?'nordJudge':null;
   if(need&&C.E.key!==need){C.over=true;hideCombatUI();return trStart(need,()=>trFxPlay(k))}
-  S.busy=true;const E=C.E;
+  S.busy=true;const E=C.E,hold=ms=>wait(REDUCED?Math.min(ms,400):ms);
   try{
     if(k==='chime'){for(let i=1;i<=5;i++){markChime(i);await wait(i<5?520:1600)}}
     else if(k==='p_exec'||k==='p_purge'){const id=k==='p_exec'?'u_exec':'u_purge';if(id==='u_exec'){E.pmk=pmkOf(E);E.pmk.lv=5}await ultDash(id);await wait(500);await ultBack();if(E.pmk)E.pmk.lv=0}
-    else if(k.startsWith('e_')){const name=k==='e_purge'?'명령 이행-처단':'행동-처형 집행',n=k==='e_purge'?0:+k.slice(-1),keep=C.mk.lv;C.mk.lv=n;renderCombat();
+    else if(k.startsWith('e_')||k.startsWith('u:')){const name=k.startsWith('u:')?k.slice(2):k==='e_purge'?'명령 이행-처단':'행동-처형 집행',n=k.startsWith('e_exec')?+k.slice(-1):0,keep=C.mk.lv;if(k.startsWith('e_')){C.mk.lv=n;renderCombat()}
       E.ulting=true;ultCheck();await foeUltFx(E,name);if(C.ultFx)await C.ultFx.impact();await wait(450);await foeUltEnd(E,name);C.mk.lv=keep;renderCombat()}
     else if(k==='fin'){await bossFinish();$('#enemy').classList.remove('dead','kneel')}
-  }finally{S.busy=false;renderCombat()}}
+    else if(k.startsWith('c:')){const id=k.slice(2),d=CARDS[id]||{};await trFxCard(id,Object.assign({tier:d.rar==='mastery'||CUT_ART[id]?3:2,n:d.ws2?2:1},TR_FX_CARD[id]))}
+    else if(k.startsWith('w:')){const[id,wpn,n]=TR_FX_WPN[k.slice(2)];await trFxCard(id,{wpn,n})}
+    else if(k==='storm')await trFxCard('slash',{wpn:'n_dagger',storm:1,tail:900});
+    else if(k==='miss')await trFxCard('slash',{wpn:'n_dagger',miss:1});
+    else if(k==='crit'){await trFxCard('slash',{wpn:'n_dagger',tail:1});fxAt('enemy','치명타','info');critFx();if(!SET.flash)toast('연출','번쩍임 연출 설정 꺼짐');await hold(700)}
+    else if(k==='knock'){knockFx(E,2);await hold(800)}
+    else if(k==='flee'){await fleeAnim(E);await hold(300);const f=$('#enemy');if(f)f.classList.remove('flee')}
+    else if(k.startsWith('s:'))await new Promise(res=>cutScene(k.slice(2),res));
+    else if(k==='mono'){const t=document.createElement('div');t.id='cutmono';t.textContent=SC_MONO[0];stage.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));await wait(3500);t.classList.remove('on');await wait(500);t.remove()}
+    else if(k==='say_me'){battleSay(SC_MONO[1],'me');await wait(2800)}
+    else if(k==='say_foe'){battleSay(SC_CUT.cultist.steps[0].mono,'foe');await wait(2800)}
+    else if(k==='strip'){logStrip(SC_SAY.purge);await wait(3400)}
+    else if(k==='big'){bigSay(SC_SAY.shout);await wait(2900)}
+  }catch(e){console.error(e)}finally{S.busy=false;renderCombat()}}
 /* 세계수 등반을 누를 때마다 — 튜토리얼을 진행할지 물음 */
 function tbAsk(){const m=$('#modal');m.hidden=false;
   m.innerHTML=`<div class="panel" style="width:min(480px,100%)"><div class="ptitle" style="text-align:center">튜토리얼로 넘어갈까요?</div><div class="choices" style="flex-direction:row;justify-content:center;gap:18px;margin-top:10px"><button class="plate-btn tbyn" id="tbYes">네</button><button class="plate-btn tbyn" id="tbNo">아니오</button></div></div>`;

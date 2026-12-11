@@ -102,7 +102,7 @@ function openGameMenu(){if(!inGame())return;
       <button class="choice" id="gmAgain"><b>다시 시작</b><span>같은 덱과 상대로 처음부터</span></button>
       <button class="choice" id="gmPick"><b>카드 고르기</b><span>훈련장으로</span></button>
       ${S.C&&S.C.E&&S.C.E.key==='trbot'?'<button class="choice" id="gmBot"><b>봇 상태</b><span>방어 · 공격 · 행동 포인트 · 회피를 바꾼다</span></button>':''}
-      <button class="choice" id="gmFx"><b>연출 보기</b><span>궁극기·제압·표식 연출을 바로 본다</span></button>
+      <button class="choice" id="gmFx"><b>연출 보기</b><span>궁극기 · 카드 · 타격 · 장면 연출 확인</span></button>
       <button class="choice" id="gmSet"><b>설정</b><span>UI 크기 · 음량 · 효과음 · 화면 흔들림</span></button>
       <button class="choice" id="gmQuit"><b>처음으로</b><span>시작 화면으로</span></button></div></div>`;
     const stop=()=>{closeModal();if(S.C)S.C.over=true;hideCombatUI()};

@@ -167,7 +167,9 @@
 #stage.usplit #cui,#stage.usplit #hand{transform:translate(12px,10px);transition:transform .05s}
 #trFxBtn{position:absolute;left:14px;top:96px;z-index:9;padding:8px 16px;border-radius:10px;border:2px solid var(--brass);background:#1d2127e6;color:var(--brass-hi);font-size:17px}
 .port #trFxBtn{top:150px}
-.trfxg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.trfxg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.port .trfxg{grid-template-columns:repeat(2,1fr)}
+.trfxh{font-size:14px;color:#9aa3ad;letter-spacing:.06em;margin-bottom:-10px}
 .trfxg .cfb{padding:12px;font-size:16px}
 /* 훈련장 */
 #tbov{position:absolute;inset:0;z-index:12;pointer-events:none}

@@ -66,6 +66,8 @@ const SC_CUT={
 };
 const SC_MONO=['보육원을 나온순간부터 사라진 꿈','꿈은 2년전과 달라진게 없다','주교님은 그 하늘이 저 세계수 꼭대기에 있다고 했었지'];
 const SC_MONO_ROWS=[2,3,4];/* 2~4막 (예시안 v5) */
+/* 전투 중 지문 · 외침 — 훈련장 연출 보기(js/11-tutorial-training.js)도 같은 글을 씀 */
+const SC_SAY={purge:'몸에 새겨진 표식은 쉽사리 사라지지 않았다',shout:'"다치지 말랬잖아!"'};
 /* 장면 소리 — 합성음은 지움. 13-fx.js 의 SFX_MIX 에 'cut:knock' 같은 이름으로 연결됨 */
 function cutBeep(kind){try{sfx('cut:'+kind)}catch(e){}}
 function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.remove();if(!sc){if(done)done();return}
@@ -128,6 +130,6 @@ function cutAfterWin(r,top){if(!cutCh1(r)||!top)return null;const f=r.flags=r.fl
   if(top.key==='nordJudge'&&!f.cutFlash){f.cutFlash=1;return'flash'}
   return null}
 /* 처단에 맞았을 때 지문 (한 번) — js/06-combat-enemy.js 가 부름 */
-function cutPurge(){const r=S.run;if(!cutCh1(r)||r.flags.cutPurge)return;r.flags.cutPurge=1;logStrip('몸에 새겨진 표식은 쉽사리 사라지지 않았다')}
+function cutPurge(){const r=S.run;if(!cutCh1(r)||r.flags.cutPurge)return;r.flags.cutPurge=1;logStrip(SC_SAY.purge)}
 /* 사히테가 부른 은빛기사 체력이 절반 이하가 될 때 (한 번) — js/03-enemies.js addKnight 가 부름 */
-function cutKnightHurt(){const r=S.run;if(!cutCh1(r)||r.flags.cutShout)return;r.flags.cutShout=1;bigSay('"다치지 말랬잖아!"')}
+function cutKnightHurt(){const r=S.run;if(!cutCh1(r)||r.flags.cutShout)return;r.flags.cutShout=1;bigSay(SC_SAY.shout)}
