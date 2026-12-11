@@ -12,9 +12,9 @@ const holdF=E=>!!(E&&ENEMY[E.key]&&ENEMY[E.key].fieldHold);
 const spearOn=()=>!!(S.run&&WCLS[S.run.weapon]==='창');
 const pAccD=E=>spearOn()?10*distOf(E):distB(E);
 const pAccX=E=>{const C=S.C;return(E&&E.fixAcc||0)+(C&&C.spAccT&&C.spAccT.t===C.turn?C.spAccT.v:0)};
-const pHit=(E,add)=>hitChance(pAcc()+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-distB(E)-(E.numb||0));
+const pHit=(E,add)=>E&&E.key==='connector'?100:hitChance(pAcc()+(add||0)+pAccD(E)+pAccX(E),holdF(E)?E.eva:E.eva+(E.evaB||0)-distB(E)-(E.numb||0));
 const eAccNow=(E,add)=>holdF(E)?E.acc:enemyAcc()+(add||0)+distB(E);
-const eHit=(E,add,evX)=>hitChance(eAccNow(E,add),pEva()+(evX||0)-distB(E));
+const eHit=(E,add,evX)=>E&&E.key==='connector'?100:hitChance(eAccNow(E,add),pEva()+(evX||0)-distB(E));
 /* V2.39.85.24 최종 데미지 = 반올림((위력 + 고정 추가) × 기본 배율 1.5 × 레벨 비율(공격레벨 ÷ 방어레벨) × (1 + 공격 % 합) × (1 + 취약·증기·깨짐 합) × 그 밖의 배율(표식·치명타 등))
    traits: {n,v,r} — r이 있으면 받는 쪽(취약·증기·깨짐), 없으면 공격 % 합 */
 const DMG_BASE=1.5;

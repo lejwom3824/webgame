@@ -72,7 +72,7 @@ function blueWash(){if(REDUCED)return;const st=$('#stage');if(!st)return;const d
 /* ===== 적 코스트: 체력 바 안 왼쪽 (V2.39.86.27) =====
    채워진 구슬 = 남은 코스트, 어두운 구슬 = 쓴 코스트, 최대 7 이상은 숫자
    카드를 내면 쓴 만큼 구슬이 꺼지고 "−n · 카드 이름"이 바 위에 뜸 */
-function costIn(f){if(!f||f.noAct||!(f.cMax>0))return'';const c=Math.max(0,f.c||0),cm=f.cMax,sp=f._spent&&Date.now()-f._spent.t<900?f._spent:null;
+function costIn(f){if(!f||f.noAct||f.key==='connector'||!(f.cMax>0))return'';const c=Math.max(0,f.c||0),cm=f.cMax,sp=f._spent&&Date.now()-f._spent.t<900?f._spent:null;
   if(Math.max(c,cm)>6)return`<div class="ecost num" title="불씨 ${c} / ${cm}"><b class="cp on"></b><b class="cn">${c}<small>/${cm}</small></b></div>`;
   return`<div class="ecost" title="불씨 ${c} / ${cm}">${[...Array(Math.max(c,cm))].map((_,i)=>`<b class="cp${i<c?' on':''}${sp&&i>=sp.to&&i<sp.from?' gone':''}"></b>`).join('')}</div>`}
 function costBarOf(f){const C=S.C;if(!C)return null;if(f===C.E)return document.querySelector('#eplate .ebar');const i=figFoes().indexOf(f);return document.querySelector(`#foefigs .ufoe[data-foe="${i}"] .fhp`)}

@@ -9,7 +9,7 @@
    · 틀린 뒤 다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함(정비)을 써도 턴이 끝나지 않음 (8-10-1-5)
    ★ 아직 못 넣은 것: 플레이어가 얻는 「아무것도.」 카드(8-10-13-4),
       박수 · 등 돌리고 감상 · 궁극기 발동 장면 같은 그림 연출(8-10-3, 8-10-12-6 ~ 13) */
-const CN_NUM={shield:600,crush:350,str:60,cool:2,burst:200};
+const CN_NUM={shield:600,crush:350,str:60,cool:2,burst:200,ult:.25};/* ult: 궁극기 한 번에 최대 체력의 25% (소유자 12월 11일) */
 const cnScale=(E,n)=>Math.max(1,Math.round(n*((E&&E.dmgMul)||1)));
 const CN_ULT='아무것도.';
 const CN_WORKS={
@@ -18,9 +18,9 @@ const CN_WORKS={
   shield:{n:'모든 것을 막는 방패',line:'이번 주제는... "모든 것을 막는 방패" 입니다!',
     rule:`커넥터 방어도 +${CN_NUM.shield} · 공격 없이 방어 카드를 쓰면 파훼 · 공격 카드 1장당 오답 1`},
   hammer:{n:'으스러트리는 망치',line:'이번 주제는... "으스러트리는 망치" 입니다! 멀리서 보면 그냥 망치예요. 가까이 오셔야 보인답니다.',
-    rule:'파쇄 · 내 방어도 깎임 · 남은 거리 50% 이하에서 공격하면 파훼 · 멀리서 공격하거나 물러나면 오답'},
+    rule:'파쇄 · 내 방어도 깎임 · 망치질 카드를 쓰면 파훼'},
   cocoon:{n:'고치와 자연현상',line:'이번 주제는... "고치와 자연현상" 입니다! 억지로 열면 그건 작품이 아니라 사고예요.',
-    rule:'실에 묶임 · 이동 불가 · 드로우 -1 · 끊지 않고 1턴 버티면 파훼 · 공격으로 실을 끊으면 오답'},
+    rule:'실에 묶임 · 드로우 -1 · 끊지 않고 1턴 버티면 파훼 · 공격으로 실을 끊으면 오답'},
   cool:{n:'냉매와 고정의 이상관념',line:'이번 주제는... "냉매와 고정의 이상관념" 입니다! 한번 정한 건 바꾸지 않는 것, 그게 이 작품의 전부예요.',
     rule:`냉매 +${CN_NUM.cool} · 지난 턴에 쓴 갈래만 쓰면 파훼 · 다른 갈래를 쓰면 빙결, 오답`},
   frost:{n:'흘러내리는 서리',line:'이부분은 마치 촛농같지 않나요? 무언가 떨어지는것 같네요!',
@@ -46,6 +46,7 @@ const CN_DECK=['slash','guard','kv_barrel','st_leak','st_twice','as_taut','re_co
 function cnKwClear(E){if(!E||E.key!=='connector')return;let n=0;for(const k of['weak','vuln','wkF','el','numb','bleed','weath','burn','steam','cool','crack','frost','para','coolPend'])if(E[k]){E[k]=0;n++}
   if(E.brandN&&E.brandN.length){E.brandN=[];n++}if(E.pmk&&E.pmk.lv){E.pmk.lv=0;n++}if(n)clog('아무것도: 키워드 무시','e')}
 function cnDeckSwap(C){if(!C||!C.foes||!C.foes.some(f=>f.key==='connector'))return;const ids=CN_DECK.filter(id=>CARDS[id]);if(ids.length<5)return;
+  for(const f of C.foes)if(f.key==='connector'){f.apMax=0;f.ap=0;f.traits=[]}/* 기믹 전용: 거리 · 무작위 특성 없음 */
   C.draw=shuffle(ids.map(id=>({uid:UID++,id,cn:1})));C.cnDeck=ids.length;C.loreOn=false;C.artOn=true;
   toast('덱 교체',`이 전투 동안 작품별 기본 카드 ${ids.length}장`);clog(`덱 교체: 이 전투 동안 작품별 기본 카드 ${ids.length}장 — ${ids.map(id=>CARDS[id].name).join(' · ')}`,'h')}
 const CN_KIND={atk:'공격',def:'방어',sup:'지원'};
@@ -60,6 +61,7 @@ function cnEnsureUlt(E){if(!E.hand||E.hand.includes(CN_ULT))return;for(const p o
 
 /* ── 내 턴 시작 (드로우 뒤) — 예고 ↔ 전시 ── */
 function cnTurnStart(){const C=S.C,E=cnFoe();if(!E)return;const cn=E.cn||(E.cn=cnNew());
+  cnKwClear(E);
   if(C.cnDeck){const bk=C.exh.filter(x=>x.cn);if(bk.length){C.exh=C.exh.filter(x=>!x.cn);C.draw.push(...bk);clog(`아무것도: 소멸 무시 — ${bk.length}장 돌아옴`,'e')}let g=0;while(g++<20&&C.hand.length<Math.min(C.cnDeck,MAX_HAND)&&drawOne());}/* 강제 덱: 매 턴 8장 모두 패로 */
   for(const c of C.hand)if(c._cnKeep)delete c._cnKeep;
   cn.fire=false;cn.wrong=[];cn.okN=0;cn.pen=null;cn.penDone=false;cn.allow=null;cn.noMove=false;cn.res=null;cn.ap0=null;
@@ -90,7 +92,7 @@ function cnAfter(c,d,ctx){const C=S.C,E=cnFoe(),cn=E&&E.cn;cnKwClear(E);if(!cn||
   if(cn.mode==='show'){
     if(k==='spear'){if(kind==='def')cnWrong(E,cn,c,'방어 카드');else if(kind==='atk')cn.okN++}
     else if(k==='shield'){if(kind==='atk')cnWrong(E,cn,c,'공격 카드');else if(kind==='def')cn.okN++}
-    else if(k==='hammer'){if(d.hammer&&C.hamBlk){}else if(kind==='atk'&&!cn.near)cnWrong(E,cn,c,'멀리서 공격');else if(back)cnWrong(E,cn,c,'물러남');else if(kind==='atk')cn.okN++}
+    else if(k==='hammer'){if(d.hammer&&kind==='atk')cn.okN++}/* 거리 없음 (소유자 12월 11일) — 망치질 카드를 쓰면 파훼 */
     else if(k==='cocoon'){if(back){E.ap=cn.ap0;clog('실에 묶임: 이동 불가 — 남은 거리가 늘지 않음','e')}if(kind==='atk')cnWrong(E,cn,c,'실을 끊음')}
     else if(k==='cool'){if(!cn.allow)cn.allow=[kind];else if(!cn.allow.includes(kind)){cnWrong(E,cn,c,'다른 갈래');
       if(!C.pFrozen&&!gs('coolImm')){C.pCool=0;C.pFrozen=true;C.pFrzN=(C.pFrzN||0)+1;C.pFrozenTurn=C.turn;toast('빙결','냉매가 터졌다 — 이번 턴은 더 행동할 수 없다');clog('냉매가 터짐 — 빙결 · 이번 턴 행동 불가','e')}}}
@@ -113,14 +115,20 @@ function cnEndTurn(){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')r
     if(k==='none')say('이런, 집중이 힘드셨나요?');
     toast('오답',`「${w.n}」 · 연결 ${cn.wrong.length}`);clog(`「${w.n}」 오답 ${cn.wrong.length} — 「${CN_ULT}」 · 같은 작품이 다시 걸린다`,'h');return}
   if(cnPassed(cn,k)){cn.res='ok';E.viewSkip=true;if(k==='none')say('네, 정말로 아무것도 없네요. 감상 타임입니다!');
-    toast('파훼',`「${w.n}」 · 커넥터 1턴 감상`);clog(`「${w.n}」 파훼 — ${E.name} 1턴 감상`,'h')}
+    toast('파훼',`「${w.n}」 · 커넥터 1턴 감상`);clog(`「${w.n}」 파훼 — ${E.name} 1턴 감상`,'h');if(k==='none')return cnWin(E)}
   else{cn.res='pass';clog(`「${w.n}」: 오답은 없지만 강제를 따르지 않음 — 감상 없음`,'e')}
   cn.i++;if(cn.i>=cn.q.length){cn.q=cnQueue();cn.i=0}}
 
-/* ── 궁극기 「아무것도.」 ── */
+/* 「아무것도 없는」 파훼 = 전투 종료 (소유자 12월 11일) — 대사가 보인 뒤 승리 처리 */
+async function cnWin(E){const C=S.C;clog('「아무것도 없는」 파훼 — 전시 종료','h');renderCombat();await wait(1800);if(S.C!==C||C.over)return;C.E=E;E.hp=0;renderCombat();checkEnemy()}
+
+/* ── 궁극기 「아무것도.」 — 한 번에 최대 체력의 25%, 방어도와 상관없이 · 반드시 적중 ── */
 function cnUltIf(E){const cn=E&&E.cn;return!!(cn&&(cn.fire||(cn.mode==='show'&&cn.wrong.length>0)))}
 function cnUltX(E){const cn=E&&E.cn;return Math.max(1,cn?cn.wrong.length:1)}
-function cnUltAfter(hit){const C=S.C,E=C.E,cn=E&&E.cn;if(!cn)return;const ids=new Set(cn.wrong.map(x=>x.id).filter(Boolean));
+async function cnUltAfter(hit){const C=S.C,r=S.run,E=C.E,cn=E&&E.cn;if(!cn)return;
+  {const dmg=Math.max(1,Math.round(r.maxHp*CN_NUM.ult));r.hp=Math.max(0,r.hp-dmg);fxAt('player',`-${dmg}`,'self t2');try{flashHurt(true)}catch(e){}clog(`「${CN_ULT}」: 최대 체력의 25% — 피해 ${dmg}`,'e');renderCombat();
+    if(r.hp<=0){await wait(400);gameOver();return}}
+  const ids=new Set(cn.wrong.map(x=>x.id).filter(Boolean));
   if(hit){let n=0;for(const c of C.hand)if(c._cnKeep||ids.has(c.id)){C.seal[c.uid]=1;n++}if(n){fxAt('player','작품 감상 중','info');clog(`연결점: 패에 남은 오답 카드 ${n}장 — 다음 턴까지 잠김`,'e')}}
   say('과정을 공유하는 것은 좋지만, 그래도 완성품만이 의미를 가진답니다');cn.fire=false;cn.wrong=[]}
 
@@ -136,7 +144,7 @@ function cnChips(){const E=cnFoe(),cn=E&&E.cn;if(!cn||!cn.mode)return[];const ou
   return out}
 /* 패의 카드 표시 — dim: 지금 내면 오답 · pen: 빨간펜 */
 function cnHand(c){const E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')return null;const k=cn.q[cn.i],d=CARDS[c.id];if(!d||d.unplayable)return null;const kind=cnKind(typeof cdef==='function'?cdef(c):d);
-  return{dim:(k==='spear'&&kind==='def')||(k==='shield'&&kind==='atk')||(k==='cocoon'&&kind==='atk')||(k==='cool'&&!!cn.allow&&!cn.allow.includes(kind))||(k==='hammer'&&kind==='atk'&&!(E.apMax>0&&E.ap<=E.apMax/2))||k==='none',
+  return{dim:(k==='spear'&&kind==='def')||(k==='shield'&&kind==='atk')||(k==='cocoon'&&kind==='atk')||(k==='cool'&&!!cn.allow&&!cn.allow.includes(kind))||k==='none',
     pen:k==='frost'&&cn.pen===c.id&&!cn.penDone}}
 const CN_INK='#c9643c',CN_LINE='#d8d2c4';
 const CN_ART={
@@ -163,5 +171,5 @@ if(typeof STATUS_INFO!=='undefined'){
   /* 앞에 넣음 — 작품 이름에 든 '열기' · '냉매' 같은 말이 다른 상태 설명에 먼저 걸리지 않게 */
   STATUS_INFO.unshift([/^예고 · /,'다음 턴에 전시 · 작품에 맞는 상태나 행동 강제']);
   for(const k in CN_WORKS)STATUS_INFO.unshift([new RegExp('^전시 · '+CN_WORKS[k].n),CN_WORKS[k].rule]);
-  STATUS_INFO.unshift([/^고정 · /,'지난 턴에 쓴 갈래 · 이 갈래만 쓰면 파훼'],[/^실에 묶임/,'이동 불가 · 남은 거리를 늘릴 수 없음'],[/^오답 \d/,'턴이 끝날 때 「아무것도.」 · 오답 1개당 위력 150~200, 하나로 이어 한 번에'],[/^보관함 · 턴 소모 없음/,'다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함을 써도 턴 유지']);
+  STATUS_INFO.unshift([/^고정 · /,'지난 턴에 쓴 갈래 · 이 갈래만 쓰면 파훼'],[/^실에 묶임/,'이동 불가 · 남은 거리를 늘릴 수 없음'],[/^오답 \d/,'턴이 끝날 때 「아무것도.」 · 최대 체력의 25% 피해'],[/^보관함 · 턴 소모 없음/,'다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함을 써도 턴 유지']);
 }

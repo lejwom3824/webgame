@@ -150,9 +150,9 @@ function renderEnemy(){
   bishopFace();
   $('#intent').innerHTML='';
   const chips=foeChipsOf(E);
-  const pct=clamp(E.hp/E.maxHp*100,0,100);
-  const ep=$('#eplate');ep.innerHTML=`<div class="ename">${E.name}${E.sub?`<small>${E.sub}</small>`:''}<small>Lv ${E.lv}</small></div>
-    <div class="ebar${pct<=25?' low':''}"><i style="width:${pct}%"></i>${costIn(E)}<span>${Math.max(0,E.hp)} / ${E.maxHp}</span>${E.block?`<b class="blk">${E.block}</b>`:''}</div><div id="echips" class="chips uchips">${chips.join('')}</div>`;
+  const hid=E.key==='connector',pct=hid?100:clamp(E.hp/E.maxHp*100,0,100);
+  const ep=$('#eplate');ep.innerHTML=`<div class="ename">${E.name}${E.sub?`<small>${E.sub}</small>`:''}<small>Lv ${hid?'???':E.lv}</small></div>
+    <div class="ebar${pct<=25?' low':''}"><i style="width:${pct}%"></i>${costIn(E)}<span>${hid?'???':`${Math.max(0,E.hp)} / ${E.maxHp}`}</span>${E.block?`<b class="blk">${E.block}</b>`:''}</div><div id="echips" class="chips uchips">${chips.join('')}</div>`;
   requestAnimationFrame(()=>{const en=$('#enemy');if(en)en.style.setProperty('--ph',(ep.offsetHeight+14)+'px')});
   renderFoeBar();
 }

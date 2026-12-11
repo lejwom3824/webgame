@@ -38,11 +38,12 @@ function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return
   tab=tab||C.foeTab||'card';C.foeTab=tab;const stBox=f===C.E?$('#echips'):fig&&fig.querySelector('.chips');
   const m=$('#modal');m.hidden=false;m.classList.add('side');
   const pas=[...(d.passives||[]).map(([n,t])=>`<div data-pas="${n}"><b>${n}</b>${t}</div>`),...(f.traits||[]).map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t]?TRAITS[t].text:''}</div>`)];
-  const cardTab=`<div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,f.hp)} / ${f.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${f.block||0}</b></div>
-      ${f.noAct?'':`<div data-st="c"><span>불씨</span><b>${f.c??0} / ${f.cMax??0}</b></div><div data-st="ap"><span>남은 거리</span><b>${f.ap??0} / ${f.apMax??0}</b></div>`}
-      <div data-st="atk"><span>공격레벨</span><b>${f.atk}</b></div><div data-st="def"><span>방어레벨</span><b>${f.def}</b></div>
-      <div data-st="acc"><span>명중률</span><b>${f.acc}%</b></div><div data-st="eva"><span>회피</span><b>${f.eva+(f.evaB||0)}%</b></div>
-      ${f.noAct?'':`<div data-st="dist" class="wide"><span>거리 보정</span><b>명중 +${Math.round(distB(f))} · 회피 −${Math.round(distB(f))}</b></div>`}<div data-st="hit" class="wide"><span>내 적중률</span><b>${pHit(f)}%</b></div></div>
+  const hid=f.key==='connector',Q=v=>hid?'???':v;/* 커넥터: 정보 전부 ??? */
+  const cardTab=`<div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Q(`${Math.max(0,f.hp)} / ${f.maxHp}`)}</b></div><div data-st="block"><span>방어도</span><b>${f.block||0}</b></div>
+      ${f.noAct?'':`<div data-st="c"><span>불씨</span><b>${Q(`${f.c??0} / ${f.cMax??0}`)}</b></div><div data-st="ap"><span>남은 거리</span><b>${Q(`${f.ap??0} / ${f.apMax??0}`)}</b></div>`}
+      <div data-st="atk"><span>공격레벨</span><b>${Q(f.atk)}</b></div><div data-st="def"><span>방어레벨</span><b>${Q(f.def)}</b></div>
+      <div data-st="acc"><span>명중률</span><b>${Q(f.acc+'%')}</b></div><div data-st="eva"><span>회피</span><b>${Q(f.eva+(f.evaB||0)+'%')}</b></div>
+      ${f.noAct?'':`<div data-st="dist" class="wide"><span>거리 보정</span><b>${Q(`명중 +${Math.round(distB(f))} · 회피 −${Math.round(distB(f))}`)}</b></div>`}<div data-st="hit" class="wide"><span>내 적중률</span><b>${Q(pHit(f)+'%')}</b></div></div>
     ${f.noAct?'':`<div class="fp-hand" data-st="hand"><span>패</span><div>${(f.hand||[]).map(n=>`<button class="fh" data-n="${n}" style="--fk:${FK_COL[actType(n)]}"><i data-c="${actCost(n,f)}">${actCost(n,f)}</i>${n}</button>`).join('')||'<em>없음</em>'}</div></div>`}
     ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>불씨 ${actCost(f.ultArmed,f)} · ${actText(f.ultArmed)}</span></div>`:''}`;
   m.innerHTML=`<div class="panel fpanel"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||''} · Lv ${f.lv}</div><div class="ptitle">${f.name}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
@@ -70,7 +71,7 @@ function openEnemyInfo(){
   m.innerHTML=`<div class="panel" style="width:min(820px,100%)"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[E.tier]}</div><div class="ptitle">${E.name}${E.sub?` <span class="psub">(${E.sub})</span>`:''}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div style="display:flex;gap:34px;flex-wrap:wrap">
     <div class="stattable"><span>레벨</span><span>${E.lv}</span><span>체력</span><span>${Math.max(0,E.hp)} / ${E.maxHp}</span><span>공격레벨</span><span>${E.atk}</span><span>방어레벨</span><span>${E.def}</span><span>명중률</span><span>${enemyAcc()}%</span><span>회피</span><span>${E.eva}%</span>
-      <span>내 적중률</span><span>${pHit(E)}%</span><span>적의 적중률</span><span>${eHit(E)}%</span></div>
+      <span>내 적중률</span><span>${E&&E.key==='connector'?'???':pHit(E)+'%'}</span><span>적의 적중률</span><span>${E&&E.key==='connector'?'???':eHit(E)+'%'}</span></div>
     <div class="plist" style="flex:1;min-width:0">
       ${(d.passives||[]).map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}
       ${E.traits.map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t].text}</div>`).join('')}

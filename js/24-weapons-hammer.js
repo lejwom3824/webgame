@@ -29,7 +29,7 @@ function shopWeapon(r){const left=WPN_SHOP.filter(k=>!ownWpn(r,k));if(!left.leng
   let t=wpick({1:50,2:35,3:15});for(let i=0;i<3;i++){const L=left.filter(k=>WEAPON[k].tier==+t);if(L.length){const k=pick(L);return{k,price:Math.round(WPN_PRICE[t]*shopMul())}}t=t==1?2:t==2?3:1}return null}
 
 /* ---------- 둔기 거리 규칙 ---------- */
-const hamClose=E=>distOf(E)<=.5;
+const hamClose=E=>!!(E&&E.key==='connector')||distOf(E)<=.5;
 const hamDual=id=>{const d=id&&CARDS[id];return!!(d&&d.hammer&&d.type==='atk')};
 /* 망치 카드가 이번에 공격인지 방어도인지 */
 function hamMode(c){const d=CARDS[c.id],C=S.C;if(!d||!d.hammer||d.type!=='atk')return null;if(C.hamSelf)return'block';if(d.throwAny)return'atk';return hamClose(C.E)?'atk':'block'}
