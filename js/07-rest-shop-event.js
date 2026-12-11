@@ -91,7 +91,7 @@ function showShop(){setTimeout(()=>sitTry('1-2'),600);
   sc.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{const it=sh.cards[+b.dataset.bc];if(r.gold<it.price||it.sold)return;
     const buy=()=>{r.gold-=it.price;it.sold=true;addToDeck(it.id);toast('카드',`「${CARDS[it.id].name}」 — 카드 보관함으로`);save();showShop()};
     if(wpnOk(it.id))return buy();
-    const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="panel" style="width:min(460px,100%)"><div class="ptext">지금 무기로는 쓸 수 없다</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="plate-btn" id="wBuy">산다</button><button class="plate-btn" id="wNo">그만둔다</button></div></div>`;
+    const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="panel" style="width:min(460px,100%)"><div class="ptext">지금 무기로 사용 불가</div><div class="choices" style="flex-direction:row;justify-content:center"><button class="plate-btn" id="wBuy">산다</button><button class="plate-btn" id="wNo">그만둔다</button></div></div>`;
     $('#wBuy').onclick=()=>{closeModal();buy()};$('#wNo').onclick=closeModal});
   sc.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{const it=sh.gear[+b.dataset.bg];if(r.gold<it.price||it.sold)return;r.gold-=it.price;it.sold=true;save();gainGear(it.k,showShop)});
   if($('#sWpn'))$('#sWpn').onclick=()=>{const w=sh.wpn;if(!w||w.sold||r.gold<w.price)return;r.gold-=w.price;w.sold=true;wpnGive(w.k,'장비 보관함으로');showShop()};
@@ -115,11 +115,11 @@ function openEquip(){
   const slots=GSLOT_ORDER.flatMap(s=>r.gear[s].map((k,i)=>`<div class="gslot${k?' g-'+GEAR[k].g:' empty'}"><span class="eqtag">${GSLOT[s].n}${GSLOT[s].k>1?` ${i+1}`:''}${k?` · ${GRADE[GEAR[k].g]}`:''}</span>${k?`<b>${GEAR[k].n}</b><div class="eqt">${GEAR[k].t}</div>${lock?'':`<button class="plate-btn" data-off="${s}:${i}">벗어서 보관</button>`}`:'<i>비어 있음</i>'}</div>`)).join('')
     +`<div class="gslot empty weapon"><span class="eqtag">무기</span><i>${S.run&&S.run.weapon&&WEAPON[S.run.weapon]?WEAPON[S.run.weapon].n:'무기'}</i></div>`;
   const m=$('#modal');m.hidden=false;
-  m.innerHTML=`<div class="panel" style="width:min(1180px,100%);max-height:100%;overflow:auto"><div class="maphead"><div><div class="ptitle">장비</div><div class="psub">장비 칸 8개 · 착용 ${wornGear(r).length} · 보관 ${r.bag.length}${lock?' · 전투 중에는 장비를 바꿀 수 없다':''}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
+  m.innerHTML=`<div class="panel" style="width:min(1180px,100%);max-height:100%;overflow:auto"><div class="maphead"><div><div class="ptitle">장비</div><div class="psub">장비 칸 8개 · 착용 ${wornGear(r).length} · 보관 ${r.bag.length}${lock?' · 전투 중 장비 교체 불가':''}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
     <div class="gslots">${slots}</div>
-    <div class="psub">${tot.length?'장비 합계 · '+tot.join(' · '):'착용한 장비가 없다'}</div>
+    <div class="psub">${tot.length?'장비 합계 · '+tot.join(' · '):'착용한 장비 없음'}</div>
     <div class="ap-h">보관함</div>
-    <div class="eqgrid">${r.bag.length?r.bag.map((k,j)=>gearCardHTML(k,lock?'':gearBlocked(k)?`<div class="eqact"><span class="hint">미드가르드에서는 착용할 수 없음</span></div>`:`<div class="eqact"><button class="plate-btn" data-wear="${j}">착용</button></div>`)).join(''):'<div class="hint">보관한 장비가 없다</div>'}</div>
+    <div class="eqgrid">${r.bag.length?r.bag.map((k,j)=>gearCardHTML(k,lock?'':gearBlocked(k)?`<div class="eqact"><span class="hint">미드가르드에서는 착용할 수 없음</span></div>`:`<div class="eqact"><button class="plate-btn" data-wear="${j}">착용</button></div>`)).join(''):'<div class="hint">보관한 장비 없음</div>'}</div>
     </div>`;
   $('#mClose').onclick=closeModal;
   m.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const[s,i]=b.dataset.off.split(':');const old=takeOff(r,s,+i);if(old)r.bag.push(old);save();renderTop();openEquip()});

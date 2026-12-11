@@ -208,7 +208,7 @@ function showMap2(full){const r0=S.run;heavySync(r0);
   const r=S.run;if(!r.m2||r.m2.v!==3)r.m2=m3Migrate(r);const M=r.m2,L=m3L();S.screen='map';viewFor('map');hideCombatUI();closeModal();r.at=null;renderTop();save();
   const cur=L.nodes[L.cur],t=m3Type(cur,L),ring=L===M,deep=L===M.D;
   const DIST=ring?m2Dist():null;
-  const what=ring?(r.hostile?'모든 공방이 적대 — 모든 막이 전투':`전투 없이 지난 막 ${r.quiet||0}`):L===M.B?'모든 막을 밟을 수 있다 · 나가려면 입구층으로 내려와야 한다':L===M.G?'문 안의 구역 · 바깥으로는 돌아갈 수 없다':'앞으로만 간다';
+  const what=ring?(r.hostile?'모든 공방이 적대 — 모든 막이 전투':`전투 없이 지난 막 ${r.quiet||0}`):L===M.B?'모든 막 이동 가능 · 나갈 때는 입구층으로':L===M.G?'문 안의 구역 · 바깥으로 복귀 불가':'전진만 가능';
   const guide=ring&&cur.kind!=='center'?`중앙정부까지 최소 <b>${DIST[M.cur]}막</b> · ${m2Bearing({x:-cur.x,y:-cur.y})}쪽`:'';
   const zr=zoneRuleLine(),door=ring?`<span>${jmS().open?'중앙정부의 문이 열려 있다':`중앙정부의 문은 닫혀 있다 · ${t2DoorLeft()}`}</span>`:'';
   const optBtn=(attr,type,name,note,cls)=>`<button class="m2opt ${type}${cls||''}" ${attr}><svg viewBox="-15 -15 30 30" aria-hidden="true">${m3Ic(type)}</svg><b>${name}</b>${note?`<small>${note}</small>`:''}</button>`;
@@ -217,7 +217,7 @@ function showMap2(full){const r0=S.run;heavySync(r0);
   if(ring&&cur.kind==='ws')here+=optBtn('data-act="bldg"','ws','건물에 들어간다',zoneKnown(cur.reg)?WS_LAB[cur.reg]:'???',' near');
   if(L===M.B&&t==='entry')here+=optBtn('data-act="out"','entry','건물에서 나간다','바깥 고리로',' near');
   if(t==='rest')here+=optBtn('data-act="rest"','rest','쉰다',`1시간 · 체력 +${Math.round(r.maxHp*BREST_HEAL)}`,' near');
-  if(L===M.G&&t==='dgate')here+=optBtn('data-act="deep"','dgate','심층으로 내려간다','앞으로만 간다',' near');
+  if(L===M.G&&t==='dgate')here+=optBtn('data-act="deep"','dgate','심층으로 내려간다','전진만 가능',' near');
   if(!deep)here+=optBtn('data-act="pass"','rest','시간 보내기','10분마다 체력 1%','');
   const nodeInfo=j=>{const n=L.nodes[j],ty=m3Shown(n,L);
     const name=ring&&n.kind==='ws'?(zoneKnown(n.reg)?WS_LAB[n.reg]:'공방 건물'):ring&&n.kind==='center'?'중앙정부':M2N[ty];
@@ -232,7 +232,7 @@ function showMap2(full){const r0=S.run;heavySync(r0);
       <div class="m2box m2legend">${LEG.map(([k,n])=>`<span class="lg ${k}"><i></i>${n}</span>`).join('')}</div></div>
     <div class="m2here">${here}</div>
     <div class="m2tools"><button class="btn-ghost" id="m2in" aria-label="확대">＋</button><button class="btn-ghost" id="m2out" aria-label="축소">－</button><button class="btn-ghost" id="m2me">내 위치</button><button class="btn-ghost" id="m2all">전체</button></div>
-    <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>지도에서 열린 칸을 누르면 여기에 나온다.</p></div></div>`;
+    <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>열린 칸을 눌러 선택</p></div></div>`;
   else sc.innerHTML=`<div class="m2stage z${ring?cur.reg:L===M.B?L.reg:'C'}"><div class="m2head"><b>${m3Where()}</b>${guide?`<span>${guide}</span>`:''}<span class="${r.hostile&&ring?'bad':''}">${what}</span>${zr?`<span class="m2fld">${zr}</span>`:''}${door}</div><div class="m2opts">${here}${opts}</div>
     <div class="m2tag">누르면 전체 지도</div><div class="m2mini" id="m2mini" tabindex="0" role="button" aria-label="전체 지도 열기"><svg viewBox="${m2MiniBox()}">${m3Svg('mini')}</svg></div>
     <div class="m2full" id="m2full" hidden><svg id="m2fsvg" viewBox="-520 -520 1040 1040">${m3Svg('full')}</svg>
@@ -240,14 +240,14 @@ function showMap2(full){const r0=S.run;heavySync(r0);
       <div class="m2tools"><button class="btn-ghost" id="m2in" aria-label="확대">＋</button><button class="btn-ghost" id="m2out" aria-label="축소">－</button><button class="btn-ghost" id="m2me">내 위치</button><button class="btn-ghost" id="m2all">전체</button><button class="btn-ghost" id="m2close">작게 보기</button></div></div></div>`;
   const showSel=id=>{const o=nodeInfo(id),bx=$('#m2sel');sc.querySelectorAll('.node.sel').forEach(x=>x.classList.remove('sel'));const g=sc.querySelector(`.node[data-id="${id}"]`);if(g)g.classList.add('sel');
     bx.innerHTML=`<small>누른 칸</small><b>${o.name}</b><p>${o.note?o.note+' · ':''}1막 떨어짐</p><div class="m2selb"><button class="btn-main" id="m2go">걸어간다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
-    $('#m2go').onclick=()=>enterNode2(id);$('#m2no').onclick=()=>{if(g)g.classList.remove('sel');bx.innerHTML='<small>누른 칸</small><p>지도에서 열린 칸을 누르면 여기에 나온다.</p>'}};
+    $('#m2go').onclick=()=>enterNode2(id);$('#m2no').onclick=()=>{if(g)g.classList.remove('sel');bx.innerHTML='<small>누른 칸</small><p>열린 칸을 눌러 선택</p>'}};
   const clearSel=()=>{sc.querySelectorAll('.node.sel').forEach(x=>x.classList.remove('sel'));const o=sc.querySelector('.m2path');if(o)o.remove()};
   const showFar=id=>{const path=m2Path(id),bx=$('#m2sel');if(!bx)return;clearSel();const g=sc.querySelector(`.node[data-far="${id}"]`);if(g)g.classList.add('sel');
-    if(!path){bx.innerHTML='<small>누른 칸</small><p>열린 길로는 닿을 수 없다.</p>';return}
+    if(!path){bx.innerHTML='<small>누른 칸</small><p>열린 길로 이동 불가</p>';return}
     const k=path.length-1,min=k*T2.move,tm=min>=60?`${Math.floor(min/60)}시간${min%60?` ${min%60}분`:''}`:`${min}분`,n=M.nodes[id],ty=m3Shown(n,M),name=n.kind==='ws'?(zoneKnown(n.reg)?WS_LAB[n.reg]:'공방 건물'):M2N[ty];
     const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');pl.setAttribute('class','m2path');pl.setAttribute('points',path.map(j=>{const q=m3P(M.nodes[j]);return q.x+','+q.y}).join(' '));fs.appendChild(pl);
-    bx.innerHTML=`<small>누른 칸</small><b>${name}</b><p>${k}칸 떨어짐 · ${k}막 · ${tm}</p><p class="m2dim">가는 길의 칸은 그냥 지나간다 · 도착한 칸의 일만 일어난다</p><div class="m2selb"><button class="btn-main" id="m2go">걸어간다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
-    $('#m2go').onclick=()=>walkFar2(id);$('#m2no').onclick=()=>{clearSel();bx.innerHTML='<small>누른 칸</small><p>지도에서 열린 칸을 누르면 여기에 나온다.</p>'}};
+    bx.innerHTML=`<small>누른 칸</small><b>${name}</b><p>${k}칸 떨어짐 · ${k}막 · ${tm}</p><p class="m2dim">가는 길의 칸은 통과 · 도착한 칸의 일만 발생</p><div class="m2selb"><button class="btn-main" id="m2go">걸어간다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
+    $('#m2go').onclick=()=>walkFar2(id);$('#m2no').onclick=()=>{clearSel();bx.innerHTML='<small>누른 칸</small><p>열린 칸을 눌러 선택</p>'}};
   const pickNode=e=>{const g=e.target.closest('[data-id],[data-far]');if(!g)return false;e.stopPropagation();if(g.dataset.far!=null){if(ring)showFar(+g.dataset.far);return true}if(land&&!g.classList.contains('m2opt')){clearSel();showSel(+g.dataset.id)}else enterNode2(+g.dataset.id);return true};
   sc.querySelectorAll('.m2opt').forEach(b=>b.onclick=b.dataset.act?(e=>{e.stopPropagation();m3Act(b.dataset.act)}):pickNode);
   /* 전체 지도 — 내 위치에서 크게 시작, 끌어서 이동 · 휠이나 두 손가락으로 확대 */
