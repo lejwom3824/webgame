@@ -1,6 +1,7 @@
 "use strict";
 /* ================= 패치 내역 (v1부터 통산 번호) ================= */
 const PATCH=[
+  ['V3.2.4.0','12/11','효과음을 파일로 교체 — 브라우저에서 합성하던 소리를 전부 지우고 받은 WAV 9개를 씀: 카드 사용 · 검 · 창 · 둔기 타격 · 막음 · 빗나감 · 적 접근 · 피격 · 큰 피해 때 숨소리, 같은 소리가 겹치면 작게, 파일이 없는 소리(궁극기 · 연계 · 주사위 · 장면 · 표식 종 등)는 지금 조용함 / 2장 사건 21개를 게임에서 지움 — 2장 지도의 사건 칸은 밟으면 빈 칸이 됨'],
   ['V3.2.3.0','12/11','설정에는 설정 항목만 — 누르면 바로 UI 크기 · 음량 · 연출 · 도움말 스위치가 나옴, 패치 내역 · 저장 기록 · 개발자 모드는 시작 화면 「게임 외」로 / 게임 중 메뉴(Esc)를 돌아가기 · 설정 · 저장하기 · 저장하고 나가기 · 개발자 모드 다섯 줄로, 중단하기는 저장하고 나가기와 합침, 연계 · 보관함은 「게임 외」에서 / 문서에 없고 게임에도 나오지 않던 옛 사건 57개의 글을 코드에서 지움'],
   ['V3.2.2.0','12/11','1장 사건 돌아간 고향 추가 — 1~9막 중 무작위 한 막, 고아원에서 핀터를 만남, 잠시 쉬면 최대 체력의 35% 회복'],
   ['V3.2.1.1','12/11','성직자 제압 뒤 대사를 세 번 나눠 한 줄씩'],
@@ -193,8 +194,8 @@ function openEnvSettings(){
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   $('#sMinVis').onclick=()=>{SET.minVis=!SET.minVis;saveSet();applyMinVis();openEnvSettings()};
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};
-  {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('hit')}}
-  $('#sSound').onclick=()=>{SET.sound=!SET.sound;saveSet();if(SET.sound)sfx('hit');openEnvSettings()};
+  {const v=$('#sVol');v.oninput=()=>{SET.vol=+v.value;$('#sVolN').textContent=v.value;if(sfxOut.g)sfxOut.g.gain.value=sfxVol()};v.onchange=()=>{saveSet();sfx('test')}}
+  $('#sSound').onclick=()=>{SET.sound=!SET.sound;saveSet();if(SET.sound)sfx('test');openEnvSettings()};
   $('#sShake').onclick=()=>{SET.shake=!SET.shake;saveSet();openEnvSettings()};
   $('#sFlash').onclick=()=>{SET.flash=!SET.flash;saveSet();openEnvSettings()};
   $('#sTips').onclick=()=>{SET.tips=!SET.tips;saveSet();openEnvSettings()};

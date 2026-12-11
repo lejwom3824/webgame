@@ -33,7 +33,7 @@ function linkPlay(c,d){const C=S.C,L=linkS(),id=c.id;let free=false;L.x=1;L.post
   for(const x of LINK_DEEP){if(L.done[x.k])continue;const st=L.step[x.k]||0;if(x.s[st]!==id)continue;L.step[x.k]=st+1;
     if(st+1<x.s.length){clog(`심화 연계 ${st+1} / ${x.s.length}`);continue}
     L.done[x.k]=1;if(x.r.free)L.freeT=C.turn;else add(x.r);
-    fxAt('player',x.n,'info');toast('심화 연계',`${x.n} — ${x.t}`);clog(`심화 연계 「${x.n}」 완성 — ${x.t}`,'h');linkOpen('d:'+x.k,x.n);try{sfx('big',.7)}catch(e){}}
+    fxAt('player',x.n,'info');toast('심화 연계',`${x.n} — ${x.t}`);clog(`심화 연계 「${x.n}」 완성 — ${x.t}`,'h');linkOpen('d:'+x.k,x.n);try{sfx('link',.7)}catch(e){}}
   L.prev=id;L.pt=C.turn;return free}
 function linkAfter(){const C=S.C;if(!C||!C.lk||!C.lk.post)return;const L=C.lk,p=L.post;L.post=null;L.x=1;if(C.over)return;const E=C.E;
   if(p.blk&&!noBlk()){C.block+=p.blk;fxAt('player',`+${p.blk} 방어도`,'block')}

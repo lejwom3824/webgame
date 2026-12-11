@@ -118,6 +118,7 @@ async function playCardRaw(uid,o={}){
   if(U&&kvBlockMe(c,d)){renderCombat();layoutHand();if(!o.noTick&&!C.over&&r.hp>0)await apTick(1);return}/* U: 사용시 효과는 카드를 낼 때 한 번만, 재사용은 타격시 효과만 */
   else if(k.hp!=null){if(!c.free){r.hp-=k.hp;if(k.hp)fxAt('player',`-${k.hp}`,'self')}}else if(!c.free&&!(r.train&&r.tInf))C.energy-=k.e;
   
+  if(U)sfx('card');
   if(U&&c.id!=='ornament')C.discount=false;
   if(U&&pt('brand')){r.hp-=3;fxAt('player','낙인 -3','self')}
   if(U){C.cardsT=(C.cardsT||0)+1;if(pt('greed')&&C.cardsT>=4){const l=Math.ceil(r.maxHp*.02);r.hp-=l;fxAt('player',`${PTRAIT.greed.n} -${l}`,'self');clog(`${PTRAIT.greed.n}: 체력 ${l} 소모`);stillCheck()}
@@ -288,13 +289,13 @@ async function diceFocus(o){
   el.hidden=false;el.className='dfocus '+(o.foe?'foe':'me');
   el.innerHTML=`<div class="df-lb">${o.lb}</div><div class="df-row"><div class="df-die">${d36SVG(o.a,'rolling')}</div><div class="df-info"><div class="df-pow"></div><div class="df-res"></div></div></div>`;
   const die=el.querySelector('.df-die');
-  for(let i=0,n=fast?3:7;i<n;i++){die.innerHTML=d36SVG(ri(o.a,o.b),'rolling');if(i%2===0)sfx('miss',.2);await w(fast?40:50)}
+  for(let i=0,n=fast?3:7;i<n;i++){die.innerHTML=d36SVG(ri(o.a,o.b),'rolling');if(i%2===0)sfx('diceTick',.2);await w(fast?40:50)}
   die.innerHTML=d36SVG(o.r0,o.hit?'ok':'ng');
   el.querySelector('.df-pow').innerHTML=`<span>주사위 ${o.r0}${o.a!==o.b?` <small>(${o.a}~${o.b})</small>`:''}</span><span>위력 <b>${o.pow}</b></span>`;
   await w((fast?150:280)*K);
   const res=el.querySelector('.df-res');res.className='df-res '+(o.hit?(o.dmg>0?'hit':'blk'):'miss');
   res.innerHTML=o.hit?`<em>적중률 ${o.ch}%</em><b>${o.dmg>0?o.dmg:`막힘 ${o.bl}`}</b><em>${o.dmg>0?(o.bl?`피해 · 방어도 ${o.bl} 흡수`:'피해'):'방어도가 모두 막음'}</em>`:`<em>적중률 ${o.ch}%</em><b>빗나감</b>`;
-  sfx(o.hit?(o.dmg>0?'hit':'block'):'miss',.5);
+  sfx(o.hit?(o.dmg>0?'diceHit':'diceBlock'):'diceMiss',.5);
   await w((fast?280:520)*K);
   el.classList.add('out');DF_T=performance.now();await wait(120);el.hidden=true;el.classList.remove('out');
 }
@@ -368,7 +369,7 @@ function fixedDmg(n,label,trueD,indirect){
   const C=S.C,E=C.E;if(C.over||n<=0)return 0;
   let b=0;if(!trueD){b=Math.min(E.block,n);E.block-=b}let l=n-b;if(indirect&&!phaseFoe(E))l=Math.min(l,Math.max(0,E.hp-1));E.hp-=l;if(E.hp<=0)E.dotKill=true;if(dagger()&&l>0)heal(l*.05);hurtFace(l);if(b)knightCheck();
   clog(`${label} ${n} (${trueD?'트루 데미지':indirect?'간접 피해 · 체력 1까지':'고정 피해'} · 공식 없음)${b?` · 방어도 ${b} 흡수`:''} → 피해 ${l}`);
-  fxAt('enemy',`${label} ${l}`,'info');if(l>0){const o=L[S.orient];sparks(o.ex,o.efeet-o.eh*.55,8);sfx('hit',.7)}hitEnemyAnim(false);renderCombat();checkEnemy();return l;
+  fxAt('enemy',`${label} ${l}`,'info');if(l>0){const o=L[S.orient];sparks(o.ex,o.efeet-o.eh*.55,8);sfx('fixed',.7)}hitEnemyAnim(false);renderCombat();checkEnemy();return l;
 }
 function heal(n){
   const r=S.run,C=S.C;if(C&&C.foes&&r.maxHp<1)return;let a=Math.round(n*(1)*(pt('healDown')?.75:1)*(1+gs('healPct')/100));

@@ -151,23 +151,4 @@ function d36SVG(n,state){
 }
 /* ================= 일반 이벤트 (웹게임 문서: 일반 이벤트) ================= */
 const PLACE={midgard:'미드가르드',nidavellir:'니다벨리르',asgard:'아스가르드'};
-const GEV={
-  membrane:{place:'nidavellir',title:'막을 통과하다',text:'철제 돔 위로 투명한 막이 감싸고 있다. 한 점으로 곧게 지나가면 아무 일도 없다.',choices:[
-    {b:'곧게 뛰어든다',chk:{s:'acc',d:'normal'},ok:{s:'무사히 통과, 다음 전투 첫 턴 불씨 +1',fx:[['next','cost1',1]]},ng:{s:'속도가 모자라 튕겨남, 어디로 떨어질지 모른다, 체력 -20%',fx:[['hpPct',-20]]}},
-    {b:'천천히 미끄러져 내려간다',s:'떨어지는 힘을 그대로 받는다, 체력 -10%',fx:[['hpPct',-10]]}]},
-  steinler:{place:'nidavellir',title:'스타인러의 장인',text:'노인이 맨손으로 증기 장치를 고친다. 아직 드워프의 손길이 남아 있는 곳이다.',choices:[
-    {b:'수리를 돕는다',chk:{s:'atk',d:'normal'},ok:{s:'스타인러 공방의 증기 장치 획득',fx:[['card','steam']]},ng:{s:'증기에 데어 체력 -12',fx:[['hp',-12]]}},
-    {b:'장치를 산다',s:'실링 -70, 스타인러 공방의 증기 장치 획득',cost:70,fx:[['gold',-70],['card','steam']]}]},
-  krivus:{place:'nidavellir',title:'크리뷔스의 냉동 창고',text:'문틈으로 하얀 냉기가 새어 나온다. 가장 힘들게 만들어지고 가장 빨리 소모되는 것들이 쌓여 있다.',choices:[
-    {b:'문을 연다',chk:{s:'def',d:'hard'},ok:{s:'크리뷔스 공방의 냉매 주머니 2장',fx:[['card','frost',2]]},ng:{s:'다음 전투 동안 불씨 -1',fx:[['next','cost',-1]]}},
-    {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
-  ashbuti:{place:'nidavellir',title:'아쉬부티 전시실',text:'유물의 파편이 예술품이 되어 유리 안에 걸려 있다. 해설사가 교육 과정을 권한다.',choices:[
-    {b:'파편을 만진다',chk:{s:'acc',d:'hard'},ok:{s:'아쉬부티 공방의 파편 장식 획득',fx:[['card','ornament']]},ng:{s:'경비에게 잡혀 실링 -60',fx:[['gold',-60]]}},
-    {b:'해설을 듣는다',s:'아무 일도 없다',fx:[]}]},
-  krimila:{place:'nidavellir',title:'크리밀라 시연회',text:'인간의 기술로 신의 능력을 흉내 낸 무구를 시연한다. 표적이 되어 줄 자원자를 찾는다.',choices:[
-    {b:'표적이 된다',chk:{s:'def',d:'normal'},ok:{s:'크리밀라 공방의 모조 무구 획득',fx:[['card','mimic']]},ng:{s:'체력 -25%',fx:[['hpPct',-25]]}},
-    {b:'관객석에 남는다',s:'아무 일도 없다',fx:[]}]},
-  huginn:{place:'nidavellir',title:'후긴과 무닌의 자명종',text:'흑백 까마귀가 튀어나와 무언가를 정의한다. 맞든 틀리든, 그때부터 그것은 그렇게 불린다.',choices:[
-    {b:'까마귀에게 내 이름을 묻는다',s:'특성 1개가 무작위 특성으로 바뀜',fx:[['traitSwap']]},
-    {b:'자명종을 멈춘다',chk:{s:'acc',d:'hard'},ok:{s:'실링 +120',fx:[['gold',120]]},ng:{s:'이번 장 동안 상점 가격 +25%',fx:[['act','shopUp',.25]]}}]},
-};
+const GEV={};/* 일반 사건 표 — 2장 사건은 소유자가 쓴 적이 없어 전부 지움 (12월 11일). 1장 사건은 js/23-ch1-events.js 의 EV1 */

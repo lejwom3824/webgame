@@ -106,7 +106,7 @@ function pMarkTick(){const C=S.C,P=C.turn-1;if(!nordW())return;let up=0;for(cons
 /* V2.33.65.16: 궁극기 획득 — 적이 쓴 궁극기를 맞고 버티면(회피·방어로 버텨도) 1장, 같은 궁극기는 1장만 */
 const ULT_GET={'행동-처형 집행':'u_exec','명령 이행-처단':'u_purge'};
 function ultGain(name){const r=S.run,id=ULT_GET[name];if(!id||!r||r.mode!=='human')return;r.ults=r.ults||[];if(r.ults.includes(id))return;r.ults.push(id);addToDeck(id);clog(`궁극기 「${name}」을(를) 버텼다 → 「${CARDS[id].name}」 획득`,'h');toast('궁극기',`「${CARDS[id].name}」 — 맞고 버텨 얻었다 · 카드 보관함으로`);save()}
-function badFx(){if(REDUCED)return;let v=$('#badfx');if(!v){v=document.createElement('div');v.id='badfx';stage.appendChild(v)}v.className='';void v.offsetWidth;v.className='on';try{sfx('hurt',.7)}catch(e){}setTimeout(()=>{const ch=[...document.querySelectorAll('#ppanel .chip.bad')].pop();if(ch){ch.classList.remove('slam');void ch.offsetWidth;ch.classList.add('slam')}},40)}
+function badFx(){if(REDUCED)return;let v=$('#badfx');if(!v){v=document.createElement('div');v.id='badfx';stage.appendChild(v)}v.className='';void v.offsetWidth;v.className='on';try{sfx('bad',.7)}catch(e){}setTimeout(()=>{const ch=[...document.querySelectorAll('#ppanel .chip.bad')].pop();if(ch){ch.classList.remove('slam');void ch.offsetWidth;ch.classList.add('slam')}},40)}
 function buffBreak(who){const C=S.C;if(!C||REDUCED)return;const box=who==='player'?$('#ppanel .chips'):$('#echips');if(!box)return;const o=stage.getBoundingClientRect(),sc=S.scale||1;
   box.querySelectorAll('.chip').forEach(ch=>{if(!/^(힘|약화|허약|취약)/.test(chipText(ch)))return;const a=ch.getBoundingClientRect(),g=ch.cloneNode(true);g.classList.add('chipbreak');g.style.left=(a.left-o.left)/sc+'px';g.style.top=(a.top-o.top)/sc+'px';stage.appendChild(g);setTimeout(()=>g.remove(),760)})}
 const eFracOn=E=>!!(E&&S.C&&E.fracEnd!=null&&S.C.turn<=E.fracEnd);
@@ -211,7 +211,7 @@ function clerkClamp(v,E){if(!E||E.key!=='clerk')return v;const C=S.C,r=S.run,T=C
 async function enemyStrike(die,o={}){
   const C=S.C,E=C.E,r=S.run;
   if(C.palShield){C.palShield=false;await wait(500);fxAt('player','대신 맞음','info');clog('부상당한 노르드교 단원이 대신 맞고 쓰러졌다','e');return 0}
-  if(E.key!=='bishop'&&!REDUCED&&!C.ultFx){const en=$('#enemy');en.classList.remove('lunge');void en.offsetWidth;en.classList.add('lunge');await wait(150);setTimeout(()=>en.classList.remove('lunge'),200)}
+  if(E.key!=='bishop'&&!REDUCED&&!C.ultFx){const en=$('#enemy');en.classList.remove('lunge');void en.offsetWidth;en.classList.add('lunge');sfx('reach');await wait(150);setTimeout(()=>en.classList.remove('lunge'),200)}
   const gm=o.gim&&GIM[o.gim];let ch=eHit(E,(o.accAdd||0)-(E.fog?10:0));if(E.fog){E.fog=0;clog(`${E.name}: 뜨거운 김 — 명중 -10%`,'e')}if(E.trAtk==='sure')ch=100;else if(E.trAtk==='miss')ch=0;let roll=E.tut?1:ri(1,100);
   if(gm&&o.gim==='read')ch=gm.ok()?0:100;
   const her=!!(S.run.flags&&S.run.flags.heresy);if(o.exec||(o.purge&&her))ch=100;

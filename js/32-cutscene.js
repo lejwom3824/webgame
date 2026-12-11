@@ -66,17 +66,8 @@ const SC_CUT={
 };
 const SC_MONO=['보육원을 나온순간부터 사라진 꿈','꿈은 2년전과 달라진게 없다','주교님은 그 하늘이 저 세계수 꼭대기에 있다고 했었지'];
 const SC_MONO_ROWS=[2,3,4];/* 2~4막 (예시안 v5) */
-let cutCtx=null;
-function cutBeep(kind){if(typeof SET!=='undefined'&&SET.sound===false)return;
-  try{cutCtx=cutCtx||new(window.AudioContext||window.webkitAudioContext)();if(cutCtx.state==='suspended')cutCtx.resume();const v=typeof SET!=='undefined'&&SET.vol!=null?Math.max(0,Math.min(1,+SET.vol)):1;
-    const hit=(t,f)=>{const o=cutCtx.createOscillator(),g=cutCtx.createGain();o.type=kind==='knock'?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+.18);g.gain.setValueAtTime(.22*v+.0001,t);g.gain.exponentialRampToValueAtTime(.001,t+(kind==='knock'?.16:.6));o.connect(g);g.connect(cutCtx.destination);o.start(t);o.stop(t+.65)};
-    const n=cutCtx.currentTime;
-    const noise=(at,len,vol,fq)=>{const b=cutCtx.createBuffer(1,Math.floor(cutCtx.sampleRate*len),cutCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=cutCtx.createBufferSource(),f=cutCtx.createBiquadFilter(),g=cutCtx.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=fq;g.gain.value=vol*v;s.connect(f);f.connect(g);g.connect(cutCtx.destination);s.start(at)};
-    if(kind==='knock'){hit(n,150);hit(n+.22,150)}
-    else if(kind==='step'){for(let i=0;i<3;i++){hit(n+i*.55,90);noise(n+i*.55,.12,.25,900)}}/* 무거운 금속 발소리 */
-    else if(kind==='flesh'){noise(n,.25,.4,500);noise(n+.35,.4,.35,300);noise(n+.9,.2,.4,600)}/* 피육음 · 뜯어지는 소리 */
-    else if(kind==='crowd'){for(let i=0;i<8;i++)noise(n+Math.random()*.9,.3,.06,700)}/* 웅성거림 */
-    else hit(n,66)}catch(e){}}
+/* 장면 소리 — 합성음은 지움. 파일이 생기면 13-fx.js 의 SFX_KIND 에 'cut:knock' 같은 이름으로 연결 */
+function cutBeep(kind){try{sfx('cut:'+kind)}catch(e){}}
 function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.remove();if(!sc){if(done)done();return}
   L=document.createElement('div');L.id='cutlayer';L.className='cut'+(sc.lb?' lb':'');
   L.innerHTML='<div class="cut-art"></div><div class="cut-st"></div><div class="cut-shade"></div><div class="cut-mono"></div><div class="cut-bar t"></div><div class="cut-bar b"></div><div class="cut-sub" hidden><div class="cut-who"></div><div class="cut-line"></div></div><div class="cut-tools"><button class="btn-ghost" data-k="log">기록</button><button class="btn-ghost" data-k="skip">건너뛰기</button></div>';

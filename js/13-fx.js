@@ -24,43 +24,32 @@ function slashFx(x,y,tier,sc=1){if(REDUCED)return;const n=1;
 function sparks(x,y,n,col,tier=1,sc=1){if(REDUCED)return;for(let i=0;i<n;i++){const r=rnd()*360;
   fxEl('spark',x,y,{'--r':r+'deg','--d':(60+rnd()*90*(1+tier*.35))*sc+'px','--l':(8+rnd()*12)*sc+'px','--t':(.32+rnd()*.25)+'s',...(col?{'--c':col}:{})},650)}}
 function ringFx(x,y,tier){if(REDUCED)return;fxEl('shock',x,y,{'--rs':tier>=3?5:3.5},450)}
-/* 효과음 — 브라우저에서 직접 합성 (파일 없음) */
+/* 효과음 — sfx/ 폴더의 WAV 파일을 재생 (V3.2.4.0). 브라우저에서 합성하던 소리는 전부 지움.
+   sfx(이름): SFX_KIND 에 있는 이름만 소리가 남. 없는 이름은 조용함 — 파일이 생기면 표에 한 줄 추가 */
 let AC=null;
 /* 음량 (환경설정) — 모든 효과음이 지나는 출구. SET.vol 0~100, 기본 100 */
 const sfxVol=()=>Math.max(0,Math.min(100,SET.vol==null?100:SET.vol))/100;
 function sfxOut(a){if(!sfxOut.g||sfxOut.a!==a){sfxOut.g=a.createGain();sfxOut.g.connect(a.destination);sfxOut.a=a}sfxOut.g.gain.value=sfxVol();return sfxOut.g}
-function sfx(kind,amt=1){
-  if(!SET.sound)return;let a;try{a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume()}catch(e){return}
-  const t=a.currentTime,out=sfxOut(a),v=Math.min(1.5,amt);
-  if(!sfx.nb){const b=a.createBuffer(1,a.sampleRate*.4|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;sfx.nb=b}
-  const noise=(dur,f,q,vol,type='bandpass')=>{const s=a.createBufferSource();s.buffer=sfx.nb;
-    const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+dur+.02)};
-  const tone=(f0,f1,dur,vol,type='sine',dl=0)=>{const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t+dl);o.frequency.exponentialRampToValueAtTime(f1,t+dl+dur);
-    const g=a.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.setValueAtTime(vol,t+dl);g.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dl+dur+.02)};
-  if(kind==='hit'){noise(.09,2600,.9,.35*v);noise(.16,500,.7,.35*v,'lowpass');tone(170,48,.16,.55*v)}
-  else if(kind==='big'){noise(.12,2200,.7,.5*v);noise(.35,380,.6,.55*v,'lowpass');tone(120,32,.38,.8*v,'triangle');tone(60,28,.45,.5*v,'sine',.02)}
-  else if(kind==='block'){tone(2300,1500,.14,.08,'square');tone(1250,900,.2,.08,'triangle');noise(.07,5200,3,.22)}
-  else if(kind==='miss'){noise(.2,1200,1.4,.18,'bandpass')}
-  else if(kind==='hurt'){tone(95,38,.28,.7*v,'triangle');noise(.18,700,.7,.4*v,'lowpass')}
-  else if(kind==='gore'){/* 파육음: 젖은 살이 찢기는 소리 — 짧은 잡음 덩어리를 겹치고 낮게 꺼지는 울림 */
-    const at=(dl,dur,f,q,vol,type)=>{const s2=a.createBufferSource();s2.buffer=sfx.nb;s2.playbackRate.value=.55+rnd()*.5;const fl=a.createBiquadFilter();fl.type=type||'bandpass';
-      fl.frequency.setValueAtTime(f,t+dl);fl.frequency.exponentialRampToValueAtTime(Math.max(60,f*.35),t+dl+dur);fl.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(.0001,t+dl);g.gain.linearRampToValueAtTime(vol,t+dl+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);s2.connect(fl).connect(g).connect(out);s2.start(t+dl);s2.stop(t+dl+dur+.05)};
-    [0,.09,.15,.27,.36,.52,.6].forEach((dl,i)=>at(dl,.16+rnd()*.14,900+rnd()*1400,2+rnd()*3,.55-.04*i));
-    at(.05,.7,420,.8,.6,'lowpass');at(.4,.9,260,.7,.5,'lowpass');
-    tone(70,26,.9,.9,'sine',.02);tone(140,40,.35,.35,'triangle',.3)}
-  else if(kind==='slashEx'){noise(.12,2600+amt*300,1.4,.32,'bandpass');tone(1800+amt*120,500,.12,.05,'sawtooth');noise(.05,6000,4,.12,'highpass')}
-  else if(kind==='cleave'){noise(.35,1500,.7,.6,'bandpass');noise(.8,260,.5,.75,'lowpass');tone(160,40,.9,.8,'sawtooth');tone(60,22,1.2,.7,'sine',.04)}
-  else if(kind==='clank'){tone(420,380,.25,.18,'triangle');tone(1260,1180,.18,.06,'square');noise(.12,900,1.5,.25,'bandpass');tone(70,40,.3,.35,'sine')}
-  else if(kind==='chime'){const f=[220,261.63,293.66,329.63,392][Math.max(0,Math.min(4,Math.round(amt)-1))];noise(.02,5200,3,.08,'highpass');tone(f,f*.995,.55,.1,'sine');tone(f*2.76,f*2.74,.32,.035,'triangle');tone(f*5.4,f*5.3,.14,.015,'sine')}
-  else if(kind==='chord'){[220,261.63,329.63,440].forEach((f,i)=>{tone(f,f*.996,1.3,.075,'sine',i*.05);tone(f*2.76,f*2.74,.4,.02,'triangle',i*.05)});tone(110,109.5,1.5,.08,'triangle')}
-  else if(kind==='lock'){tone(1900,1300,.05,.12,'square');noise(.05,4200,4,.28);tone(640,640,.12,.08,'triangle',.04)}
-  else if(kind==='rise'){tone(70,300,.32,.22,'sawtooth');noise(.32,700,.8,.22)}
-  else if(kind==='ultHit'){noise(.2,1900,.6,.65);noise(.7,320,.5,.75,'lowpass');tone(92,24,.85,.95,'triangle');tone(46,20,1.1,.6,'sine',.03);[523.25,783.99,1046.5].forEach(f=>tone(f,f*.5,.45,.06,'sawtooth'))}
-  else if(kind==='shatter'){for(let i=0;i<6;i++)tone(2400+rnd()*2600,1800+rnd()*900,.25+rnd()*.3,.045,'triangle',i*.035);noise(.4,5200,1.2,.45,'highpass');noise(.5,380,.6,.5,'lowpass');tone(70,30,.6,.6,'sine')}
-}
+const SFX_FILE={card:'sfx/01_card_play.wav',sword:'sfx/02_sword_hit.wav',spear:'sfx/03_spear_hit.wav',hammer:'sfx/04_hammer_hit.wav',block:'sfx/05_block.wav',miss:'sfx/06_miss.wav',reach:'sfx/07_enemy_reach.wav',hurt:'sfx/08_player_hurt.wav',breath:'sfx/09_optional_hurt_breath.wav'};
+/* 이름 → 파일. 'wpn' 은 지금 낸 카드의 무기(검 · 창 · 둔기)에 맞는 타격음 */
+const SFX_KIND={card:'card',hit:'wpn',block:'block',miss:'miss',reach:'reach',hurt:'hurt',test:'card'};
+const SFX_BUF={},SFX_LAST={};
+function sfxCtx(){if(!SET.sound)return null;try{const a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume();return a}catch(e){return null}}
+function sfxLoad(a){if(sfxLoad.on)return;sfxLoad.on=true;
+  for(const k in SFX_FILE)fetch(SFX_FILE[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>a.decodeAudioData(b,ok,ng))).then(b=>{SFX_BUF[k]=b}).catch(()=>{})}
+/* 같은 소리가 겹치면: 0.05초 안은 건너뛰고, 0.22초 안은 작게 */
+function sfxPlay(k,vol=1){const a=sfxCtx();if(!a)return;sfxLoad(a);const b=SFX_BUF[k];if(!b)return;
+  const now=a.currentTime,gap=now-(SFX_LAST[k]==null?-9:SFX_LAST[k]);if(gap<.05)return;if(gap<.22)vol*=.6;SFX_LAST[k]=now;
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=Math.max(0,Math.min(1.6,vol));s.connect(g).connect(sfxOut(a));s.start()}
+function sfxWpn(id){const C=S.C,key=id||(C&&C.fxCard),d=CARDS[key]||{},w=(typeof CARD_WPN!=='undefined'&&CARD_WPN[key])||[],rw=S.run&&WCLS[S.run.weapon];
+  const cls=d.hammer?'둔기':d.sword?'검':(d.spear||(w.length===1&&w[0]==='창'))?'창':rw;return cls==='둔기'?'hammer':cls==='창'?'spear':'sword'}
+function sfx(kind,amt=1,id){const m=SFX_KIND[kind];if(!m)return;
+  if(kind==='hurt'){sfxPlay('hurt',Math.min(1.3,.75+amt*.25));if(amt>1)sfxPlay('breath',.45);return}
+  sfxPlay(m==='wpn'?sfxWpn(id):m,kind==='hit'?Math.min(1.5,.7+amt*.3):1)}
+addEventListener('pointerdown',()=>{const a=sfxCtx();if(a)sfxLoad(a)},{once:true});
 /* ================= 카드로 베기 · 카드별 모션과 소리 (V2.30.52.14) =================
    공격 카드는 눕혀져 칼날처럼 적을 베고 지나감. 검 카드는 한 장씩, 공방 카드는 공방별 움직임 × 타격 순서·위력.
-   소리는 휘두르는 소리 + 맞는 소리 두 박자, 전부 합성음. 한 타격의 연출은 0.4초 안, AUTO 중에는 눕는 동작 생략. */
+   소리는 맞는 순간 무기 타격음 하나 (sfx/ 파일). 한 타격의 연출은 0.4초 안, AUTO 중에는 눕는 동작 생략. */
 const CUT_SWORD={slash:'clumsy',ms_slash:'cut',f_pi:'pi',ms_split:'split',f_ryeo:'ryeo',ms_flash:'flash',f_dae:'dae',ms_kendo:'kendo',ms_kendo2:'kendo2',f_shin:'kendo',f_yeon:'kendo2'};
 const CUT={
   clumsy:{p:[[-150,90],[130,-60]],dur:150,w:.7,col:'#f1e6d0',wob:1},
@@ -79,49 +68,6 @@ const CUT={
   krim:{p:[[-560,260],[0,0]],dur:170,w:.8,col:'#d9b6ff',spin:1,end:1}
 };
 const cutKind=id=>CUT_SWORD[id]||(CARDS[id]&&CARDS[id].ws2&&CUT[CARDS[id].ws2]?CARDS[id].ws2:'cut');
-function sndKit(pr=1){
-  if(!SET.sound)return null;let a;try{a=AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(a.state==='suspended')a.resume()}catch(e){return null}
-  if(!sfx.nb){const b=a.createBuffer(1,a.sampleRate*.4|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;sfx.nb=b}
-  const t=a.currentTime,out=sfxOut(a);
-  const N=(dl,dur,f0,f1,q,vol,type='bandpass',atk)=>{const s=a.createBufferSource();s.buffer=sfx.nb;s.loop=true;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f0*pr,t+dl);fl.frequency.exponentialRampToValueAtTime(Math.max(40,f1*pr),t+dl+dur);fl.Q.value=q;
-    const g=a.createGain();g.gain.setValueAtTime(.0001,t+dl);g.gain.linearRampToValueAtTime(vol,t+dl+(atk||Math.min(.012,dur*.3)));g.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);s.connect(fl).connect(g).connect(out);s.start(t+dl,rnd()*.2);s.stop(t+dl+dur+.03)};
-  const W=(dl,dur,f0,f1,vol,q=1.2,type='bandpass')=>N(dl,dur,f0,f1,q,vol,type,dur*.5);
-  const T=(dl,f0,f1,dur,vol,type='sine')=>{const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f0*pr,t+dl);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1*pr),t+dl+dur);
-    const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.setValueAtTime(vol,t+dl);g.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);o.connect(g).connect(out);o.start(t+dl);o.stop(t+dl+dur+.03)};
-  /* 갈라지는 소리: 아주 짧은 잡음 조각을 불규칙하게 흩뿌림 */
-  const CR=(dl,n,span,f,vol)=>{for(let i=0;i<n;i++)N(dl+span*i/n+rnd()*span/n*.6,.016+rnd()*.03,f*(.6+rnd()*.9),f*(.35+rnd()*.4),3+rnd()*5,vol*(.6+rnd()*.5))};
-  return{N,W,T,CR}}
-function cutSwingSfx(kind){const k=sndKit();if(!k)return;const{W,T}=k;
-  if(kind==='clumsy')W(0,.1,1500,2600,.16);
-  else if(kind==='pi'){W(0,.3,180,520,.42,.8);T(0,95,58,.3,.32)}
-  else if(kind==='split')W(0,.2,1200,2600,.18,1.5);
-  else if(kind==='ryeo')W(0,.3,700,2800,.18,1.6);
-  else if(kind==='flash'){T(.02,3300,3100,.12,.06,'triangle');T(.02,4750,4600,.1,.04)}
-  else if(kind==='dae'){W(0,.42,140,760,.45,.7);T(0,55,150,.42,.42)}
-  else if(kind==='stein'){T(0,900,1100,.03,.05,'square');T(.04,1000,1250,.03,.05,'square');W(.03,.1,600,1400,.15,1)}
-  else if(kind==='kriv')W(0,.16,5000,7500,.08,3,'highpass');
-  else if(kind==='ash')W(0,.2,900,1700,.14,.8);
-  else if(kind==='remi'){T(0,2400,2900,.03,.03,'triangle');W(0,.05,3500,5000,.08,2)}
-  else if(kind==='krim'){for(let i=0;i<4;i++)W(i*.04,.035,1400+i*300,2200+i*300,.1,3)}
-  else W(0,.08,3200,5600,.14,2)}
-function cutHitSfx(kind,tier,n,id){const C=S.C,re=(C&&C.fxRe)||0;const k=sndKit((1+((n%3)-1)*.07)*(tier>=3?.88:1));if(!k)return;const{N,T,CR}=k,v=Math.min(1.4,.7+tier*.22);
-  if(kind==='clumsy'){N(0,.09,320,160,.7,.4*v,'lowpass');T(0,150,70,.1,.4*v)}
-  else if(kind==='pi'){T(0,120,40,.2,.6*v,'triangle');CR(.01,7,.24,2600,.42*v);N(.02,.28,1400,300,.8,.25*v)}
-  else if(kind==='split'){N(0,.3,1100,180,1.2,.4*v);CR(.03,5,.26,1500,.3*v);T(0,160,50,.18,.4*v)}
-  else if(kind==='ryeo'){N(0,.07,2600,1600,2.5,.35*v);N(.11,.08,2200,1300,2.5,.35*v);T(0,170,80,.07,.3*v);T(.11,150,70,.07,.3*v)}
-  else if(kind==='flash'){N(0,.24,4200,700,.9,.42*v,'highpass');T(0,300,60,.12,.4*v)}
-  else if(kind==='dae'){T(0,110,28,.5,.9*v,'triangle');T(.02,55,24,.7,.6*v);N(0,.4,500,120,.6,.6*v,'lowpass');CR(.08,12,.5,2000,.4*v)}
-  else if(kind==='kendo'){N(0,.03,2000,1200,1.5,.3*v);T(0,280,150,.05,.4*v);T(.06,1900,1850,.25,.05);T(.06,2850,2800,.2,.03)}
-  else if(kind==='kendo2'){N(0,.03,2000,1200,1.5,.3*v);T(0,280,150,.05,.4*v);const f=440*Math.pow(2,Math.min(8,re)*2/12);T(.01,f,f,.1,.07,'triangle')}
-  else if(kind==='stein'){T(0,820,760,.16,.12*v,'square');T(0,1370,1300,.2,.08*v,'triangle');T(0,150,50,.12,.5*v);N(.08,.4,6500,4500,.7,.14,'highpass')}
-  else if(kind==='kriv'){T(0,2600,2500,.09,.06);T(0,3900,3700,.07,.05);CR(.02,5,.16,5200,.25*v);T(0,200,80,.07,.3*v)}
-  else if(kind==='ash'){N(0,.17,700,180,.7,.5*v,'lowpass');T(.01,320,90,.09,.25*v);N(.03,.05,2500,1200,2,.12*v)}
-  else if(kind==='remi'){T(0,340,170,.045,.4*v,'triangle');N(0,.03,1900,1200,2,.3*v)}
-  else if(kind==='krim'){T(0,115,45,.16,.6*v);N(0,.1,420,160,.7,.45*v,'lowpass');T(0,900,300,.03,.08)}
-  else{N(0,.035,4500,3000,1.5,.3*v,'highpass');T(0,240,70,.08,.45*v)}
-  const tx=(CARDS[id]&&CARDS[id].text)||'';
-  if(tx.includes('전격'))for(let i=0;i<3;i++)T(.05+i*.03,1800+rnd()*1500,300,.03,.05,'sawtooth');
-  if(tx.includes('증기')&&kind!=='stein')N(.06,.3,6000,4200,.7,.1,'highpass')}
 /* 카드가 눕혀져 적을 베고 지나감 — 적을 지나는 순간에 돌아와 타격이 들어감 */
 async function cardCut(hit){
   const C=S.C;if(!C||!C.fxCard||S.screen!=='combat')return null;
@@ -132,12 +78,11 @@ async function cardCut(hit){
   if(!K.fix){if(n%2===1)P=P.map(q=>[-q[0],q[1]]);if(n%3===2)P=P.map(q=>[q[0],q[1]*.25])}
   if(K.jit){const j=(rnd()-.5)*120;P=P.map(q=>[q[0]+j,q[1]])}
   const dirx=Math.sign(P[P.length-1][0]-P[0][0])||1,res={kind,K,n,id,dirx};
-  if(REDUCED){cutSwingSfx(kind);return res}
+  if(REDUCED)return res;
   const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   const el=document.createElement('div');el.className='cblade';el.style.left=cx+'px';el.style.top=cy+'px';el.style.setProperty('--bc',K.col);$('#fx').appendChild(el);
   const a0=ang(P[0],P[1]),flat=K.noflat?.16:.22,T0=(x,y,r,sx,o2=1)=>({transform:`translate(${x}px,${y}px) rotate(${r+90}deg) scaleX(${sx})`,opacity:o2});
   const lay=n===0&&!K.noflat&&!SET.auto?100:0,pre=n===0&&!SET.auto?(K.pre||0):0;
-  cutSwingSfx(kind);
   if(lay||pre){const bx=-Math.cos(a0*Math.PI/180)*(pre?46:0),by=-Math.sin(a0*Math.PI/180)*(pre?46:0);
     el.animate([T0(P[0][0],P[0][1],-90+(K.wob?8:0),1,0),T0(P[0][0],P[0][1],-90,1,1),T0(P[0][0]+bx,P[0][1]+by,a0,flat)],{duration:lay+pre,easing:'ease-out',fill:'forwards'});await wait(lay+pre)}
   const kf=P.map((q,i)=>T0(q[0],q[1],(K.spin?i*720:0)+ang(P[Math.max(0,i-1)],P[Math.min(P.length-1,i===0?1:i)])+(K.wob?(i%2?7:-7):0),flat));
@@ -172,7 +117,7 @@ function impactEnemy(loss,bl,CK){
   if(loss<=0){if(bl){sparks(x,y,7,'#cfe6ff');sfx('block')}return 0}
   const fr=loss/Math.max(1,E.maxHp),tier=(fr>=.12||loss>=60)?3:(fr>=.05||loss>=25)?2:1;
   if(!CK)slashFx(x,y,tier);sparks(x,y,3+tier*2,CK?CK.K.col:null,tier);if(tier>=3)ringFx(x,y,tier);
-  if(CK){cutHitSfx(CK.kind,tier,CK.n,CK.id);$('#enemy').style.setProperty('--kx',CK.dirx)}else sfx(tier>=3?'big':'hit',.8+tier*.25);if(tier>=3)shake(.9);
+  sfx('hit',tier,CK&&CK.id);if(CK)$('#enemy').style.setProperty('--kx',CK.dirx);if(tier>=3)shake(.9);
   return tier;
 }
 /* ===== 결정적인 순간 연출 (V2.35.71.19) — 표식 종소리 · 내 궁극기 1인칭 돌진 · 보스 제압 ===== */

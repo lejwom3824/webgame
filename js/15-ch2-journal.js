@@ -16,7 +16,7 @@ function jmSafe(extra){const M=S.run.m2,seen=new Set([M.cur]),q=[M.cur];
   if(!seen.has(0))return false;if(M.wsNeed!=null&&!M.wsDone&&!seen.has(M.wsNeed))return false;
   /* 고립 방지 (V2.29.50.14): 지금 선 자리에서 중앙정부가 아닌 막으로 나갈 길이 하나는 남아야 함 */
   if(!M.nodes[M.cur].adj.some(b=>b!==0&&!jmBlockedNode(b,extra)))return false;return true}
-function jmDoor(){if(!jmOn())return;const r=S.run,J=jmS(),st=ensureStock(r);if(!J.open&&st.h>20){J.open=true;if(J.ticket)J.noteNew=true;toast('중앙정부','문이 열렸다');try{sfx('block',.5)}catch(e){}}}
+function jmDoor(){if(!jmOn())return;const r=S.run,J=jmS(),st=ensureStock(r);if(!J.open&&st.h>20){J.open=true;if(J.ticket)J.noteNew=true;toast('중앙정부','문이 열렸다');try{sfx('door',.5)}catch(e){}}}
 function jmMoveDeny(from,id){if(!jmOn())return null;const M=S.run.m2,J=jmS();
   /* 고립 방지: 갈 수 있는 막이 하나도 없으면 강제는 이 걸음에 적용되지 않음 */
   {const cOpen=J.open&&!(M.wsNeed!=null&&!M.wsDone);if(!M.nodes[from].adj.some(j=>M.nodes[j].kind==='center'?cOpen:!jmBlockedNode(j)))return null}
