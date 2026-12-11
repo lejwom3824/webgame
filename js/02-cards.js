@@ -139,9 +139,9 @@ function gainGear(k,done){
   const m=$('#modal');m.hidden=false;S.modalLock=true;
   m.innerHTML=`<div class="panel" style="width:min(980px,100%)"><div><div class="psub">${GSLOT[e.s].n} 칸이 찼다</div><div class="ptitle">새 장비 · ${e.n}</div></div>
     <div class="eqgrid">${gearCardHTML(k,'','새 장비')}${slots.map(o=>gearCardHTML(o,'','착용 중')).join('')}</div>
-    <div class="choices">${slots.map((o,i)=>`<button class="choice" data-sw="${i}"><b>「${GEAR[o].n}」 대신 착용</b><span>벗은 장비는 보관함으로</span></button>
+    <div class="choices">${slots.map((o,i)=>`<button class="choice" data-sw="${i}"><b>「${GEAR[o].n}」 대신 착용</b><span>벗은 장비는 보관함으로 간다</span></button>
       <button class="choice" data-sell="${i}"><b>「${GEAR[o].n}」 팔고 착용</b><span>본래 가격의 60% · +${sellPrice(o)}실링</span></button>`).join('')}
-      <button class="choice" data-keep="1"><b>보관함에 넣는다</b><span>지금 장비 유지</span></button></div></div>`;
+      <button class="choice" data-keep="1"><b>보관함에 넣는다</b><span>지금 장비는 그대로 둔다</span></button></div></div>`;
   const fin=()=>{closeModal();save();renderTop();done&&done()};
   m.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const old=wearAt(r,k,e.s,+b.dataset.sw);if(old)r.bag.push(old);toast('장비',`「${e.n}」 착용`);fin()});
   m.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const old=wearAt(r,k,e.s,+b.dataset.sell);if(old)r.gold+=sellPrice(old);toast('장비',`「${GEAR[old].n}」 판매 +${sellPrice(old)}실링 · 「${e.n}」 착용`);fin()});

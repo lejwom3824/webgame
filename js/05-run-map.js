@@ -154,9 +154,9 @@ function showMap(){if(S.run&&S.run.act===2)return showMap2();setTimeout(()=>{if(
       <div class="m2left"><div class="m2box"><small>지금 위치</small><b>세계수 등반</b><p><b>${r.floor}</b> / ${ROWS}막</p><p>상점 ${M.shops} / ${SHOP_MAX}</p></div>
         <div class="m2box legend m1leg">${['battle','elite','rest','shop','event'].map(k=>`<span class="lg-${k}"><svg viewBox="0 0 48 48" aria-hidden="true">${k==='event'?'<text x="24" y="26">?</text>':NODE_IC[k]}</svg>${NODE[k].n}</span>`).join('')}</div></div>
       <div class="m2box m1gauge"><small>남은 길</small><div class="m1pips">${pips}</div><div class="m1piplab"><span>1</span><span>5 정예</span><span>10 정예</span><span>15 보스</span></div></div>
-      <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>점선 칸을 눌러 선택</p></div></div>`;
-    const bx=$('#m2sel'),NOTE={battle:'승리 시 보상 획득',elite:'강한 적과 전투',rest:'체력 회복',shop:`물건 구매 · 판매 · 들른 상점 ${M.shops} / ${SHOP_MAX}`,event:'내용 알 수 없음',boss:'이 장의 끝',rift:'길을 막은 자들과 전투'};
-    const clear=()=>{sc.querySelectorAll('.mnode.sel').forEach(x=>x.classList.remove('sel'));bx.innerHTML='<small>누른 칸</small><p>점선 칸을 눌러 선택</p>'};
+      <div class="m2box m2sel" id="m2sel"><small>누른 칸</small><p>점선 칸을 누르면 정보가 표시됩니다.</p></div></div>`;
+    const bx=$('#m2sel'),NOTE={battle:'싸워서 이기면 보상을 얻는다',elite:'강한 적이 길을 막고 있다',rest:'모닥불가에서 쉰다',shop:`물건을 사고판다 · 들른 상점 ${M.shops} / ${SHOP_MAX}`,event:'무슨 일이 있을지 가 봐야 안다',boss:'이 장의 끝',rift:'길을 막은 자들이 있다'};
+    const clear=()=>{sc.querySelectorAll('.mnode.sel').forEach(x=>x.classList.remove('sel'));bx.innerHTML='<small>누른 칸</small><p>점선 칸을 누르면 정보가 표시됩니다.</p>'};
     sc.querySelectorAll('.mnode.avail').forEach(el=>{const i=+el.dataset.i,t=opts[i];
       const pickIt=()=>{clear();el.classList.add('sel');bx.innerHTML=`<small>누른 칸</small><b>${NODE[t].n}</b><p>${nr}막${opts.length>1?` · ${['왼쪽','가운데','오른쪽'][i]} 길`:''}</p><p class="m2dim">${NOTE[t]||''}</p><div class="m2selb"><button class="btn-main" id="m2go">오른다</button><button class="btn-ghost" id="m2no">취소</button></div>`;
         $('#m2go').onclick=()=>enterNode(i);$('#m2no').onclick=clear};
