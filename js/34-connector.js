@@ -5,11 +5,12 @@
    · 전시 턴이 끝날 때 오답 카드나 오답 행동이 있으면 「아무것도.」 — 오답 1개당 위력 150~200, 하나로 이어 한 번에 (8-10-12)
    · 틀리면 같은 작품을 다시 검 (8-10-1-5) · 순서는 무작위, 마지막만 아무것도 없는 (8-10-1-6)
    작품별 강제 · 파훼 · 오답은 8-10-4 ~ 8-10-11 그대로
-   ★ 수치(CN_NUM)는 Claude 임시 값
+   ★ 수치(CN_NUM)는 Claude 임시 값 — crush · burst는 적 공격과 같은 눈금이라 전투 보정(E.dmgMul)을 곱해 씀
    · 틀린 뒤 다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함(정비)을 써도 턴이 끝나지 않음 (8-10-1-5)
    ★ 아직 못 넣은 것: 플레이어가 얻는 「아무것도.」 카드(8-10-13-4),
       박수 · 등 돌리고 감상 · 궁극기 발동 장면 같은 그림 연출(8-10-3, 8-10-12-6 ~ 13) */
-const CN_NUM={shield:600,crush:300,str:60,cool:2,burst:120};
+const CN_NUM={shield:600,crush:350,str:60,cool:2,burst:200};
+const cnScale=(E,n)=>Math.max(1,Math.round(n*((E&&E.dmgMul)||1)));
 const CN_ULT='아무것도.';
 const CN_WORKS={
   spear:{n:'모든 것을 뚫는 창',line:'이번 주제는... "모든 것을 뚫는 창" 입니다!',
@@ -17,7 +18,7 @@ const CN_WORKS={
   shield:{n:'모든 것을 막는 방패',line:'이번 주제는... "모든 것을 막는 방패" 입니다!',
     rule:`커넥터 방어도 +${CN_NUM.shield} · 공격 없이 방어 카드를 쓰면 파훼 · 공격 카드 1장당 오답 1`},
   hammer:{n:'으스러트리는 망치',line:'이번 주제는... "으스러트리는 망치" 입니다! 멀리서 보면 그냥 망치예요. 가까이 오셔야 보인답니다.',
-    rule:`파쇄 · 내 방어도 -${CN_NUM.crush} · 남은 거리 50% 이하에서 공격하면 파훼 · 멀리서 공격하거나 물러나면 오답`},
+    rule:'파쇄 · 내 방어도 깎임 · 남은 거리 50% 이하에서 공격하면 파훼 · 멀리서 공격하거나 물러나면 오답'},
   cocoon:{n:'고치와 자연현상',line:'이번 주제는... "고치와 자연현상" 입니다! 억지로 열면 그건 작품이 아니라 사고예요.',
     rule:'실에 묶임 · 이동 불가 · 드로우 -1 · 끊지 않고 1턴 버티면 파훼 · 공격으로 실을 끊으면 오답'},
   cool:{n:'냉매와 고정의 이상관념',line:'이번 주제는... "냉매와 고정의 이상관념" 입니다! 한번 정한 건 바꾸지 않는 것, 그게 이 작품의 전부예요.',
@@ -25,7 +26,7 @@ const CN_WORKS={
   frost:{n:'흘러내리는 서리',line:'이부분은 마치 촛농같지 않나요? 무언가 떨어지는것 같네요!',
     rule:'패 1장에 빨간펜 강조 · 그 카드를 쓰면 파훼 · 안 쓰고 턴을 넘기면 오답'},
   heat:{n:'터질듯한 열기',line:'아아 당장이라도 터질 것 같은 감정에 녹아내리는 기분이.. 느껴지지 않으신가요?',
-    rule:`힘 +${CN_NUM.str} · 이번 턴에 공격하면 파훼 · 공격하지 않으면 열기가 터져 피해 ${CN_NUM.burst}, 오답`},
+    rule:`힘 +${CN_NUM.str} · 이번 턴에 공격하면 파훼 · 공격하지 않으면 열기가 터져 피해, 오답`},
   none:{n:'아무것도 없는',line:'이번 주제는... "아무것도 없는" 입니다!',
     rule:'강제 없음 · 아무것도 하지 않으면 파훼 · 쓴 카드 1장당 오답 1'},
 };
@@ -53,7 +54,7 @@ function cnForce(E,cn){const C=S.C,k=cn.q[cn.i],w=CN_WORKS[k],N=CN_NUM;
   toast('전시',`「${w.n}」`);clog(`${E.name}: 전시 — 「${w.n}」`,'h');cnEnsureUlt(E);
   if(k==='spear'){C.block=0;C.nullKinds=[...new Set([...(C.nullKinds||[]),'def'])];fxAt('player','방어도 0','info');clog('모든 것을 뚫는 창: 내 방어도 0 · 방어 카드 효과 없음','e')}
   else if(k==='shield'){E.block+=N.shield;fxAt('enemy',`+${N.shield} 방어도`,'block');clog(`모든 것을 막는 방패: ${E.name} 방어도 +${N.shield}`,'e')}
-  else if(k==='hammer'){const b=Math.min(C.block,N.crush);C.block-=b;fxAt('player',b?`파쇄 · 방어도 -${b}`:'파쇄','info');clog(`으스러트리는 망치: 파쇄 — 내 방어도 -${b}`,'e')}
+  else if(k==='hammer'){const b=Math.min(C.block,cnScale(E,N.crush));C.block-=b;fxAt('player',b?`파쇄 · 방어도 -${b}`:'파쇄','info');clog(`으스러트리는 망치: 파쇄 — 내 방어도 -${b}`,'e')}
   else if(k==='cocoon'){cn.noMove=true;if(C.hand.length)C.draw.push(C.hand.pop());fxAt('player','실에 묶임','info');clog('고치와 자연현상: 실에 묶임 — 이동 불가 · 드로우 -1','e')}
   else if(k==='cool'){const pv=cn.kinds[C.turn-1];cn.allow=pv&&pv.length?pv.slice():null;a2Give('cool',N.cool);clog(`냉매와 고정의 이상관념: 냉매 +${N.cool}${cn.allow?` · 지난 턴 갈래 ${cn.allow.map(x=>CN_KIND[x]).join(' · ')}`:''}`,'e')}
   else if(k==='frost'){const ok=C.hand.filter(c=>!CARDS[c.id].unplayable&&!(C.seal[c.uid]>0)),can=ok.filter(c=>!canPlay(c)),L=can.length?can:ok,c=L.length?pick(L):null;
@@ -85,7 +86,7 @@ function cnPassed(cn,k){return k==='spear'||k==='shield'||k==='hammer'||k==='hea
 function cnFreePrep(){const E=cnFoe(),cn=E&&E.cn;return!!(cn&&cn.freePrep)}
 function cnEndTurn(){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')return;const k=cn.q[cn.i],w=CN_WORKS[k],N=CN_NUM;cn.freePrep=false;
   if(k==='frost'&&cn.pen&&!cn.penDone){const c=C.hand.find(x=>x.id===cn.pen);if(c)c._cnKeep=1;cn.wrong.push({id:cn.pen,uid:c?c.uid:0});clog(`오답 ${cn.wrong.length} — 빨간펜 카드를 안 썼다`,'e')}
-  if(k==='heat'&&!cn.okN){clog('터질듯한 열기: 공격하지 않았다 — 열기가 터진다','e');fxAt('player','열기 폭발','info');pIndirect(N.burst,'터질듯한 열기');cn.wrong.push({id:null,uid:0});clog(`오답 ${cn.wrong.length} — 공격하지 않음`,'e')}
+  if(k==='heat'&&!cn.okN){clog('터질듯한 열기: 공격하지 않았다 — 열기가 터진다','e');fxAt('player','열기 폭발','info');pIndirect(cnScale(E,N.burst),'터질듯한 열기');cn.wrong.push({id:null,uid:0});clog(`오답 ${cn.wrong.length} — 공격하지 않음`,'e')}
   cn.shown=k;cn.mode='done';
   if(cn.wrong.length){cn.res='wrong';cn.fire=true;cn.retry=true;cn.freePrep=true;cnEnsureUlt(E);E.c=Math.max(E.c||0,ACT[CN_ULT].cost||5);
     if(!E.ultArmed){E.ultArmed=CN_ULT;try{sfx('ult')}catch(e){}}

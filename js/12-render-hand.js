@@ -47,8 +47,14 @@ const CARD_COND=[
   [/적중 시|적중 실패 시|치명타 시|회피 성공 시|처치 시|이상이면/,()=>false]];
 function condOn(p,inst){const k=CARD_COND.find(([re])=>re.test(p));if(!k)return null;if(!liveCard(inst))return false;const m=p.match(k[0]);try{return!!atRef(()=>k[1](inst,S.C,S.C.E,S.run,m))}catch(e){return false}}
 /* 카드 뒷면 글 — 기본 수치와 조건 */
+/* V3.7.7.0 (보관함 UI 구상 5-2 · 5-3) 뒷면: 위 = 효과 글, 아래 = 무기 줄(쓸 수 있으면 밝게) + 공방 · 갈래. 무기는 글로 적지 않음 */
+const WPN3=['검','창','둔기'],WPN_SVG={검:'<path d="M19.5 4.5l-11 11M19.5 4.5l-3.2.6-9 9 2.6 2.6 9-9zM5.2 13.2l5.6 5.6M7 17l-3 3"/>',창:'<path d="M4 20L15.5 8.5M15.5 8.5l1-4.5 3.5 3.5-4.5 1z"/>',둔기:'<path d="M4.5 19.5l8-8M10.5 5.5l8 8-3 3-8-8z"/>'};
+function cardWpns(id){const d=CARDS[id];if(d.hammer)return['둔기'];if(MS_IDS.has(id))return['검'];if(SP_IDS.has(id))return['창'];return CARD_WPN[id]||d.wpn||WPN3}
+function wpnStrip(t){const L=t.split('\n'),f=L[0].split(/\s*·\s*/).filter(x=>!WPN3.includes(x));if(f.length===L[0].split(/\s*·\s*/).length)return t;if(f.length)L[0]=f.join(' · ');else L.shift();return L.join('\n')}
+function backFoot(id){const d=CARDS[id];if(d.unplayable||d.gen)return'';const ok=cardWpns(id),ws=d.ws2&&typeof WS2!=='undefined'&&WS2[d.ws2]?WS2[d.ws2].n.replace(' 공방',''):'',g=typeof CARD_ROLE!=='undefined'&&CARD_ROLE[id];
+  return`<div class="bfoot"><div class="bwpn">${WPN3.map(w=>`<span class="${ok.includes(w)?'':'off'}"><svg viewBox="0 0 24 24" aria-hidden="true">${WPN_SVG[w]}</svg>${w}</span>`).join('')}</div>${ws||g?`<div class="bws">${[ws,g].filter(Boolean).join(' · ')}</div>`:''}</div>`}
 function cardLines(d,inst){
-  return d.text.split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
+  return wpnStrip(d.text).split('\n').map(l=>`<span class="ln">${l.split(', ').map(p=>{const on=condOn(p,inst);
     const t=p.replace(/공격 (\d+)~(\d+)/g,'위력 $1~$2').replace(/(\d+)~(\d+)/g,'<span class="rng">$1~$2</span>');
     return on==null?t:`<span class="cd${on?' on':''}">${t}</span>`}).join(', ')}</span>`).join('<br>')}
 function facesHTML(id,costBlock,inst,n=1){
@@ -58,7 +64,7 @@ function facesHTML(id,costBlock,inst,n=1){
   const tl=(RAR_LABEL[d.rar]?`${RAR_LABEL[d.rar]} · ${TYPE_LABEL[d.type]}`:TYPE_LABEL[d.type]);
   return`<div class="lift"><div class="inner">
     <div class="face front r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}">${costBlock}<div class="cname${long?' long':''}"><span>${nm}</span></div><div class="art">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:''}</div>${(fv=>`<div class="ctext${fv?' hasv':''}"><div><div class="cfx">${kwDeco(frontOf(d),d.kw)}</div>${fv?`<div class="cvals">${fv}</div>`:''}</div></div>`)(frontVals(id,inst))}<div class="ctype">${tl}</div><div class="marks"></div></div>
-    <div class="face back r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div></div>
+    <div class="face back r-${d.rar} gr-${cardGrade(id)||(d.rar==='ult'?'unique':'none')} t-${d.type}"><div class="bname">${nm}</div><div class="btext${dense?' dense':''}"><div>${txt}</div></div>${backFoot(id)}</div>
   </div></div>`;
 }
 /* 카드 앞면 주사위 — 전투 중이면 예상 피해 범위와 적중률을 함께 표시 */
