@@ -6,7 +6,8 @@
    · 틀리면 같은 작품을 다시 검 (8-10-1-5) · 순서는 무작위, 마지막만 아무것도 없는 (8-10-1-6)
    작품별 강제 · 파훼 · 오답은 8-10-4 ~ 8-10-11 그대로
    ★ 수치(CN_NUM)는 Claude 임시 값
-   ★ 아직 못 넣은 것: 다음 전시의 보관함 턴 소모 없음(8-10-1-5 뒷부분 · 전투 중 보관함이 아직 없음), 플레이어가 얻는 「아무것도.」 카드(8-10-13-4),
+   · 틀린 뒤 다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함(정비)을 써도 턴이 끝나지 않음 (8-10-1-5)
+   ★ 아직 못 넣은 것: 플레이어가 얻는 「아무것도.」 카드(8-10-13-4),
       박수 · 등 돌리고 감상 · 궁극기 발동 장면 같은 그림 연출(8-10-3, 8-10-12-6 ~ 13) */
 const CN_NUM={shield:600,crush:300,str:60,cool:2,burst:120};
 const CN_ULT='아무것도.';
@@ -81,11 +82,12 @@ function cnAfter(c,d,ctx){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||!cn.mode||cn.
 
 /* ── 내 턴 끝 (패를 버리기 전) — 파훼 · 오답 판정 ── */
 function cnPassed(cn,k){return k==='spear'||k==='shield'||k==='hammer'||k==='heat'?cn.okN>0:k==='frost'?!cn.pen||cn.penDone:true}
-function cnEndTurn(){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')return;const k=cn.q[cn.i],w=CN_WORKS[k],N=CN_NUM;
+function cnFreePrep(){const E=cnFoe(),cn=E&&E.cn;return!!(cn&&cn.freePrep)}
+function cnEndTurn(){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')return;const k=cn.q[cn.i],w=CN_WORKS[k],N=CN_NUM;cn.freePrep=false;
   if(k==='frost'&&cn.pen&&!cn.penDone){const c=C.hand.find(x=>x.id===cn.pen);if(c)c._cnKeep=1;cn.wrong.push({id:cn.pen,uid:c?c.uid:0});clog(`오답 ${cn.wrong.length} — 빨간펜 카드를 안 썼다`,'e')}
   if(k==='heat'&&!cn.okN){clog('터질듯한 열기: 공격하지 않았다 — 열기가 터진다','e');fxAt('player','열기 폭발','info');pIndirect(N.burst,'터질듯한 열기');cn.wrong.push({id:null,uid:0});clog(`오답 ${cn.wrong.length} — 공격하지 않음`,'e')}
   cn.shown=k;cn.mode='done';
-  if(cn.wrong.length){cn.res='wrong';cn.fire=true;cn.retry=true;cnEnsureUlt(E);E.c=Math.max(E.c||0,ACT[CN_ULT].cost||5);
+  if(cn.wrong.length){cn.res='wrong';cn.fire=true;cn.retry=true;cn.freePrep=true;cnEnsureUlt(E);E.c=Math.max(E.c||0,ACT[CN_ULT].cost||5);
     if(!E.ultArmed){E.ultArmed=CN_ULT;try{sfx('ult')}catch(e){}}
     if(k==='none')say('이런, 집중이 힘드셨나요?');
     toast('오답',`「${w.n}」 · 연결 ${cn.wrong.length}`);clog(`「${w.n}」 오답 ${cn.wrong.length} — 「${CN_ULT}」 · 같은 작품이 다시 걸린다`,'h');return}
@@ -109,6 +111,7 @@ function cnChips(){const E=cnFoe(),cn=E&&E.cn;if(!cn||!cn.mode)return[];const ou
     if(cn.mode==='show'&&cnKey(cn)==='cool'&&cn.allow)out.push(`<span class="chip cn" data-full="고정 · ${cn.allow.map(x=>CN_KIND[x]).join(' · ')}">고정 · ${cn.allow.map(x=>CN_KIND[x]).join(' · ')}</span>`);
     if(cn.mode==='show'&&cn.noMove)out.push('<span class="chip bad" data-full="실에 묶임">실에 묶임</span>');
     if(cn.wrong.length)out.push(`<span class="chip bad" data-full="오답 ${cn.wrong.length}">오답 ${cn.wrong.length}</span>`)}
+  if(cn.freePrep)out.push('<span class="chip good" data-full="보관함 · 턴 소모 없음">보관함 · 턴 소모 없음</span>');
   return out}
 /* 패의 카드 표시 — dim: 지금 내면 오답 · pen: 빨간펜 */
 function cnHand(c){const E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')return null;const k=cn.q[cn.i],d=CARDS[c.id];if(!d||d.unplayable)return null;const kind=cnKind(typeof cdef==='function'?cdef(c):d);
@@ -137,5 +140,5 @@ function cnRender(){const C=S.C,old=document.getElementById('cnFrame'),E=C&&!C.o
 if(typeof STATUS_INFO!=='undefined'){
   STATUS_INFO.push([/^예고 · /,'다음 턴에 전시 · 작품에 맞는 상태나 행동 강제']);
   for(const k in CN_WORKS)STATUS_INFO.push([new RegExp('^전시 · '+CN_WORKS[k].n),CN_WORKS[k].rule]);
-  STATUS_INFO.push([/^고정 · /,'지난 턴에 쓴 갈래 · 이 갈래만 쓰면 파훼'],[/^실에 묶임/,'이동 불가 · 남은 거리를 늘릴 수 없음'],[/^오답 \d/,'턴이 끝날 때 「아무것도.」 · 오답 1개당 위력 150~200, 하나로 이어 한 번에']);
+  STATUS_INFO.push([/^고정 · /,'지난 턴에 쓴 갈래 · 이 갈래만 쓰면 파훼'],[/^실에 묶임/,'이동 불가 · 남은 거리를 늘릴 수 없음'],[/^오답 \d/,'턴이 끝날 때 「아무것도.」 · 오답 1개당 위력 150~200, 하나로 이어 한 번에'],[/^보관함 · 턴 소모 없음/,'다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함을 써도 턴 유지']);
 }

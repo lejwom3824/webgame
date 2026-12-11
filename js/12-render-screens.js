@@ -64,7 +64,7 @@ function openGearBag(){const r=ensureGear(S.run),m=$('#modal'),fight=S.screen===
   if($('#gbAct'))$('#gbAct').onclick=()=>{if(jmGearLocked(sel.s||GEAR[r.bag[sel.i]].s))return toast('장비','이 장비는 바꿀 수 없습니다.');if(sel.s){const old=takeOff(r,sel.s,0);if(old)r.bag.push(old)}else{const k=r.bag[sel.i],s=GEAR[k].s;r.bag.splice(sel.i,1);const old=wearAt(r,k,s,0);if(old)r.bag.push(old)}S.gearSel=null;save();renderTop();openGearBag()};
 }
 function bindPrepTabs(m){m.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{S.gearSel=null;S.prepTab=b.dataset.ptab;openPrep()})}
-function prepClose(fight){closeModal();renderTop();if(fight){if(S.C.prepEdit){S.C.prepEdit=false;clog('전투 중 정비 — 이번 턴을 소모했다','h');renderCombat();endTurn()}else renderCombat()}}
+function prepClose(fight){closeModal();renderTop();if(fight){if(S.C.prepEdit&&typeof cnFreePrep==='function'&&cnFreePrep()){S.C.prepEdit=false;clog('전투 중 정비 — 다시 걸린 작품의 전시까지 턴 소모 없음','h');renderCombat()}else if(S.C.prepEdit){S.C.prepEdit=false;clog('전투 중 정비 — 이번 턴을 소모했다','h');renderCombat();endTurn()}else renderCombat()}}
 /* 카드 보관함: 공격 · 방어 · 유틸로 나누고 그 안에서 희귀도로 나눔, 같은 카드는 패처럼 ×N으로 겹침 */
 /* 보관함 끌어서 편성 (V37.26) — 마우스는 바로, 손가락은 잠깐 누른 뒤 끌기 */
 function bindDrag(root,onDrop){root.querySelectorAll('[data-duid]').forEach(el=>{el.addEventListener('contextmenu',e=>e.preventDefault());
@@ -99,7 +99,7 @@ function openPrep(v,anchor){if(S.prepTab==='pal')S.prepTab='card';const r=S.run,
   if(S.prepTab==='gear')return openGearBag();
   const row=(c,act,lb,off)=>`<div class="cardpick">${staticCard(c.id,false,c)}<button class="plate-btn" data-${act}="${c.uid}" ${off?'disabled':''}>${lb}</button></div>`;
   const PF=S.prepF||'전체',dk=[...r.deck].filter(c=>cfPass(c,PF)).sort(deckSort),st=[...r.store].filter(c=>cfPass(c,PF)).sort(deckSort);
-  m.innerHTML=`<div class="panel" style="width:min(1300px,100%);height:100%"><div class="maphead"><div>${prepTabs(r,'card')}<div class="psub">${fight?'전투 중 정비 · 카드를 바꾸면 이번 턴이 끝난다':'정비 시간'} · 덱 ${r.deck.length}장 · 덱은 최소 ${PREP_MIN}장</div></div>${cfBar(PF)}<button class="btn-ghost" id="mClose">닫기</button></div>
+  m.innerHTML=`<div class="panel" style="width:min(1300px,100%);height:100%"><div class="maphead"><div>${prepTabs(r,'card')}<div class="psub">${fight?(typeof cnFreePrep==='function'&&cnFreePrep()?'전투 중 정비 · 다시 걸린 작품의 전시까지 턴 소모 없음':'전투 중 정비 · 카드를 바꾸면 이번 턴이 끝난다'):'정비 시간'} · 덱 ${r.deck.length}장 · 덱은 최소 ${PREP_MIN}장</div></div>${cfBar(PF)}<button class="btn-ghost" id="mClose">닫기</button></div>
     <div class="prep-cols"><div id="prepScroll" class="prep-scr prep-l" data-dz="store"><div class="ap-h" id="prepStoreH">카드 보관함<span class="dzhint">끌어서 오른쪽 덱에 놓으면 편성</span></div>${storeHTML(st)||'<div class="hint">비어 있음</div>'}</div>
     <div id="prepDeck" class="prep-scr prep-r" data-dz="deck"><div class="dk-zone"><div class="ap-h">덱 ${r.deck.length}장<span class="dzhint">여기에 놓으면 덱으로</span></div><div class="dk-list">${dkGroups(dk).map(x=>dkRow(x,r.deck.length<=PREP_MIN)).join('')||'<div class="hint">비어 있음</div>'}</div></div>
     </div></div></div>`;
@@ -198,6 +198,7 @@ function renderPlayer(){
   if(C.ember)chips.push(`<span class="chip brass">타다 남은 불씨 ${C.ember}</span>`);if(C.loreOn&&C.order)chips.push(`<span class="chip good" title="보존파 순서 — 맞는 칸: 공격 최댓값 고정 · 방어 남은 거리 안 줄음 · 지원 드로우 1">순서 ${C.order.map((k,i)=>i===(C.ordStep||0)?`[${SLOT_N[k]}]`:SLOT_N[k]).join(' → ')}${C.lore?` · 고증 ${C.lore}`:''}</span>`);if(C.moodOn&&C.mood)chips.push(`<span class="chip ${C.mood==='joy'?'good':'bad'}">조울 · ${C.mood==='joy'?'감동':'분노'}</span>`);if(C.weaving)chips.push(`<span class="chip brass">엮는 중 · 공격받으면 격노</span>`);if(C.rageArm)chips.push(`<span class="chip bad">격노 · 다음 공격 피해 +100%, 명중 +30%</span>`);if(C.angryNext)chips.push(`<span class="chip bad">분노 · 다음 공격 피해 +50%</span>`);if(C.furyT===C.turn)chips.push(`<span class="chip bad">분노 · 이번 턴 공격 피해 +40%</span>`);if(C.moodOn&&C.mood)chips.push(`<span class="chip ${C.mood==='joy'?'good':'bad'}">조울 · ${C.mood==='joy'?'감동: 드로우 +1, 방어도 +30%':'분노: 공격 피해 +30%, 받는 피해 +15%'}</span>`);if(C.linkP&&C.linkP.t>=C.turn&&alive(C.linkP.E))chips.push(`<span class="chip good">실로 잇기 · ${C.linkP.E.name}</span>`);if(C.interpT===C.turn)chips.push(`<span class="chip good">해석 카드 1.5배</span>`);if(C.watchN)chips.push(`<span class="chip good">관망 ${C.watchN}</span>`);if(thrV('thrAtk'))chips.push(`<span class="chip good">실 · 데미지 +${Math.round(thrV('thrAtk')*100)}%</span>`);if(thrV('thrDef'))chips.push(`<span class="chip good">실 · 받는 피해 -${Math.round(thrV('thrDef')*100)}%</span>`);
   if(C.food||C.full)chips.push(`<span class="chip good">먹기 ${C.food||0}/10${C.full?` · 포만감 ${C.full}`:''}</span>`);
   if(C.nullKinds&&C.nullKinds.length)chips.push(`<span class="chip bad">무효: ${C.nullKinds.map(k=>KIND_N[k]).join('·')}</span>`);
+  if(typeof cnChips==='function')chips.push(...cnChips());
   const pct=clamp(r.hp/r.maxHp*100,0,100);
   $('#ppanel').innerHTML=`${gapBarHTML()}<div class="pp-name">일반인<small>Lv ${r.lvl}</small></div>
     <div class="pp-hp"><div class="pbar${pct<=25?' low':''}"><i style="width:${pct}%"></i><span>${Math.max(0,r.hp)} / ${r.maxHp}</span></div></div>
@@ -247,5 +248,5 @@ function openLog(){
 }
 /* 아픈건 싫어서: 어떤 방식이든 체력이 줄면 0 */
 function hurtWatch(){const C=S.C,r=S.run;if(!C||!r)return;if(C.hpSeen!=null&&r.hp<C.hpSeen){C.hurtR=true;if(C.noHurtN){C.noHurtN=0;clog(`${PTRAIT.noHurt.n}: 체력이 줄어 0`)}}C.hpSeen=r.hp}
-function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle==='function')ultSettle();hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();try{gapRender()}catch(e){}}
+function renderCombat(){if(!S.C||S.screen!=='combat')return;if(typeof ultSettle==='function')ultSettle();hurtWatch();setTimeout(ultReadyMark,0);settleHand();renderEnemy();ultCheck();renderPlayer();renderHand();renderTop();showSelectPrompt();try{gapRender()}catch(e){}try{if(typeof cnRender==='function')cnRender()}catch(e){}}
 

@@ -121,6 +121,7 @@ function renderHand(){
     if(C.seal[c.uid])marks.push(`<span class="mark seal">봉인 ${C.seal[c.uid]}</span>`);
     if(C.brand.includes(c.uid))marks.push(`<span class="mark brand">낙인</span>`);
     if(c.temp)marks.push(`<span class="mark temp">복제</span>`);
+    {const cm=!fuse&&typeof cnHand==='function'?cnHand(c):null;if(cm&&cm.pen)marks.push('<span class="mark cnpen">빨간펜</span>');el.classList.toggle('cn-dim',!!(cm&&cm.dim));el.classList.toggle('cn-pen',!!(cm&&cm.pen))}
     {const jm=!fuse&&jcMark(c);if(jm)marks.push(jm.m);el.classList.toggle('jc-warn',!!jm&&jm.cls==='jc-warn');el.classList.toggle('jc-lock',!!jm&&jm.cls==='jc-lock')}
     {const lg=fuse?'':linkGlow(c);el.classList.toggle('lk-on',lg==='lk-on');el.classList.toggle('lk-deep',lg==='lk-deep')}
     {const pk=C.select&&C.select.pick?cards.filter(x=>C.select.pick.includes(x.uid)).length:0;if(pk)marks.push(`<span class="mark temp">버림 ${pk}</span>`);el.classList.toggle('picked',pk>0)}

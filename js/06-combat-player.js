@@ -137,6 +137,7 @@ async function playCardRaw(uid,o={}){
   renderCombat();
   /* 기입관: 한 턴에 같은 카드 3번째 사용 — 효과도 피해도 없이 자물쇠 */
   if(U&&jcPlay(c)){if(!c.temp&&!c.fusedTmp)C.disc.push(c);jcAfter();renderCombat();if(!o.noTick&&!C.over&&r.hp>0)await apTick(1);return}
+  if(U&&typeof cnPre==='function')cnPre(c,d);
   if(U)await stPre(c,d,ctx);
   hamBefore(c,U);
   const lkShield=U&&c.id==='shpush'&&linkShieldFree(),lkFree=U?(linkPlay(c,d)||stFreeAP(c,d,ctx)):false;/* 연계 (V3.0) */
@@ -214,7 +215,7 @@ async function playCardRaw(uid,o={}){
   else if(exhaust){C.exh.push(c);clog(`「${CARDS[c.id].name}」 소멸`);tutEvent('exh');}
   else if(c._back){delete c._back;C.hand.push(c);clog(`「${CARDS[c.id].name}」 패로 돌아옴`)}
   else{C.disc.push(c)}
-  if(U){stAfter(c,d);kvAfter(c,d,ctx);ashAfter(c,d,ctx);rkAfter(c,d,ctx);linkAfter();a2AfterPlay(c,d);C.lastKind=cardKind(d)||d.type;C.useN=C.useN||{};C.useN[c.id]=(C.useN[c.id]||0)+1}
+  if(U){stAfter(c,d);kvAfter(c,d,ctx);ashAfter(c,d,ctx);rkAfter(c,d,ctx);linkAfter();a2AfterPlay(c,d);if(typeof cnAfter==='function')cnAfter(c,d,ctx);C.lastKind=cardKind(d)||d.type;C.useN=C.useN||{};C.useN[c.id]=(C.useN[c.id]||0)+1}
   S.busy=false;
   if(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))tutEvent('atk');
   if((d.d||[]).some(x=>x.t==='def'))tutEvent('def');
@@ -394,9 +395,10 @@ async function endTurn(){
   if(pt('empty')&&!C.hand.length){C.nextEnergy+=1;clog(`${PTRAIT.empty.n}: 다음 턴 불씨 +1`)}
   if(pt('emptyFear')&&!C.hand.length){C.drawPen=(C.drawPen||0)+1;clog(`${PTRAIT.emptyFear.n}: 다음 턴 드로우 -1`)}
   if(pt('stopHere')&&C.energy>=1){C.stopNext=1;clog(`${PTRAIT.stopHere.n}: 다음 턴 첫 공격 카드 공격 위력 +20`)}
+  if(typeof cnEndTurn==='function')cnEndTurn();/* 커넥터: 전시 턴의 파훼 · 오답 판정 (패를 버리기 전) */
   const watched=watchCheck();
   C.hand=C.hand.filter(x=>{if(x.tmpT!=null&&x.tmpT<=C.turn){clog(`임시 카드 「${CARDS[x.id].name}」 꺼짐`);return false}return true});
-  const keepF=x=>watched||!!CARDS[x.id].keep;
+  const keepF=x=>watched||!!CARDS[x.id].keep||!!x._cnKeep;
   const kept=C.hand.filter(keepF);C.disc.push(...C.hand.filter(x=>!keepF(x)));C.hand=kept;
   buffBreak('player');C.pWeak=0;C.pVuln=0;C.pStr=0;C.pWkF=0;
   for(const k in C.seal){C.seal[k]--;if(C.seal[k]<=0)delete C.seal[k]}

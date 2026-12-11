@@ -272,6 +272,7 @@ function a2AfterDraw(){const C=S.C;
   if(C.pViewT===C.turn){toast('감상 강요','이번 턴에는 작품을 감상한다 — 턴을 끝낸다');clog('감상 강요: 이번 턴 행동 불가')}
   if(gs('coil')&&(C.pSteam||0)>=10){C.pSteam-=10;a2Hit('cool',2);clog('냉각 코일: 증기 -10, 대상에게 냉매 2')}
   if(C.redefMore)redefine(C.redefMore),C.redefMore=0;
+  if(typeof cnTurnStart==='function')cnTurnStart();/* 커넥터 작품 전시 (34-connector.js) */
 }
 /* 턴 시작 (불씨 계산 전) — 냉매·마비·풍화 감소, 포만감 방어 */
 function a2TurnStart(){const C=S.C;C.tmpE=0;stTurnStart();kvTurnStart();ashTurnStart();rkTurnStart();
