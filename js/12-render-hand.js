@@ -47,7 +47,7 @@ const CARD_COND=[
   [/적중 시|적중 실패 시|치명타 시|회피 성공 시|처치 시|이상이면/,()=>false]];
 function condOn(p,inst){const k=CARD_COND.find(([re])=>re.test(p));if(!k)return null;if(!liveCard(inst))return false;const m=p.match(k[0]);try{return!!atRef(()=>k[1](inst,S.C,S.C.E,S.run,m))}catch(e){return false}}
 /* 카드 뒷면 글 — 기본 수치와 조건 */
-/* V3.7.7.0 (보관함 UI 구상 5-2 · 5-3) 뒷면: 위 = 효과 글, 아래 = 무기 줄(쓸 수 있으면 밝게) + 공방 · 갈래. 무기는 글로 적지 않음 */
+/* V3.7.22.12 (보관함 UI 구상 5-2 · 5-3) 뒷면: 위 = 효과 글, 아래 = 무기 줄(쓸 수 있으면 밝게) + 공방 · 갈래. 무기는 글로 적지 않음 */
 const WPN3=['검','창','둔기'],WPN_SVG={검:'<path d="M19.5 4.5l-11 11M19.5 4.5l-3.2.6-9 9 2.6 2.6 9-9zM5.2 13.2l5.6 5.6M7 17l-3 3"/>',창:'<path d="M4 20L15.5 8.5M15.5 8.5l1-4.5 3.5 3.5-4.5 1z"/>',둔기:'<path d="M4.5 19.5l8-8M10.5 5.5l8 8-3 3-8-8z"/>'};
 function cardWpns(id){const d=CARDS[id];if(d.hammer)return['둔기'];if(MS_IDS.has(id))return['검'];if(SP_IDS.has(id))return['창'];return CARD_WPN[id]||d.wpn||WPN3}
 function wpnStrip(t){const L=t.split('\n'),f=L[0].split(/\s*·\s*/).filter(x=>!WPN3.includes(x));if(f.length===L[0].split(/\s*·\s*/).length)return t;if(f.length)L[0]=f.join(' · ');else L.shift();return L.join('\n')}
@@ -140,7 +140,7 @@ function handPos(i,n){
   const o=L[S.orient],cw=16.8*o.cfs,ch=23.6*o.cfs,mid=(n-1)/2,off=i-mid;
   /* 겹친 카드 뭉치 — 부채꼴로 겹쳐 펼치고, 마우스를 올린 카드만 앞으로 나옴 */
   if(S.orient==='land'){
-    /* V3.7.0.2 오른쪽 아래가 턴 종료 너비로 줄어 — 패를 체력창과 그 사이 가운데로 옮겨 체력창을 덮지 않게 */const hw=760-(UIZ-1)*300,hc=800+70*UIZ,sp=n>1?Math.min(cw*.98,(hw-cw)/(n-1)):0,rr=Math.min(4,24/Math.max(1,n));
+    /* V3.7.15.10 오른쪽 아래가 턴 종료 너비로 줄어 — 패를 체력창과 그 사이 가운데로 옮겨 체력창을 덮지 않게 */const hw=760-(UIZ-1)*300,hc=800+70*UIZ,sp=n>1?Math.min(cw*.98,(hw-cw)/(n-1)):0,rr=Math.min(4,24/Math.max(1,n));
     return{x:hc-cw/2+off*sp,y:o.H-ch*1.12-12+off*off*2.2,r:off*rr};
   }
   const sp=n>1?Math.min(cw*.92,(860-cw)/(n-1)):0,rr=Math.min(5,30/Math.max(1,n));

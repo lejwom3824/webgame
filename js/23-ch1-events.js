@@ -84,14 +84,14 @@ function ev1Pick(at,c){const r=S.run;
   if(c.fight){const list=c.fight();r.at={kind:'combat',enemies:list,noFlee:!!c.spar1,ev1:c.after?{ev:at.ev,node:c.after,spar1:!!c.spar1}:null};save();return transition(resumeAt)}
   if(c.roll!=null)return ev1Check(at,c);
   at.hist.push(at.node);at.node=c.go;at.shown=1;save();showEv1(at)}
-/* V3.7.2.0 (소유자 12월 11일) 기준은 고정: 50 미만 실패 · 50 이상 성공 · 100 이상 대성공. roll 이 성공 기준, 그 2배가 대성공 기준. 아래 옛 설명의 평균·1.1배는 쓰지 않음 */
-/* ===== 사건 판정 (V3.7.0.0, 소유자 12월 11일) — 덱에서 3장을 뽑아 1장을 내고 그 카드의 위력을 굴림 =====
+/* V3.7.17.11 (소유자 12월 11일) 기준은 고정: 50 미만 실패 · 50 이상 성공 · 100 이상 대성공. roll 이 성공 기준, 그 2배가 대성공 기준. 아래 옛 설명의 평균·1.1배는 쓰지 않음 */
+/* ===== 사건 판정 (V3.7.15.8, 소유자 12월 11일) — 덱에서 3장을 뽑아 1장을 내고 그 카드의 위력을 굴림 =====
    기준값: 공격 카드는 덱의 공격 카드들, 방어 카드는 덱의 방어 카드들의 가운데값 평균 × (roll / 50) — 종류가 달라도 불리하지 않게.
    roll 50 이면 그 종류의 평균적인 카드로 절반쯤 성공
    굴린 값이 기준값 이상이면 성공. 선택지에 great 가 있으면 기준값의 1.1배 이상일 때 대성공 (1.25배는 시작 카드로 닿지 않아 낮춤)(세 번째 선택지가 있는 칸으로)
    뽑힌 3장과 기준값은 저장해 둠 — 다시 불러와도 같은 3장 */
 const ev1Val=id=>{const d=CARDS[id]&&CARDS[id].d&&CARDS[id].d.find(x=>x.t==='atk'||x.t==='def');if(!d)return null;const c=CARDS[id].cost||0,k=c<=0?1.5:1/c;return[Math.round(d.a*k),Math.round(d.b*k),d.t,c]};
-/* V3.7.3.0 (소유자 12월 11일) 판정에서는 코스트에 따라 수치를 다르게 침: 0코스트 150% · 1코스트 100% · 2코스트 50% · 3코스트 33% · 4코스트 25% (1 ÷ 코스트) */
+/* V3.7.18.12 (소유자 12월 11일) 판정에서는 코스트에 따라 수치를 다르게 침: 0코스트 150% · 1코스트 100% · 2코스트 50% · 3코스트 33% · 4코스트 25% (1 ÷ 코스트) */
 const ev1Pct=(v,T)=>v?Math.max(0,Math.min(100,Math.round((v[1]-Math.max(v[0],T)+1)/(v[1]-v[0]+1)*100))):0;
 function ev1Check(at,c){const r=S.run,ci=EV1[at.ev].nodes[at.node].C.indexOf(c);
   if(!at.chk||at.chk.node!==at.node||at.chk.ci!==ci){const vals=r.deck.map(x=>ev1Val(x.id)).filter(Boolean),avg=t=>c.roll;

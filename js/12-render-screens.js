@@ -35,7 +35,7 @@ const PREP_MIN=5;
 function prepSync(c,out){const C=S.C;if(!C||C.over)return;if(out){for(const p of[C.draw,C.disc,C.hand,C.exh]){const i=(p||[]).findIndex(x=>x.uid===c.uid);if(i>=0)p.splice(i,1)}}else C.draw.push(c)}/* V2.42.95.31 전투 중 보관함에서 넣은 카드는 버린 카드 더미가 아니라 뽑을 카드 맨 위 — 다음 턴에 바로 패로 */
 /* 카드를 옮겨 다시 그려도 스크롤 위치 유지 — 보관함→덱은 덱이 늘어난 만큼 보관함 제목 기준으로 맞춤 */
 const prepView=()=>{const a=$('#prepScroll'),d=$('#prepDeck');return a?{top:a.scrollTop,dt:d?d.scrollTop:0}:null};
-/* 장비 보관함 — 왼쪽 사람 그림 위 제 몸 자리에 6칸(V3.6.2.0: 머리는 머리에, 손은 손에), 오른쪽 빽빽한 칸. 전투 중에는 확인만, 소유 효과는 발동 중(황금빛) */
+/* 장비 보관함 — 왼쪽 사람 그림 위 제 몸 자리에 6칸(V3.6.15.5: 머리는 머리에, 손은 손에), 오른쪽 빽빽한 칸. 전투 중에는 확인만, 소유 효과는 발동 중(황금빛) */
 const prepTabs=(r,on)=>`<div class="gb-tabs"><button class="gb-tab${on==='card'?' on':''}" data-ptab="card">카드 보관함 ${(r.store||[]).length}</button><button class="gb-tab${on==='gear'?' on':''}" data-ptab="gear">장비 보관함 ${(r.bag||[]).length+(r.equip||[]).length+wornGear(r).length+(r.wbag||[]).length}</button></div>`;
 const GB_FIG='<svg viewBox="0 0 150 430"><circle cx="75" cy="38" r="36"/><rect x="26" y="84" width="98" height="166" rx="26"/><rect x="0" y="92" width="24" height="154" rx="12"/><rect x="126" y="92" width="24" height="154" rx="12"/><rect x="34" y="230" width="38" height="196" rx="14"/><rect x="78" y="230" width="38" height="196" rx="14"/></svg>';
 function openGearBag(){const r=ensureGear(S.run),m=$('#modal'),fight=S.screen==='combat'&&S.C&&!S.C.over;m.hidden=false;S.prepTab='gear';S.gearF=S.gearF||'all';
@@ -59,7 +59,7 @@ function openGearBag(){const r=ensureGear(S.run),m=$('#modal'),fight=S.screen===
     else if(from==='bag'&&to==='wear'){const i=+v,k=r.bag[i];if(!k)return;if(GL(GEAR[k].s))return;r.bag.splice(i,1);const old=wearAt(r,k,GEAR[k].s,0);if(old)r.bag.push(old)}
     else if(from==='wear'&&to==='bag'){if(GL(v))return;const old=takeOff(r,v,0);if(old)r.bag.push(old)}
     else return;S.gearSel=null;save();renderTop();openGearBag()});
-  /* 끌기 시작하면 그 장비가 들어갈 칸을 밝힘 (V3.6.2.0) */
+  /* 끌기 시작하면 그 장비가 들어갈 칸을 밝힘 (V3.6.15.5) */
   if(!fight)m.querySelectorAll('.gb-g [data-duid]').forEach(b=>b.addEventListener('pointerdown',()=>{const id=b.dataset.duid,k=id[0]==='w'?null:r.bag[+id.split(':')[1]],t=id[0]==='w'?$('#gbWcur'):k&&GEAR[k]&&m.querySelector(`[data-gs="${GEAR[k].s}"]`);if(!t)return;t.classList.add('want');addEventListener('pointerup',()=>t.classList.remove('want'),{once:true});addEventListener('pointercancel',()=>t.classList.remove('want'),{once:true})}));
   if($('#gbAct'))$('#gbAct').onclick=()=>{if(jmGearLocked(sel.s||GEAR[r.bag[sel.i]].s))return toast('장비','이 장비는 바꿀 수 없습니다.');if(sel.s){const old=takeOff(r,sel.s,0);if(old)r.bag.push(old)}else{const k=r.bag[sel.i],s=GEAR[k].s;r.bag.splice(sel.i,1);const old=wearAt(r,k,s,0);if(old)r.bag.push(old)}S.gearSel=null;save();renderTop();openGearBag()};
 }

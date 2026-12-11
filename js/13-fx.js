@@ -25,7 +25,7 @@ function slashFx(x,y,tier,sc=1){if(REDUCED)return;const n=1;
 function sparks(x,y,n,col,tier=1,sc=1){if(REDUCED)return;for(let i=0;i<n;i++){const r=rnd()*360;
   fxEl('spark',x,y,{'--r':r+'deg','--d':(60+rnd()*90*(1+tier*.35))*sc+'px','--l':(8+rnd()*12)*sc+'px','--t':(.32+rnd()*.25)+'s',...(col?{'--c':col}:{})},650)}}
 function ringFx(x,y,tier){if(REDUCED)return;fxEl('shock',x,y,{'--rs':tier>=3?5:3.5},450)}
-/* 효과음 (V3.6.0.0) — 소유자가 고르거나 만든 녹음 소리 9개만 재료로 쓰고, 나머지 소리는 전부 그 재료를 변형해서 만듦
+/* 효과음 (V3.6.13.5) — 소유자가 고르거나 만든 녹음 소리 9개만 재료로 쓰고, 나머지 소리는 전부 그 재료를 변형해서 만듦
    (소유자 지시: "내가 보낸 느낌으로 나머지 사운드도 일관성 있게"). 합성 소리 파일은 전부 뺌.
    변형: r 재생 속도(낮추면 낮고 길게, 높이면 높고 짧게) · o 재료의 이 지점부터(초) · c 그 길이에서 끊음(초) · v 음량 · d 늦춰서(ms) · rev 거꾸로 · comp 압축
    sfx(이름): SFX_MIX 에 있는 이름만 소리가 남. 없는 이름은 조용함 */
@@ -41,7 +41,7 @@ const L1=(k,r,c,v,d,x)=>Object.assign({k,r:r||1,c:c||0,v:v==null?1:v,d:d||0},x||
 const SFX_MIX={
   /* 카드 */
   card:[L1('click')],test:[L1('click')],pose:[L1('click',1.5,0,.5)],
-  /* 타격 — 무기마다 3가지를 돌려 씀 (V3.6.1.0 나뭇가지는 둔기에만).
+  /* 타격 — 무기마다 3가지를 돌려 씀 (V3.6.14.5 나뭇가지는 둔기에만).
      검: 느리게 돌린 카드 뽑기(슥) + 빠른 발소리(탁) · 창: 낮춘 딸깍(톡) + 발소리 · 둔기: 나뭇가지 + 낮은 쿵 */
   hit_sword1:[L1('draw',.5,0,.5),L1('step',1.9,.12,.7)],hit_sword2:[L1('draw',.45,0,.5),L1('step2',2.1,.11,.7)],hit_sword3:[L1('draw',.55,0,.5),L1('step',2.3,.1,.7)],
   hit_spear1:[L1('click',.6,0,.9),L1('step2',1.5,.12,.6),L1('draw',.8,0,.25)],hit_spear2:[L1('click',.55,0,.9),L1('step',1.6,.12,.6),L1('draw',.8,0,.25)],hit_spear3:[L1('click',.65,0,.9),L1('step2',1.4,.12,.6),L1('draw',.8,0,.25)],

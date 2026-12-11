@@ -317,7 +317,7 @@
 .dkrow.g-common{border-left-color:#e9e5dc}.dkrow.g-rare{border-left-color:#58c46a}.dkrow.g-adv{border-left-color:#5a9be6}.dkrow.g-hero{border-left-color:#a86ce4}.dkrow.g-legend{border-left-color:#f2c94c}.dkrow.g-unique{border-left-color:#f08a3c}
 .eqcard.g-adv,.gslot.g-adv{border-color:#5a9be6aa;box-shadow:inset 0 0 0 1px #5a9be622}.g-adv .eqtag,.eqcard.g-adv b,.gslot.g-adv b{color:#8dbbf0}
 .eqcard.g-unique,.gslot.g-unique{border-color:#f08a3cbb;box-shadow:inset 0 0 0 1px #f08a3c33}.g-unique .eqtag,.eqcard.g-unique b,.gslot.g-unique b{color:#f6a866}
-/* V3.6.2.0 장비 칸을 사람 그림의 제 몸 자리에 */
+/* V3.6.15.5 장비 칸을 사람 그림의 제 몸 자리에 */
 .gb-body{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:92%;aspect-ratio:150/430}
 .gb-fig .gb-body svg{position:absolute;left:0;top:0;width:100%;height:100%;transform:none;fill:#d9d3c6;opacity:.55}
 .gb-body .gb-slot{width:58%;height:13%;transform:translate(-50%,-50%);align-items:center;justify-content:center;text-align:center;padding:3px 5px;background:#171b20ee;overflow:hidden}
@@ -327,7 +327,7 @@
 .gb-slot.want,.gb-wslot.want{border:2px solid #ffd76a;box-shadow:0 0 14px #ffd76a99}
 .gb-c[data-duid],.gb-slot[data-duid]{cursor:grab;touch-action:none}/* 손가락으로 끌 때 브라우저가 화면 밀기로 가져가지 않게 */
 .port .gb-fig{min-height:560px}
-/* V3.7.0.0 사건 판정 — 덱에서 뽑은 3장 중 1장을 냄 */
+/* V3.7.15.8 사건 판정 — 덱에서 뽑은 3장 중 1장을 냄 */
 .evchk{width:min(980px,100%);align-items:center;text-align:center;gap:14px}
 .evchk-t{font-size:18px;color:#f1e6cc}.evchk-t b{color:#e4c48e;font-size:24px}
 .evchk-g{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
@@ -335,7 +335,7 @@
 .evchk-c.off{opacity:.45}.evchk-c.on{border-color:#e4c48e;background:#232a3288}
 .evchk-v{font-size:15px;color:var(--bone-dim);min-height:22px}.evchk-v b{color:#f1e6cc;font-size:18px}
 .evchk-v.ok b{color:#8ed3a8}.evchk-v.ng b{color:#ee8a7c}
-/* V3.7.0.2 전투 오른쪽 아래 — 턴 종료 위에 뽑을 카드 · 버린 카드, 그 밑에 도망치기 · 계산 로그: 패가 덮지 않는 자리 */
+/* V3.7.15.10 전투 오른쪽 아래 — 턴 종료 위에 뽑을 카드 · 버린 카드, 그 밑에 도망치기 · 계산 로그: 패가 덮지 않는 자리 */
 #stage.land #piles{flex-direction:column;align-items:stretch;gap:8px;width:212px}
 #stage.land #piles .pcol{gap:8px}
 #stage.land #piles .pilegrp{gap:8px}
@@ -346,7 +346,7 @@
 #stage.land #dockR.fight{right:24px;bottom:236px}
 /* 세로 화면: 아래 줄 그대로 — 뽑을 카드 · 버린 카드 · (도망치기 / 계산 로그) · 턴 종료 */
 #stage.port #piles .pcol{flex-direction:row}
-/* V3.7.0.3 상태 목록 — 캐릭터 상태창 안 (상태 칩을 눌러도 같은 창) */
+/* V3.7.15.11 상태 목록 — 캐릭터 상태창 안 (상태 칩을 눌러도 같은 창) */
 .st-list{display:flex;flex-direction:column;margin:8px 0 10px;border-block:1px solid #2a2f36}
 .st-list>div{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid #2a2f36}
 .st-list>div:last-child{border-bottom:0}
@@ -367,11 +367,11 @@
 #stage.port #stsheet b{font-size:22px!important}
 #stage.port #stsheet span{font-size:22px!important}
 #stage.port .fpanel .hint{font-size:22px}
-/* V3.7.5.0 카드 글의 키워드 — 누르면 설명창 */
+/* V3.7.20.12 카드 글의 키워드 — 누르면 설명창 */
 .kwt[data-kw]{cursor:help;text-decoration:underline dotted;text-underline-offset:.18em;text-decoration-thickness:1px}
 #hand .kwt[data-kw]{text-decoration:none;cursor:inherit}
 
-/* ── V3.7.6.0 커넥터 작품 전시 — 액자 · 이름표 · 패 표시 (전투 카드 구상 8-10) ── */
+/* ── V3.7.21.12 커넥터 작품 전시 — 액자 · 이름표 · 패 표시 (전투 카드 구상 8-10) ── */
 #cnFrame{position:absolute;right:100%;bottom:46%;margin-right:14px;width:112px;pointer-events:none;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;animation:cnDrop .5s ease-out}
 #cnFrame .cf-glass{position:relative;width:96px;height:128px;border:5px solid #3a342c;outline:1px solid #8a7d68;background:linear-gradient(160deg,#1b1e22,#0e1013);box-shadow:0 8px 22px #000b,inset 0 0 18px #0009;overflow:hidden}
 #cnFrame svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -388,7 +388,7 @@
 #hand .card.cn-pen{box-shadow:0 0 0 3px #c9643c,0 0 18px #c9643caa}
 .mark.cnpen{color:#f0a37f;border-color:#c9643c}
 @media (prefers-reduced-motion:reduce){#cnFrame{animation:none}#cnFrame .cf-cloth{transition:none}}
-/* V3.7.7.0 카드 뒷면 아래 — 무기 줄 + 공방 · 갈래 */
+/* V3.7.22.12 카드 뒷면 아래 — 무기 줄 + 공방 · 갈래 */
 .bfoot{flex:0 0 auto;margin:0 1em;padding:.4em 0 1.5em;border-top:1px solid #e4c48e33;text-align:center}
 .bwpn{display:flex;justify-content:center;gap:1.5em}
 .bwpn span{display:flex;flex-direction:column;align-items:center;gap:0;font-size:1.1em;line-height:1.2;color:var(--brass-hi)}
