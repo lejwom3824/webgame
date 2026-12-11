@@ -69,10 +69,10 @@ function prepClose(fight){closeModal();renderTop();if(fight){if(S.C.prepEdit){S.
 /* 보관함 끌어서 편성 (V37.26) — 마우스는 바로, 손가락은 잠깐 누른 뒤 끌기 */
 function bindDrag(root,onDrop){root.querySelectorAll('[data-duid]').forEach(el=>{el.addEventListener('contextmenu',e=>e.preventDefault());
   el.addEventListener('pointerdown',e=>{if(e.button>0)return;const btn=e.target.closest('button');if(btn&&btn!==el&&el.contains(btn))return;
-    const touch=e.pointerType!=='mouse',sx=e.clientX,sy=e.clientY;let g=null,over=null,armed=!touch,dead=false,ly=sy,scT=0;
+    const touch=e.pointerType!=='mouse',sx=e.clientX,sy=e.clientY,noPan=getComputedStyle(el).touchAction==='none';let g=null,over=null,armed=!touch||noPan,dead=false,ly=sy,scT=0;/* 화면이 밀리지 않는 칸(장비)은 손가락도 누르자마자 끌림 */
     /* 끄는 중 위아래 끝에 가면 저절로 스크롤 — 포인터가 올라간 칸 */
-    let lx=0;const auto=()=>{if(!g)return;const scr=[...root.querySelectorAll('.prep-scr')].find(x=>{const q=x.getBoundingClientRect();return lx>=q.left&&lx<=q.right});if(!scr)return;const rr=scr.getBoundingClientRect();if(ly>rr.bottom-70)scr.scrollTop+=16;else if(ly<rr.top+70)scr.scrollTop-=16};
-    const holdT=touch?setTimeout(()=>{if(!dead){armed=true;el.classList.add('darm')}},220):0;
+    let lx=0;const auto=()=>{if(!g)return;const scr=[...root.querySelectorAll('.prep-scr,.gb-m,.gb-g')].find(x=>{const q=x.getBoundingClientRect();return x.scrollHeight>x.clientHeight+1&&lx>=q.left&&lx<=q.right});if(!scr)return;const rr=scr.getBoundingClientRect();if(ly>rr.bottom-70)scr.scrollTop+=16;else if(ly<rr.top+70)scr.scrollTop-=16};
+    const holdT=touch&&!noPan?setTimeout(()=>{if(!dead){armed=true;el.classList.add('darm')}},220):0;
     const tm=ev=>{if(g&&ev.cancelable)ev.preventDefault()};el.addEventListener('touchmove',tm,{passive:false});
     const mv=ev=>{if(dead)return;const d=Math.hypot(ev.clientX-sx,ev.clientY-sy);
       if(!g){if(!armed){if(d>8){dead=true;clearTimeout(holdT)}return}if(d<10)return;g=document.createElement('div');g.className='dghost';g.textContent=el.dataset.dname||'';document.body.appendChild(g);el.classList.add('dsrc');el.classList.remove('darm');scT=setInterval(auto,30)}
