@@ -107,7 +107,7 @@ function cardStrikeOpts(c){
   return{flat,atk:pAtk(),pierce:!!d.pierce,leech:false,onHit:d.onHitBleed||d.onHitEl||d.onHitFn?()=>{if(d.onHitBleed)a2Hit('bleed',d.onHitBleed);if(d.onHitEl)a2Hit('el',d.onHitEl);if(d.onHitFn)d.onHitFn(S.C)}:null,x:(1+.1*(C.rot||0))*loreX(C,d)*(1+thrV('thrAtk'))*(C.forge&&basicCard(c.id)?1.25:1)*((c.id==='hook'&&C.blockGot)?2:1)*(d.xFn?d.xFn(C,E):1)*ashX()*(gs('dmg2')?2:1)*linkDmgX(),scale:1};
 }
 /* 카드 사용 중 오류가 나도 조작이 멈추지 않게 (S.busy가 남아 드로우·턴 종료가 막히는 것 방지) */
-async function playCard(uid){const c0=S.C&&S.C.hand.find(x=>x.uid===uid);if(S.tb&&c0){const st=tbStep();if(st&&st.m==='play')S.tb.lock=true}try{return await playCardRaw(uid)}catch(e){console.error(e);clog('오류: '+e.message,'e');toast('오류',e.message)}finally{try{if(ULT_ON)ultBack();else if(typeof ultSettle==='function')ultSettle()}catch(e){}S.busy=false;if(S.C)S.C.hamSelf=false;if(S.C&&!S.C.over)renderCombat();if(c0&&S.C&&!S.C.hand.includes(c0))setTimeout(()=>tbEv('played',c0.id),60)}}
+async function playCard(uid){const c0=S.C&&S.C.hand.find(x=>x.uid===uid);if(S.tb&&c0){const st=tbStep();if(st&&st.m==='play')S.tb.lock=true}try{return await playCardRaw(uid)}catch(e){console.error(e);clog('오류: '+e.message,'e');toast('오류',e.message)}finally{try{if(ULT_ON)ultBack();else if(typeof ultSettle==='function')ultSettle()}catch(e){}S.busy=false;if(S.C){S.C.hamSelf=false;S.C.ultCut=false}if(S.C&&!S.C.over)renderCombat();if(c0&&S.C&&!S.C.hand.includes(c0))setTimeout(()=>tbEv('played',c0.id),60)}}
 async function playCardRaw(uid,o={}){
   const C=S.C,r=S.run,E=C.E;
   const c=C.hand.find(x=>x.uid===uid);if(!c)return;
@@ -157,7 +157,7 @@ async function playCardRaw(uid,o={}){
   let shinAcc=0;if(U&&c.id==='f_shin'&&!nul){shinAcc=C.block||0;C.block=0;fxAt('player',`방어도 ${shinAcc} 소모`,'info');clog(`신검합일: 방어도 ${shinAcc} 소모 → 명중률 +${shinAcc}%`);renderCombat();await shinSuck(shinAcc)}
   if(U&&c.id==='f_yeon'&&!nul){const rest=C.hand.slice(),n=rest.length;tossCards(rest);tutEvent('toss');const v=50+10*n;dice=[];for(let i=0;i<=n;i++)dice.push({...A(v,v),lb:i?'재사용':'공격'});clog(`연속절단: 패 ${n}장 버림 · 공격 ${v} · 재사용 ${n}번`);C.yeonFast={n,i:0,dt:500/Math.max(1,n)}}
   const storm=U&&!nul&&(d.type==='atk'||(d.d||[]).some(x=>x.t==='atk'))&&pasOn('storm')&&rnd()<.25;C.lastStorm=storm;C.stormFx=false;if(storm){fxAt('player','몰아치는 격류','info');clog('몰아치는 격류: 남은 거리 감소 2배, 데미지 2배')}
-  const ultFx=U&&d.rar==='ult'&&!nul;if(ultFx)await ultDash(c.id);
+  const ultFx=U&&d.rar==='ult'&&!nul;C.ultCut=ultFx;if(ultFx)await ultDash(c.id);
   /* V2.39.85.24 치명타: 모든 공격 카드, 적중한 공격마다 굴림 — 치명타 관련 카드 명중률 ÷ 3, 그 밖 ÷ 10, ×1.5 */
   C.critAny=false;const critCard=!!d.crit;C.fxTot=dice.filter(x=>x.t==='atk').length;
   for(const x of dice){
@@ -171,7 +171,7 @@ async function playCardRaw(uid,o={}){
       clog(`회피 주사위 ${v} → 회피 +${add}${add<v?' (한 턴 최대 +30)':''} · 적의 적중률 ${eHit(C.E)}%`);fxAt('player',`회피 +${add}`,'info');renderCombat()}
   }
   if(!C.over)hamAfter(c,hitAny,hadAtk);C.curHam=false;
-  C.yeonFast=null;if(C.shinBlade){C.shinBlade.remove();C.shinBlade=null}if(ultFx)await ultBack();
+  C.yeonFast=null;if(C.shinBlade){C.shinBlade.remove();C.shinBlade=null}C.ultCut=false;if(ultFx)await ultBack();
   if(!nul&&TOTAL_IDS.has(c.id))dmgTotal(C.cardHit||0);
   const silent=false;
   if(!C.over&&!silent){

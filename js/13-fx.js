@@ -123,6 +123,8 @@ const cutKind=id=>CUT_SWORD[id]||(CARDS[id]&&CARDS[id].ws2&&CUT[CARDS[id].ws2]?C
 /* 카드가 눕혀져 적을 베고 지나감 — 적을 지나는 순간에 돌아와 타격이 들어감 */
 async function cardCut(hit){
   const C=S.C;if(!C||!C.fxCard||S.screen!=='combat')return null;
+  /* 궁극기는 궁극기 연출(ultDash)이 곧 공격 모션 — 무기 모션을 또 붙이지 않고 바로 타격 (소유자 12월 11일) */
+  if(C.ultCut){const res=spRes(C.fxCard);if(!hit)dodgeAnim();return res}
   if(SPX[C.fxCard])return SPX[C.fxCard](hit);/* 고유 카드 연출 (21-ult.js) */
   if(typeof wpnCut==='function')return wpnCut(hit);/* 무기별 기본 연출 (33-hammer.js) — 아래는 그 파일이 없을 때만 */
   const id=C.fxCard,kind=cutKind(id),K=CUT[kind],n=C.fxN||0;C.fxN=n+1;
