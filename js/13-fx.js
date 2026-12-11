@@ -27,43 +27,45 @@ function sparks(x,y,n,col,tier=1,sc=1){if(REDUCED)return;for(let i=0;i<n;i++){co
 function ringFx(x,y,tier){if(REDUCED)return;fxEl('shock',x,y,{'--rs':tier>=3?5:3.5},450)}
 /* 효과음 (V3.6.0.0) — 소유자가 고르거나 만든 녹음 소리 9개만 재료로 쓰고, 나머지 소리는 전부 그 재료를 변형해서 만듦
    (소유자 지시: "내가 보낸 느낌으로 나머지 사운드도 일관성 있게"). 합성 소리 파일은 전부 뺌.
-   변형: r 재생 속도(낮추면 낮고 길게, 높이면 높고 짧게) · c 그 길이에서 끊음(초) · v 음량 · d 늦춰서(ms) · rev 거꾸로 · comp 압축
+   변형: r 재생 속도(낮추면 낮고 길게, 높이면 높고 짧게) · o 재료의 이 지점부터(초) · c 그 길이에서 끊음(초) · v 음량 · d 늦춰서(ms) · rev 거꾸로 · comp 압축
    sfx(이름): SFX_MIX 에 있는 이름만 소리가 남. 없는 이름은 조용함 */
 let AC=null;
 /* 음량 (환경설정) — 모든 효과음이 지나는 출구. SET.vol 0~100. 귀는 음량을 비율로 듣기 때문에 제곱으로 줄임(50 이면 4분의 1), 100 일 때도 원음의 45% */
 const sfxVol=()=>{const v=Math.max(0,Math.min(100,SET.vol==null?100:SET.vol))/100;return v*v*.45};
 function sfxOut(a){if(!sfxOut.g||sfxOut.a!==a){sfxOut.g=a.createGain();sfxOut.g.connect(a.destination);sfxOut.a=a}sfxOut.g.gain.value=sfxVol();return sfxOut.g}
 /* 재료 */
-const SFX_FILE={click:'sfx/n_card.mp3',snapA:'sfx/n_snap_a.wav',snapB:'sfx/n_snap_b.wav',puff:'sfx/n_puff.wav',step:'sfx/n_step.wav',fall:'sfx/n_dead.mp3',glitch:'sfx/n_glitch.wav',warn:'sfx/u_warning.wav',draw:'sfx/u_card_draw.wav'};
-const SFX_REV={puff:1};/* 거꾸로 돌린 것도 쓰는 재료 */
+const SFX_FILE={click:'sfx/n_card.mp3',snapA:'sfx/n_snap_a.wav',snapB:'sfx/n_snap_b.wav',puff:'sfx/n_puff.wav',step:'sfx/n_step.wav',step2:'sfx/n_step2.wav',glitch2:'sfx/n_glitch2.wav',fall:'sfx/n_dead.mp3',glitch:'sfx/n_glitch.wav',warn:'sfx/u_warning.wav',draw:'sfx/u_card_draw.wav'};
+
 const SFX_CREDIT=[['카드 · 판정 · 딸깍','Puzzle piece picked up from table','el_boss','CC0','https://freesound.org/s/560699/'],['타격 · 부러짐','branch break snap crunch nice','kyles','CC0','https://freesound.org/s/452109/'],['휘두름 · 연기','Puff of Smoke','qubodup','CC0','https://freesound.org/s/714257/'],['발소리 · 묵직한 소리','Footsteps - Stone, Rock, Concrete, Cement','SecureSubset','CC0','https://freesound.org/s/813622/'],['쓰러짐 · 버프 · 디버프','Player death via endless pit','ZY7','CC BY 4.0','https://freesound.org/s/791967/'],['전기','Glitch Transmission','original_sound','CC BY 3.0','https://freesound.org/s/364656/'],['카드 뽑기 · 궁극기 경고','직접 만듦','—','—','—']];
 const L1=(k,r,c,v,d,x)=>Object.assign({k,r:r||1,c:c||0,v:v==null?1:v,d:d||0},x||{});
 const SFX_MIX={
   /* 카드 */
   card:[L1('click')],test:[L1('click')],pose:[L1('click',1.5,0,.5)],
-  /* 타격 — 무기마다 3가지를 돌려 씀. 검: 높고 짧게 꺾임 + 스침 · 창: 아주 짧게 + 박힘 · 둔기: 원음 그대로 + 낮은 쿵 */
-  hit_sword1:[L1('snapB',1.8,.14,.7),L1('puff',2.2,.12,.5)],hit_sword2:[L1('snapA',1.6,.15,.7),L1('puff',2.4,.12,.5)],hit_sword3:[L1('snapB',2,.13,.7),L1('puff',2,.12,.5)],
-  hit_spear1:[L1('snapA',2.4,.09,.7),L1('step',1.5,.14,.6)],hit_spear2:[L1('snapB',2.2,.09,.7),L1('step',1.6,.14,.6)],hit_spear3:[L1('snapA',2.6,.08,.7),L1('step',1.4,.14,.6)],
-  hit_hammer1:[L1('snapA'),L1('step',.6,.3,.7)],hit_hammer2:[L1('snapB'),L1('step',.55,.3,.7)],hit_hammer3:[L1('snapA',.85),L1('step',.6,.3,.7)],
-  /* 휘두름 · 무기 모션 */
-  swing_sword:[L1('puff',2.6,.16,.35)],swing_spear:[L1('puff',3.2,.08,.35)],swing_hammer:[L1('puff',1.3,.14,.45)],
-  aim:[L1('draw',.6,0,.4)],quiver:[L1('snapB',2.6,.1,.3)],rumble:[L1('step',.45,.4,.6)],
+  /* 타격 — 무기마다 3가지를 돌려 씀 (V3.6.1.0 나뭇가지는 둔기에만).
+     검: 느리게 돌린 카드 뽑기(슥) + 빠른 발소리(탁) · 창: 낮춘 딸깍(톡) + 발소리 · 둔기: 나뭇가지 + 낮은 쿵 */
+  hit_sword1:[L1('draw',.5,0,.5),L1('step',1.9,.12,.7)],hit_sword2:[L1('draw',.45,0,.5),L1('step2',2.1,.11,.7)],hit_sword3:[L1('draw',.55,0,.5),L1('step',2.3,.1,.7)],
+  hit_spear1:[L1('click',.6,0,.9),L1('step2',1.5,.12,.6),L1('draw',.8,0,.25)],hit_spear2:[L1('click',.55,0,.9),L1('step',1.6,.12,.6),L1('draw',.8,0,.25)],hit_spear3:[L1('click',.65,0,.9),L1('step2',1.4,.12,.6),L1('draw',.8,0,.25)],
+  hit_hammer1:[L1('snapA'),L1('step',.6,.3,.7)],hit_hammer2:[L1('snapB'),L1('step2',.55,.3,.7)],hit_hammer3:[L1('snapA',.85),L1('step',.6,.3,.7)],
+  /* 휘두름 · 무기 모션 — 연기의 바람 부분만(앞의 쿵을 건너뜀) · 둔기는 연기를 거꾸로(바람이 차오름) */
+  swing_sword:[L1('puff',2.4,.15,.6,0,{o:.09})],swing_spear:[L1('draw',.45,.1,.3)],swing_hammer:[L1('puff',1.6,.2,.5,0,{rev:1,o:.12})],
+  aim:[L1('draw',.6,0,.4)],quiver:[L1('step',1.5,.15,2.4,0,{o:.1})],rumble:[L1('step2',.45,.4,.6)],
   /* 막기 · 빗나감 · 적 · 피격 */
-  block:[L1('step',1.4,.16,.9),L1('click',.7,0,.6)],miss:[L1('puff',1.9,.18,.45)],reach:[L1('step',.85,0,.7)],hurt:[L1('step',.7,.3),L1('snapB',.8,.2,.5)],
-  foeDown:[L1('puff')],dead:[L1('fall')],
-  /* 버프 · 디버프 · 경고 (소유자 지시) — 디버프: 낮춰 늘린 뒤 짧게 끊음 · 버프: 빠르게 줄인 뒤 압축 · 경고: 앞 0.6초만 */
-  bad:[L1('fall',.6,.45,.8)],buff:[L1('fall',1.8,.22,.9,0,{comp:1})],warn:[L1('warn',1,.6,.9)],
+  block:[L1('step2',1.4,.16,.9),L1('click',.7,0,.6)],miss:[L1('puff',1.6,.2,.7,0,{o:.09})],reach:[L1('step2',.85,0,.7)],hurt:[L1('step',.7,.3),L1('fall',1.5,.2,2,0,{o:.3})],
+  foeDown:[L1('puff')],dead:[L1('fall',1,0,2.2)],
+  /* 버프 · 디버프 · 경고 (소유자 지시) — 디버프: 낮춰 늘린 뒤 짧게 끊음 · 버프: 빠르게 줄인 뒤 압축 · 경고: 한 번만 짧게 */
+  bad:[L1('fall',.6,.45,1.8,0,{o:.2})],buff:[L1('fall',1.8,.22,2,0,{o:.2,comp:1})],warn:[L1('warn',1,.3,.8)],
   /* 합성 카드 · 궁극기 */
-  rise:[L1('puff',.55,0,.7,0,{rev:1})],cleave:[L1('puff',1.2,0,.8),L1('snapA',1.3,.2,.6,40)],slashEx:[L1('puff',2.8,.08,.5)],
-  shatter:[L1('snapA',1,0,.9),L1('snapB',1.4,0,.7,70),L1('snapA',1.9,.2,.5,150),L1('puff',.8,0,.5,60)],
-  ult:[L1('warn',.5,.7,.9),L1('puff',.4,0,.6,0,{rev:1})],ultHit:[L1('snapA',.6),L1('step',.4),L1('puff',.7,0,.6,50)],
-  chime:[L1('click',1,0,.7)],chord:[L1('click',.75,0,.7),L1('draw',.7,0,.4,60)],lock:[L1('click',2,.05,.5)],gore:[L1('snapB',.75,.3,.9),L1('puff',.7,0,.6)],
+  rise:[L1('fall',1.6,.45,2.4),L1('puff',.7,0,.5,0,{rev:1})],cleave:[L1('draw',.35,0,.5),L1('puff',1.1,0,.8,30)],slashEx:[L1('draw',.6,.1,.4),L1('click',1.4,0,.3)],
+  shatter:[L1('glitch2',1,0,.7),L1('snapA',1.2,0,.5,60),L1('click',1.8,0,.4,120),L1('click',2.2,0,.3,190)],
+  ult:[L1('warn',.5,.5,.8),L1('fall',1.5,.6,2,0,{rev:1,o:1})],ultHit:[L1('step',.4),L1('puff',.6,0,.8),L1('glitch',.6,0,.5)],
+  chime:[L1('click',1,0,.7)],chord:[L1('click',.75,0,.7),L1('click',1.12,0,.5,70)],lock:[L1('click',2,.05,.5)],
+  gore:[L1('puff',.6,.3,.9),L1('step',.9,0,.6,0,{rev:1,o:.4}),L1('snapB',.7,.2,.35)],
   /* 화면 · 사건 · 장면 */
-  diceTick:[L1('click',1.9,.04,.35)],diceOk:[L1('click',1,0,.7),L1('click',1.5,0,.7,90)],diceNg:[L1('snapB',.7,.25,.7)],
-  door:[L1('step',.55,0,.9),L1('snapA',.5,.3,.4,60)],link:[L1('click',1.3,0,.6),L1('draw',1,0,.5,50)],
-  'cut:knock':[L1('step',.75,.2),L1('step',.75,.2,1,220)],'cut:step':[L1('step')],'cut:low':[L1('step',.25),L1('puff',.3,0,.5,0,{rev:1})],'cut:flesh':[L1('snapB',.75,.3,.9),L1('puff',.7,0,.6)],
-  /* 공방 카드가 맞을 때 덧붙는 소리 — 증기 · 얼음 · 전기 */
-  ws_stein:[L1('puff',.9,0,.5)],ws_kriv:[L1('snapB',2.8,.12,.5)],ws_krim:[L1('glitch',1,0,.5)]};
+  diceTick:[L1('click',1.9,.04,.35)],diceOk:[L1('click',1,0,.7),L1('click',1.5,0,.7,90)],diceNg:[L1('click',.5,0,.8),L1('step',.5,.25,.6)],
+  door:[L1('step',.55,0,.9),L1('step2',.4,0,.6,80)],link:[L1('click',1.3,0,.6),L1('draw',1,0,.5,50)],
+  'cut:knock':[L1('step2',.75,.2),L1('step2',.75,.2,1,220)],'cut:step':[L1('step')],'cut:low':[L1('step',.25),L1('fall',.5,0,2)],'cut:flesh':[L1('puff',.6,.3,.9),L1('step',.9,0,.6,0,{rev:1,o:.4})],
+  /* 공방 카드가 맞을 때 덧붙는 소리 — 증기(연기의 바람 부분) · 얼음(높은 딸깍 + 슥) · 전기(글리치) */
+  ws_stein:[L1('puff',.8,0,.8,0,{o:.08})],ws_kriv:[L1('click',2.4,0,.5),L1('draw',1,0,.4,30)],ws_krim:[L1('glitch',1,0,.5)]};
 /* 숫자가 단계인 소리(1~5, 한 단계에 온음 하나) · 한 번 난 뒤 이만큼은 다시 안 나는 소리(초) */
 const SFX_STEP={slashEx:1,chime:1},SFX_GAP={foeDown:1.5,bad:.3,buff:.3,warn:2};let SFX_DRAWQ=0,SFX_ROT=0;
 const SFX_BUFF_RE=/^(회피 \+|힘 \+|명중률 \+|받는 피해 -|데미지 \+|전설|불씨 \+|치명타|단조 활성화|감동)/,SFX_BAD_RE=/^(약화|취약|허약|왜곡|묶임|다음 턴 드로우 -|깨짐|출혈|풍화|전격|소각 \+|골절|약점 노출|자물쇠|표식)/;
@@ -72,16 +74,16 @@ function sfxCtx(){if(!SET.sound)return null;try{const a=AC=AC||new(window.AudioC
 /* 재료를 읽음 — 앞의 무음은 건너뛰고, 거꾸로 쓸 재료는 뒤집은 것도 만들어 둠 */
 function sfxLoad(a){if(sfxLoad.on)return;sfxLoad.on=true;
   for(const k in SFX_FILE)fetch(SFX_FILE[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>a.decodeAudioData(b,ok,ng))).then(b=>{SFX_BUF[k]=b;const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;SFX_OFF[k]=Math.max(0,i/b.sampleRate-.003);
-    if(SFX_REV[k]){const rb=a.createBuffer(1,b.length,b.sampleRate),o=rb.getChannelData(0);for(let j=0;j<d.length;j++)o[j]=d[d.length-1-j];SFX_BUF[k+'~']=rb;SFX_OFF[k+'~']=0}}).catch(()=>{})}
+    {const rb=a.createBuffer(1,b.length,b.sampleRate),o=rb.getChannelData(0);for(let j=0;j<d.length;j++)o[j]=d[d.length-1-j];SFX_BUF[k+'~']=rb}}).catch(()=>{})}
 /* 한 겹을 재생. 같은 소리(lk)가 겹치면: 0.05초 안은 건너뛰고, 0.22초 안은 작게 */
-function sfxPlay(k,vol=1,rate=1,lk,cut,comp){const a=sfxCtx();if(!a)return;sfxLoad(a);const b=SFX_BUF[k];if(!b)return;lk=lk||k;
+function sfxPlay(k,vol=1,rate=1,lk,cut,comp,off){const a=sfxCtx();if(!a)return;sfxLoad(a);const b=SFX_BUF[k];if(!b)return;lk=lk||k;
   const now=a.currentTime,gap=now-(SFX_LAST[lk]==null?-9:SFX_LAST[lk]);if(gap<.05)return;if(gap<.22)vol*=.6;SFX_LAST[lk]=now;
-  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=Math.max(0,Math.min(1.6,vol));const out=sfxOut(a);let to=out;
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=Math.max(0,Math.min(3,vol));const out=sfxOut(a);let to=out;
   if(comp){if(!sfxOut.c||sfxOut.ca!==a){const c=a.createDynamicsCompressor();c.threshold.value=-30;c.ratio.value=12;c.attack.value=.002;c.release.value=.08;const m=a.createGain();m.gain.value=2;c.connect(m).connect(out);sfxOut.c=c;sfxOut.ca=a}to=sfxOut.c}
-  s.connect(g).connect(to);s.start(0,SFX_OFF[k]||0);
+  s.connect(g).connect(to);s.start(0,off!=null?off:(SFX_OFF[k]||0));
   if(cut){const v=g.gain.value;g.gain.setValueAtTime(v,now+cut*.7);g.gain.linearRampToValueAtTime(0,now+cut);s.stop(now+cut+.02)}}
 /* 여러 겹으로 된 소리 하나를 재생. vol: 전체 음량 · pr: 음높이 배수 · lk: 겹침을 따질 이름 */
-function sfxMix(name,vol=1,pr=1,lk){const M=SFX_MIX[name];if(!M)return;M.forEach((l,i)=>{const go=()=>sfxPlay(l.rev?l.k+'~':l.k,l.v*vol,l.r*pr,(lk||name)+'#'+i,l.c,l.comp);l.d?setTimeout(go,l.d):go()})}
+function sfxMix(name,vol=1,pr=1,lk){const M=SFX_MIX[name];if(!M)return;M.forEach((l,i)=>{const go=()=>sfxPlay(l.rev?l.k+'~':l.k,l.v*vol,l.r*pr,(lk||name)+'#'+i,l.c,l.comp,l.o!=null?l.o+(l.rev?0:(SFX_OFF[l.k]||0)):(l.rev?0:null));l.d?setTimeout(go,l.d):go()})}
 function sfxWpn(id){const C=S.C,key=id||(C&&C.fxCard),d=CARDS[key]||{},w=(typeof CARD_WPN!=='undefined'&&CARD_WPN[key])||[],rw=S.run&&WCLS[S.run.weapon];
   const cls=d.hammer?'둔기':d.sword?'검':(d.spear||(w.length===1&&w[0]==='창'))?'창':rw;return cls==='둔기'?'hammer':cls==='창'?'spear':'sword'}
 function sfx(kind,amt=1,id){
