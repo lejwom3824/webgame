@@ -120,7 +120,35 @@ function cnEndTurn(){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||cn.mode!=='show')r
   cn.i++;if(cn.i>=cn.q.length){cn.q=cnQueue();cn.i=0}}
 
 /* 「아무것도 없는」 파훼 = 전투 종료 (소유자 12월 11일) — 대사가 보인 뒤 승리 처리 */
-async function cnWin(E){const C=S.C;clog('「아무것도 없는」 파훼 — 전시 종료','h');renderCombat();await wait(1800);if(S.C!==C||C.over)return;C.E=E;E.hp=0;renderCombat();checkEnemy()}
+async function cnWin(E){const C=S.C;clog('「아무것도 없는」 파훼 — 전시 종료','h');renderCombat();await wait(1800);if(S.C!==C||C.over)return;C.E=E;E.spared=true;renderCombat();winCombat({});const en=document.getElementById('enemy');if(en)en.classList.remove('dead')}
+
+/* ── 승리 뒤 대화 (소유자 12월 11일) — 대사 · 선택지 문장은 소유자 글 그대로 ──
+   · 처치가 아니라 전시가 끝난 것: 쓰러지는 연출 · 제압/살해 선택 없이 대화로 (실링 · 카드 보상은 그대로)
+   · 악수 = 소속 (지금은 말뿐, 소유자 12월 11일) · 가만히 = 지지 · 두 갈래 모두 일정 주기마다 아쉬부티 공방의 선물 (소유자 12월 11일 확인)
+   · 두 갈래 모두 아카데미 교재 (이미 있는 보유 아이템 acadbook)
+   ★ 선물 내용(아쉬부티 공방 카드 1장)과 주기(CN_GIFT_H 시간)는 Claude 임시 값 · 그림은 자리 그림 */
+const CN_GIFT_H=6;
+function cnTalkEnd(kind){const r=S.run;if(!r)return;r.flags=r.flags||{};r.keep=r.keep||[];if(!r.keep.includes('acadbook'))r.keep.push('acadbook');
+  if(kind==='join')r.flags.ashJoin=1;else r.flags.ashSup=1;r.ashGiftT=typeof t2Now==='function'?t2Now():0;try{save()}catch(e){}}
+function cnGiftTick(){const r=S.run;if(!r||!r.flags||!(r.flags.ashSup||r.flags.ashJoin)||typeof t2Now!=='function'||typeof WS2==='undefined'||!WS2.ash)return;const now=t2Now();let g=0;
+  while(now-(r.ashGiftT||0)>=CN_GIFT_H*60&&g++<4){r.ashGiftT=(r.ashGiftT||0)+CN_GIFT_H*60;const L=WS2.ash.cards.filter(x=>CARD_PRICE2[x]);if(!L.length)return;const id=pick(L);addToDeck(id);toast('아쉬부티 공방의 선물',`「${CARDS[id].name}」 — 카드 보관함으로`)}}
+if(typeof SC_ART!=='undefined'&&typeof SC_CUT!=='undefined'){
+  const hall=(arm)=>`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><rect width="160" height="90" fill="#0b0a0c"/><rect y="68" width="160" height="22" fill="#121116"/><g fill="none" stroke="#2c2822" stroke-width="1.4"><rect x="18" y="16" width="26" height="34"/><rect x="58" y="12" width="22" height="30"/><rect x="122" y="18" width="24" height="32"/></g><ellipse cx="100" cy="36" rx="6" ry="7" fill="#3a3e48"/><path d="M88 78 Q90 46 100 46 Q110 46 112 78Z" fill="#3a3e48"/>${arm?'<path d="M92 54 L74 58" stroke="#3a3e48" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="58.5" r="2.6" fill="#4a4f5a"/>':''}<circle cx="97.6" cy="35" r="1" fill="#c9643c"/></svg>`;
+  SC_ART.cnHall=hall(false);SC_ART.cnHand=hall(true);
+  const W='커넥터',A='cnHall',gift=[{art:A,who:W,text:'"아 이건 제 개인적인 선물 입니다."'},{art:A,text:'아카데미 교재를 선물 받았다'}];
+  SC_CUT.connector={lb:true,steps:[
+    {art:A,who:W,text:'"작품 감상은 즐거우셨나요?"'},
+    {choice:[{t:'그렇다고 답한다'},{t:'힘들었다고 답한다'},{t:'앵콜을 외친다',add:[{art:A,who:W,text:'"아쉽게도 오늘 공연은 여기 까지"'}]}]},
+    {art:A,who:W,text:'"단도직입적으로 말하자면 저희 공방은 당신을 환영하고 있습니다."'},
+    {art:A,who:W,text:'"이단아로서"'},
+    {art:A,who:W,text:'"반역자로서"'},
+    {art:A,who:W,text:'"작품을 보여드린 건, 그 진심을 확인하기 위한 과정 이였으니"'},
+    {art:A,who:W,text:'"무례에 대한 용서를"'},
+    {art:'cnHand'},
+    {choice:[{t:'손을 받아 악수한다',fx:()=>cnTalkEnd('join'),add:gift},
+      {t:'가만히 서 있는다',fx:()=>cnTalkEnd('sup'),add:[...gift,{art:A,who:W,text:'"확실히... 손을 잡지 않으시는 걸 보니 확실하시네요"'},{art:A,who:W,text:'"저희 공방은 당신을 응원합니다"'},{art:A,text:'아쉬부티 공방의 지지를 받기 시작했다'}]}]}]};
+  if(typeof cutAfterWin==='function'){const _c=cutAfterWin;cutAfterWin=function(r,top){return top&&top.key==='connector'?'connector':_c(r,top)}}
+}
 
 /* ── 궁극기 「아무것도.」 — 한 번에 최대 체력의 25%, 방어도와 상관없이 · 반드시 적중 ── */
 function cnUltIf(E){const cn=E&&E.cn;return!!(cn&&(cn.fire||(cn.mode==='show'&&cn.wrong.length>0)))}

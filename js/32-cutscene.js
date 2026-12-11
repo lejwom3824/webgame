@@ -75,9 +75,9 @@ function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.rem
   L.innerHTML='<div class="cut-art"></div><div class="cut-st"></div><div class="cut-shade"></div><div class="cut-mono"></div><div class="cut-bar t"></div><div class="cut-bar b"></div><div class="cut-sub" hidden><div class="cut-who"></div><div class="cut-line"></div></div><div class="cut-tools"><button class="btn-ghost" data-k="log">기록</button><button class="btn-ghost" data-k="skip">건너뛰기</button></div>';
   stage.appendChild(L);requestAnimationFrame(()=>L.classList.add('on'));
   const art=L.querySelector('.cut-art'),stE=L.querySelector('.cut-st'),mono=L.querySelector('.cut-mono'),sub=L.querySelector('.cut-sub'),who=L.querySelector('.cut-who'),line=L.querySelector('.cut-line'),hist=[];
-  let i=-1,timer=null,full='',shown=0,ended=false,paused=false;
+  let i=-1,timer=null,full='',shown=0,ended=false,paused=false;const steps=sc.steps.slice();/* 선택지가 고른 가지의 컷을 끼워 넣으므로 복사본으로 */
   const end=()=>{if(ended)return;ended=true;clearInterval(timer);L.classList.remove('on');setTimeout(()=>{L.remove();if(done)done()},380)};
-  const show=()=>{const st=sc.steps[i];shown=performance.now();if(art.dataset.a!==st.art){art.innerHTML=SC_ART[st.art]||'';art.dataset.a=st.art}art.classList.toggle('dim',!!st.dim);
+  const show=()=>{const st=steps[i];if(st.choice)return ask(st);shown=performance.now();if(art.dataset.a!==st.art){art.innerHTML=SC_ART[st.art]||'';art.dataset.a=st.art}art.classList.toggle('dim',!!st.dim);
     {const src=st.st&&typeof ENEMY_IMG!=='undefined'?ENEMY_IMG[st.st]:'';const key=src?src+(st.sil?'s':'')+(st.stpos||''):'';
       if(stE.dataset.k!==key){stE.dataset.k=key;stE.innerHTML=src?`<img class="${st.sil?'sil':''} ${st.stpos||''}" src="${src}" alt="">`:''}}
     mono.classList.remove('on');if(st.mono){mono.textContent=st.mono;hist.push(['',st.mono]);requestAnimationFrame(()=>mono.classList.add('on'))}clearInterval(timer);timer=null;line.className='cut-line';
@@ -88,12 +88,15 @@ function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.rem
     else sub.hidden=true;
     if(st.snd)cutBeep(st.snd)};
   const next=()=>{if(ended||paused)return;if(timer){clearInterval(timer);timer=null;line.textContent=full;return}
-    if(i>=0&&!sc.steps[i].text&&!sc.steps[i].mono&&performance.now()-shown<600)return;/* 대사 없는 컷은 최소 0.6초 */
-    if(i<sc.steps.length-1){i++;show()}else end()};
+    if(i>=0&&!steps[i].text&&!steps[i].mono&&performance.now()-shown<600)return;/* 대사 없는 컷은 최소 0.6초 */
+    if(i<steps.length-1){i++;show()}else end()};
   const over=(html,bind)=>{paused=true;const o=document.createElement('div');o.className='cut-over';o.innerHTML=html;o.addEventListener('click',e=>e.stopPropagation());L.appendChild(o);const close=()=>{o.remove();paused=false};bind(o,close)};
+  /* 선택지 컷 {choice:[{t,fx,add}]} — 고르면 fx를 실행하고 add 컷을 바로 뒤에 끼움. 고르기 전에는 넘어가지 않음 */
+  const ask=st=>{clearInterval(timer);timer=null;over(`<div class="panel cut-ask"><div class="choices" style="flex-direction:column;gap:10px">${st.choice.map((c,n)=>`<button class="plate-btn" data-ch="${n}">${c.t}</button>`).join('')}</div></div>`,(o,close)=>{o.style.background='#0005';/* 질문 자막이 보이게 덜 어둡게, 가운데에 */
+    o.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const c=st.choice[+b.dataset.ch];close();hist.push(['','▸ '+c.t]);try{if(c.fx)c.fx()}catch(e){console.error(e)}if(c.add)steps.splice(i+1,0,...c.add);if(i<steps.length-1){i++;show()}else end()})})};
   L.addEventListener('click',next);
   L.querySelector('[data-k="skip"]').addEventListener('click',e=>{e.stopPropagation();if(paused)return;
-    over('<div class="panel cut-ask"><div class="ptitle">진짜로 건너뜁니까?</div><div class="cut-askb"><button class="btn-main" data-y="1">예</button><button class="btn-ghost" data-y="0">아니오</button></div></div>',(o,close)=>{o.querySelector('[data-y="1"]').onclick=()=>{close();end()};o.querySelector('[data-y="0"]').onclick=close})});
+    over('<div class="panel cut-ask"><div class="ptitle">진짜로 건너뜁니까?</div><div class="cut-askb"><button class="btn-main" data-y="1">예</button><button class="btn-ghost" data-y="0">아니오</button></div></div>',(o,close)=>{o.querySelector('[data-y="1"]').onclick=()=>{close();const j=steps.findIndex((s,n)=>n>i&&s.choice);if(j>=0){i=j;show()}else end()};/* 건너뛰어도 선택지에서는 멈춤 */o.querySelector('[data-y="0"]').onclick=close})});
   L.querySelector('[data-k="log"]').addEventListener('click',e=>{e.stopPropagation();if(paused)return;
     over(`<div class="panel cut-logbox"><div class="ptitle">기록</div><div class="cut-loglist">${hist.map(h=>`<p>${h[0]?`<b>${h[0]}</b>`:''}${h[1]}</p>`).join('')||'<p>아직 지나간 대사가 없다.</p>'}</div><button class="btn-ghost" data-c="1">닫기</button></div>`,(o,close)=>{o.querySelector('[data-c]').onclick=close})});
   next()}

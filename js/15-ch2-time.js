@@ -9,7 +9,7 @@ const T2={move:10,shop:20,event:20,turn:1,pass:.01,innPlus:.04,innHour:1000,door
 const T2_STAGE_PRICE=[1,1.15,1.3,1.5],T2_STAGE_INN=[1,1.5,2,3],T2_STAGE_N=['','문 열림','통제 강화','바깥 생활 붕괴'];
 function t2Now(){const r=S.run;if(!r)return 0;const st=ensureStock(r);if(r.t2==null||r.t2<st.h*60)r.t2=st.h*60;return r.t2}
 /* 시간을 보냄 — 1시간을 넘길 때마다 주가 · 자명종 · 문이 함께 움직임 */
-function timeAdd(min,skip){const r=S.run;if(!r||r.act!==2||!(min>0))return;const st=ensureStock(r);t2Now();r.t2+=min;while(st.h<Math.floor(r.t2/60))stockTick(skip);try{renderTop()}catch(e){}}
+function timeAdd(min,skip){const r=S.run;if(!r||r.act!==2||!(min>0))return;const st=ensureStock(r);t2Now();r.t2+=min;while(st.h<Math.floor(r.t2/60))stockTick(skip);if(typeof cnGiftTick==='function')cnGiftTick();try{renderTop()}catch(e){}}
 function t2Stage(){const h=t2Now()/60;return h<20?0:h<30?1:h<40?2:3}
 const t2Fmt=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;return h?`${h}시간${mm?` ${mm}분`:''}`:`${mm}분`};
 function t2DoorLeft(){const left=T2.door*60-t2Now();return left>0?`문까지 ${t2Fmt(left)}`:'곧 열림'}
