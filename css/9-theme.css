@@ -146,3 +146,8 @@
 .port #topbar .tb-hpbar{width:90px}
 #stage #topbar #menuBtn{width:38px;padding:0;font-size:20px;line-height:1;display:inline-grid;place-items:center}
 #stage.port #topbar #menuBtn{width:56px;font-size:30px}
+
+/* 둔기 합성 카드 이름 띠 (js/33-hammer.js) */
+.hxbig{position:absolute;left:0;right:0;top:30%;height:30%;z-index:9;opacity:0;pointer-events:none;background:linear-gradient(90deg,#000d,#0a0908f2 30%,#0a0908f2 70%,#000d);border-block:2px solid #fff;box-shadow:0 0 14px #fff6,0 0 30px #ffd98f55}
+.hxbig b{position:absolute;left:8%;bottom:56%;font-weight:800;letter-spacing:.3em;color:#e7c46a;font-size:18px;text-shadow:0 2px 4px #000}
+.hxbig em{position:absolute;left:7.6%;bottom:16%;font-style:normal;font-family:var(--f-serif);font-weight:900;letter-spacing:.06em;color:#fff;font-size:64px;text-shadow:0 0 14px #000,0 3px 0 #000;white-space:nowrap}
