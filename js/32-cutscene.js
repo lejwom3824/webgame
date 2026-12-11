@@ -66,7 +66,7 @@ const SC_CUT={
 };
 const SC_MONO=['보육원을 나온순간부터 사라진 꿈','꿈은 2년전과 달라진게 없다','주교님은 그 하늘이 저 세계수 꼭대기에 있다고 했었지'];
 const SC_MONO_ROWS=[2,3,4];/* 2~4막 (예시안 v5) */
-/* 장면 소리 — 합성음은 지움. 파일이 생기면 13-fx.js 의 SFX_KIND 에 'cut:knock' 같은 이름으로 연결 */
+/* 장면 소리 — 합성음은 지움. 13-fx.js 의 SFX_MIX 에 'cut:knock' 같은 이름으로 연결됨 */
 function cutBeep(kind){try{sfx('cut:'+kind)}catch(e){}}
 function cutScene(key,done){const sc=SC_CUT[key];let L=$('#cutlayer');if(L)L.remove();if(!sc){if(done)done();return}
   L=document.createElement('div');L.id='cutlayer';L.className='cut'+(sc.lb?' lb':'');
