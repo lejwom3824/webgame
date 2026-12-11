@@ -139,7 +139,8 @@ function cnRender(){const C=S.C,old=document.getElementById('cnFrame'),E=C&&!C.o
 
 /* 상태 창 설명 (칩을 누르면 캐릭터 창 맨 위에 뜸) */
 if(typeof STATUS_INFO!=='undefined'){
-  STATUS_INFO.push([/^예고 · /,'다음 턴에 전시 · 작품에 맞는 상태나 행동 강제']);
-  for(const k in CN_WORKS)STATUS_INFO.push([new RegExp('^전시 · '+CN_WORKS[k].n),CN_WORKS[k].rule]);
-  STATUS_INFO.push([/^고정 · /,'지난 턴에 쓴 갈래 · 이 갈래만 쓰면 파훼'],[/^실에 묶임/,'이동 불가 · 남은 거리를 늘릴 수 없음'],[/^오답 \d/,'턴이 끝날 때 「아무것도.」 · 오답 1개당 위력 150~200, 하나로 이어 한 번에'],[/^보관함 · 턴 소모 없음/,'다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함을 써도 턴 유지']);
+  /* 앞에 넣음 — 작품 이름에 든 '열기' · '냉매' 같은 말이 다른 상태 설명에 먼저 걸리지 않게 */
+  STATUS_INFO.unshift([/^예고 · /,'다음 턴에 전시 · 작품에 맞는 상태나 행동 강제']);
+  for(const k in CN_WORKS)STATUS_INFO.unshift([new RegExp('^전시 · '+CN_WORKS[k].n),CN_WORKS[k].rule]);
+  STATUS_INFO.unshift([/^고정 · /,'지난 턴에 쓴 갈래 · 이 갈래만 쓰면 파훼'],[/^실에 묶임/,'이동 불가 · 남은 거리를 늘릴 수 없음'],[/^오답 \d/,'턴이 끝날 때 「아무것도.」 · 오답 1개당 위력 150~200, 하나로 이어 한 번에'],[/^보관함 · 턴 소모 없음/,'다시 걸린 작품의 전시가 끝날 때까지 전투 중 보관함을 써도 턴 유지']);
 }
