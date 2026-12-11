@@ -61,11 +61,11 @@ const CUT={
   dae:{p:[[-560,210],[560,-210]],dur:150,w:2.6,col:'#ffd98f',stop:80,pre:200,shake:1,fix:1},
   kendo:{p:[[0,-280],[0,150]],dur:110,w:.9,col:'#fff3d6',fix:1,ret:1},
   kendo2:{p:[[-160,-110],[160,110]],dur:90,w:.7,col:'#fff3d6'},
-  stein:{p:[[0,-320],[0,60]],dur:120,w:1.5,col:'#ffb469',stop:30,fix:1,steam:1},
-  kriv:{p:[[-420,150],[420,120]],dur:150,w:.7,col:'#bfe9ff',frost:1},
-  ash:{p:[[-190,60],[-40,-120],[90,60],[200,-90]],dur:220,w:1.2,col:'#e8a0c8',paint:1},
-  remi:{p:[[40,-200],[10,40]],dur:70,w:.8,col:'#f0e6d2',fix:1,jit:1},
-  krim:{p:[[-560,260],[0,0]],dur:170,w:.8,col:'#d9b6ff',spin:1,end:1}
+  stein:{p:[[0,-320],[0,60]],dur:120,w:1.5,col:'#ff8a3c',stop:30,fix:1,steam:1},
+  kriv:{p:[[-420,150],[420,120]],dur:150,w:.7,col:'#8fe0f0',frost:1},
+  ash:{p:[[-190,60],[-40,-120],[90,60],[200,-90]],dur:220,w:1.2,col:'#e0508c',paint:1},
+  remi:{p:[[40,-200],[10,40]],dur:70,w:.8,col:'#d9744f',fix:1,jit:1},
+  krim:{p:[[-560,260],[0,0]],dur:170,w:.8,col:'#d9b45a',glow:'#9a6be0',spin:1,end:1}
 };
 const cutKind=id=>CUT_SWORD[id]||(CARDS[id]&&CARDS[id].ws2&&CUT[CARDS[id].ws2]?CARDS[id].ws2:'cut');
 /* 카드가 눕혀져 적을 베고 지나감 — 적을 지나는 순간에 돌아와 타격이 들어감 */
