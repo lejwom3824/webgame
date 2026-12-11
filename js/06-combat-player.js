@@ -82,7 +82,7 @@ function canPlay(c){
   const trF=!!(r&&r.train&&r.tFree);
   if(!trF){
   if(d.nord&&!nordW())return'노르드교 무기가 있어야 쓸 수 있습니다';
-  if(d.hammer&&!hammerOn())return'망치가 있어야 쓸 수 있습니다';
+  if(d.hammer&&!hammerOn()&&!(S.C&&S.C.cnDeck))return'망치가 있어야 쓸 수 있습니다';
   if(d.wpn&&!d.wpn.includes(WCLS[r.weapon]))return`${d.wpn.join('이나 ')}이 있어야 쓸 수 있습니다`;
   {const hw=hamDeny(c);if(hw)return hw}
   if(c.id==='u_exec'&&!(C.E&&C.E.pmk&&C.E.pmk.lv>=1))return'대상에게 표식이 있어야 사용할 수 있습니다';

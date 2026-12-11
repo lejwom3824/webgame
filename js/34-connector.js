@@ -35,7 +35,12 @@ const CN_ORDER=['spear','shield','hammer','cocoon','cool','frost','heat'];
    창 = 어설픈 베기 · 방패 = 막기 · 아무것도 없는 = 숨 고르기 · 냉매 = 냉매 한 통 · 열기 = 새는 밸브(증기)
    ★ 망치 = 납치(거리 당기기) · 고치 = 팽팽한 실 · 서리 = 서리 낀 외투, 그리고 '매 턴 8장 모두 패로'는 Claude가 고른 것 — 소유자 확인 필요
    (망치질 카드는 둔기가 있어야 쓸 수 있어 뺌 · 무기 제한 있는 카드도 뺌) r.deck은 건드리지 않고 전투 더미만 바꿈 → 전투가 끝나면 원래 덱 */
-const CN_DECK=['slash','guard','breath','kv_barrel','st_leak','as_abduct','as_taut','kv_coat'];
+/* 소유자 12월 11일 수정: 망치 = 내려치기(같은 이름 카드가 없어 「두 번 내려치기」) · 모든 것의 끝 = 레미 기본 카드(「진흙의 맛」, Claude가 고름) · 서리 낀 외투 · 납치는 뺌
+   「모든 것의 끝」 작품의 강제 · 파훼 · 오답은 소유자가 아직 안 정함 → 작품 순서에는 안 넣음 */
+const CN_DECK=['slash','guard','breath','kv_barrel','st_leak','st_twice','as_taut','re_mud'];
+/* 패시브 「아무것도」 (소유자 12월 11일): 모든 종류의 키워드 무시 — 커넥터에게 건 키워드 상태는 남지 않음 */
+function cnKwClear(E){if(!E||E.key!=='connector')return;let n=0;for(const k of['weak','vuln','wkF','el','numb','bleed','weath','burn','steam','cool','crack','frost','para','coolPend'])if(E[k]){E[k]=0;n++}
+  if(E.brandN&&E.brandN.length){E.brandN=[];n++}if(E.pmk&&E.pmk.lv){E.pmk.lv=0;n++}if(n)clog('아무것도: 키워드 무시','e')}
 function cnDeckSwap(C){if(!C||!C.foes||!C.foes.some(f=>f.key==='connector'))return;const ids=CN_DECK.filter(id=>CARDS[id]);if(ids.length<5)return;
   C.draw=shuffle(ids.map(id=>({uid:UID++,id})));C.cnDeck=ids.length;C.loreOn=false;C.artOn=true;
   toast('덱 교체',`이 전투 동안 작품별 기본 카드 ${ids.length}장`);clog(`덱 교체: 이 전투 동안 작품별 기본 카드 ${ids.length}장 — ${ids.map(id=>CARDS[id].name).join(' · ')}`,'h')}
@@ -74,13 +79,13 @@ function cnForce(E,cn){const C=S.C,k=cn.q[cn.i],w=CN_WORKS[k],N=CN_NUM;
 /* ── 카드를 내기 전 · 낸 뒤 (playCardRaw) ── */
 function cnPre(c,d){const E=cnFoe(),cn=E&&E.cn;if(!cn)return;cn.ap0=E.ap;cn.near=E.apMax>0&&E.ap<=E.apMax/2}
 function cnWrong(E,cn,c,why){cn.wrong.push({id:c.id,uid:c.uid});fxAt('enemy','오답','info');clog(`오답 ${cn.wrong.length} — ${why}`,'e')}
-function cnAfter(c,d,ctx){const C=S.C,E=cnFoe(),cn=E&&E.cn;if(!cn||!cn.mode||cn.mode==='done')return;const kind=cnKind(d),k=cn.q[cn.i];
+function cnAfter(c,d,ctx){const C=S.C,E=cnFoe(),cn=E&&E.cn;cnKwClear(E);if(!cn||!cn.mode||cn.mode==='done')return;const kind=cnKind(d),k=cn.q[cn.i];
   (cn.kinds[C.turn]=cn.kinds[C.turn]||[]).includes(kind)||cn.kinds[C.turn].push(kind);
   const back=cn.ap0!=null&&alive(E)&&E.ap>cn.ap0;
   if(cn.mode==='show'){
     if(k==='spear'){if(kind==='def')cnWrong(E,cn,c,'방어 카드');else if(kind==='atk')cn.okN++}
     else if(k==='shield'){if(kind==='atk')cnWrong(E,cn,c,'공격 카드');else if(kind==='def')cn.okN++}
-    else if(k==='hammer'){if(kind==='atk'&&!cn.near)cnWrong(E,cn,c,'멀리서 공격');else if(back)cnWrong(E,cn,c,'물러남');else if(kind==='atk')cn.okN++}
+    else if(k==='hammer'){if(d.hammer&&C.hamBlk){}else if(kind==='atk'&&!cn.near)cnWrong(E,cn,c,'멀리서 공격');else if(back)cnWrong(E,cn,c,'물러남');else if(kind==='atk')cn.okN++}
     else if(k==='cocoon'){if(back){E.ap=cn.ap0;clog('실에 묶임: 이동 불가 — 남은 거리가 늘지 않음','e')}if(kind==='atk')cnWrong(E,cn,c,'실을 끊음')}
     else if(k==='cool'){if(!cn.allow)cn.allow=[kind];else if(!cn.allow.includes(kind)){cnWrong(E,cn,c,'다른 갈래');
       if(!C.pFrozen&&!gs('coolImm')){C.pCool=0;C.pFrozen=true;C.pFrzN=(C.pFrzN||0)+1;C.pFrozenTurn=C.turn;toast('빙결','냉매가 터졌다 — 이번 턴은 더 행동할 수 없다');clog('냉매가 터짐 — 빙결 · 이번 턴 행동 불가','e')}}}

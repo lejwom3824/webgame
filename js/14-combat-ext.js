@@ -56,7 +56,7 @@ function a2Self(k,n){const C=S.C,E=C.E;
   if(k==='food'){foodGain(E,n,false);return}
 }
 /* 적에게 부여 (플레이어 카드·장비) */
-function a2Hit(k,n,E=S.C.E){if(!E||n<=0)return;
+function a2Hit(k,n,E=S.C.E){if(!E||n<=0)return;if(E.key==='connector'){clog('아무것도: 키워드 무시','e');return}
   if(k==='cool'){if(S.C.kvAlarmT===S.C.turn&&!S.C.kvFlush){E.coolPend=(E.coolPend||0)+n;fxAt('enemy',`냉매 모음 ${E.coolPend}`,'info');clog(`냉각기 경보: 냉매 ${n} 모음 (모은 냉매 ${E.coolPend})`);return}
     n=neutCool(E,'burn',n);if(n<=0)return;E.cool=(E.cool||0)+n;
     if(E.apMax>0&&!E.noAct){const a0=E.ap;E.ap=Math.min(E.apMax,E.ap+n);if(E.ap>a0)clog(`냉매: ${E.name} 남은 거리 +${E.ap-a0}`)}
