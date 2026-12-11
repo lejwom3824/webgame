@@ -54,7 +54,7 @@ function ch1EvAt(r,row){r.flags=r.flags||{};r.flags.ev1Used=r.flags.ev1Used||[];
   if(!k)return{kind:'combat',enemy:makeEnemy('priest')};
   r.flags.ev1Used.push(k);return{kind:'ev1',ev:k,node:'start',shown:1,hist:[]}}
 const EV1_TAG={cost:'비용',fight:'전투',roll:'판정'};
-function ev1Line(l,at,isNew){const t=l[1].replace('{roll}',at.roll??'').replace('{need}',at.need??'');return`<p class="ev1-l l-${l[0]}${isNew?' new':''}">${t}</p>`}
+function ev1Line(l,at,isNew){const t=l[1].replace('{roll}',at.roll??'').replace('{need}',at.need??'').replace('{res}',['실패','성공','대성공'][at.res]||'');return`<p class="ev1-l l-${l[0]}${isNew?' new':''}">${t}</p>`}
 function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){r.at=null;save();return showMap()}
   at.hist=at.hist||[];at.shown=Math.max(1,at.shown||1);at.fxd=at.fxd||[];
   if(N.fx&&!at.fxd.includes(at.node)){at.fxd.push(at.node);N.fx(r);renderTop();save()}
@@ -65,7 +65,7 @@ function showEv1(at){const r=S.run,ev=EV1[at.ev],N=ev&&ev.nodes[at.node];if(!N){
     const old=at.hist.flatMap(h=>ev.nodes[h].L).map(l=>ev1Line(l,at,false)).join('');
     const cur=N.L.slice(0,shown).map((l,i)=>ev1Line(l,at,fresh&&i===shown-1)).join('');
     let ch='';
-    if(done&&N.C)ch=N.C.map((c,i)=>{const poor=c.cost&&r.gold<c.cost;return`<button class="ev1-c" data-c="${i}" ${poor?'disabled':''}><b>${c.b}</b>${(c.tags||[]).length||poor?`<span class="ev1-tags">${(c.tags||[]).map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('');
+    if(done&&N.C)ch=N.C.map((c,i)=>{if(c.min&&at.res!=null&&at.res<c.min)return'';const poor=c.cost&&r.gold<c.cost;return`<button class="ev1-c" data-c="${i}" ${poor?'disabled':''}><b>${c.b}</b>${(c.tags||[]).length||poor?`<span class="ev1-tags">${(c.tags||[]).map(t=>`<i class="ev1-tag t-${t[1]}" title="${EV1_TAG[t[1]]||''}">${t[0]}</i>`).join('')}${poor?'<i class="ev1-tag t-cost">실링이 모자라다</i>':''}</span>`:''}</button>`}).join('');
     else if(done)ch=`<button class="ev1-c ev1-end" data-end="1"><b>계속</b></button>`;
     sc.innerHTML=`<div class="ev1" id="ev1" tabindex="0"><div class="ev1-scene sc-${ev.scene}" aria-hidden="false"><i class="ev1-art" aria-hidden="true"></i>${done?'':'<button class="ev1-skip" id="ev1Skip">SKIP ▸▸</button>'}</div>
       <div class="ev1-body"><div class="ev1-head"><span>사건 · 미드가르드</span><em>1장</em></div><div class="ev1-title">${ev.title}</div>
@@ -87,7 +87,7 @@ function ev1Pick(at,c){const r=S.run;
 /* ===== 사건 판정 (V3.7.0.0, 소유자 12월 11일) — 덱에서 3장을 뽑아 1장을 내고 그 카드의 위력을 굴림 =====
    기준값: 공격 카드는 덱의 공격 카드들, 방어 카드는 덱의 방어 카드들의 가운데값 평균 × (roll / 50) — 종류가 달라도 불리하지 않게.
    roll 50 이면 그 종류의 평균적인 카드로 절반쯤 성공
-   굴린 값이 기준값 이상이면 성공. 선택지에 great 가 있으면 기준값의 1.25배 이상일 때 대성공(세 번째 선택지가 있는 칸으로)
+   굴린 값이 기준값 이상이면 성공. 선택지에 great 가 있으면 기준값의 1.1배 이상일 때 대성공 (1.25배는 시작 카드로 닿지 않아 낮춤)(세 번째 선택지가 있는 칸으로)
    뽑힌 3장과 기준값은 저장해 둠 — 다시 불러와도 같은 3장 */
 const ev1Val=id=>{const d=CARDS[id]&&CARDS[id].d&&CARDS[id].d.find(x=>x.t==='atk'||x.t==='def');return d?[d.a,d.b,d.t]:null};
 const ev1Pct=(v,T)=>v?Math.max(0,Math.min(100,Math.round((v[1]-Math.max(v[0],T)+1)/(v[1]-v[0]+1)*100))):0;
@@ -96,16 +96,16 @@ function ev1Check(at,c){const r=S.run,ci=EV1[at.ev].nodes[at.node].C.indexOf(c);
     const pool=r.deck.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
     at.chk={node:at.node,ci,T:{atk:avg('atk'),def:avg('def')},uids:pool.slice(0,3).map(x=>x.uid)};save()}
   const K=at.chk,cards=K.uids.map(u=>r.deck.find(x=>x.uid===u)).filter(Boolean),sc=openScreen('',{dim:true});
-  const done=(roll,T)=>{at.roll=roll;at.need=T;at.chk=null;const ok=roll>=T,great=ok&&c.great&&roll>=Math.ceil(T*1.25);
-    try{sfx(ok?'diceOk':'diceNg',.6)}catch(e){}at.hist.push(at.node);at.node=great?c.great:ok?c.ok:c.ng;at.shown=1;save();showEv1(at)};
+  const done=(roll,T)=>{at.roll=roll;at.need=T;at.chk=null;const ok=roll>=T,great=ok&&c.great&&roll>=Math.ceil(T*1.1);
+    try{sfx(ok?'diceOk':'diceNg',.6)}catch(e){}at.hist.push(at.node);at.res=great?2:ok?1:0;at.node=great?c.great:ok?c.ok:c.ng;at.shown=1;save();showEv1(at)};
   const any=cards.some(x=>ev1Val(x.id));
   sc.innerHTML=`<div class="panel evchk"><div><div class="psub">${EV1[at.ev].title} · ${c.b}</div><div class="ptitle">판정</div></div>
     <div class="evchk-t">굴린 값이 기준 이상이면 성공합니다.</div>
-    <div class="evchk-g">${cards.map((x,i)=>{const v=ev1Val(x.id);return`<div class="evchk-c${v?'':' off'}">${staticCard(x.id,false,x)}<div class="evchk-v">${v?`${v[2]==='def'?'방어':'위력'} <b>${v[0]}~${v[1]}</b> · 기준 <b>${K.T[v[2]]}</b> · 성공 ${ev1Pct(v,K.T[v[2]])}%`:'굴릴 값이 없습니다.'}</div><button class="plate-btn" data-k="${i}" ${v?'':'disabled'}>이 카드를 낸다</button></div>`}).join('')}</div>
+    <div class="evchk-g">${cards.map((x,i)=>{const v=ev1Val(x.id);return`<div class="evchk-c${v?'':' off'}">${staticCard(x.id,false,x)}<div class="evchk-v">${v?`${v[2]==='def'?'방어':'위력'} <b>${v[0]}~${v[1]}</b> · 기준 <b>${K.T[v[2]]}</b> · 성공 ${ev1Pct(v,K.T[v[2]])}%${c.great?` · 대성공 ${ev1Pct(v,Math.ceil(K.T[v[2]]*1.1))}%`:''}`:'굴릴 값이 없습니다.'}</div><button class="plate-btn" data-k="${i}" ${v?'':'disabled'}>이 카드를 낸다</button></div>`}).join('')}</div>
     ${any?'':'<button class="btn-main" id="evchkNo">낼 카드가 없다</button>'}</div>`;
   sc.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const x=cards[+b.dataset.k],v=ev1Val(x.id);if(!v)return;sc.querySelectorAll('button').forEach(q=>q.disabled=true);b.closest('.evchk-c').classList.add('on');
     const roll=ri(v[0],v[1]),T=K.T[v[2]],nm=v[2]==='def'?'방어':'위력',el=b.closest('.evchk-c').querySelector('.evchk-v');let n=0;
-    const tick=()=>{if(!el.isConnected)return;if(REDUCED||n++>=10){el.innerHTML=`${nm} <b>${roll}</b> · 기준 ${T} · ${roll>=T?'성공':'실패'}`;el.classList.add(roll>=T?'ok':'ng');return setTimeout(()=>done(roll,T),REDUCED?300:800)}el.innerHTML=`${nm} <b>${ri(v[0],v[1])}</b>`;try{sfx('diceTick',.3)}catch(e){}setTimeout(tick,50+n*8)};tick()});
+    const tick=()=>{if(!el.isConnected)return;if(REDUCED||n++>=10){el.innerHTML=`${nm} <b>${roll}</b> · 기준 ${T} · ${c.great&&roll>=Math.ceil(T*1.1)?'대성공':roll>=T?'성공':'실패'}`;el.classList.add(roll>=T?'ok':'ng');return setTimeout(()=>done(roll,T),REDUCED?300:800)}el.innerHTML=`${nm} <b>${ri(v[0],v[1])}</b>`;try{sfx('diceTick',.3)}catch(e){}setTimeout(tick,50+n*8)};tick()});
   if($('#evchkNo'))$('#evchkNo').onclick=()=>done(0,K.T.atk)}
 
 /* ===== 번제 구도자 (정예) · 불완전한 에인헤랴르 — 웹게임 문서: 장별 내용 1장 적, 특성과 패시브, 카드 ===== */
