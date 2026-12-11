@@ -144,9 +144,9 @@ const TB1=[
   {m:'say',pre:()=>wait(300),hl:()=>TH.card('c_stance'),t:'이 카드를 사용하면 힘을 얻습니다.'},
   {m:'play',hl:()=>[TH.card('c_stance'),$('#ppanel .pp-hp')],id:'c_stance',w:'played'},
   {m:'click',pre:()=>wait(300),hl:()=>TH.chip(/^힘/),w:'sheet'},
-  {m:'say',pre:()=>wait(150),hl:()=>$('#stsheet'),t:'힘은 위력을 높여 줍니다.'},
-  {m:'say',hl:()=>$('#stsheet'),t:'위력이 높을수록 상대에게 가하는 데미지가 커집니다.'},
-  {m:'say',hl:()=>$('#stsheet'),t:'턴이 끝나면 사라집니다.',post:tbClose},
+  {m:'say',pre:()=>wait(150),hl:()=>$('#modal .st-list')||$('#stsheet'),t:'힘은 위력을 높여 줍니다.'},
+  {m:'say',hl:()=>$('#modal .st-list')||$('#stsheet'),t:'위력이 높을수록 상대에게 가하는 데미지가 커집니다.'},
+  {m:'say',hl:()=>$('#modal .st-list')||$('#stsheet'),t:'턴이 끝나면 사라집니다.',post:tbClose},
   {m:'play',pre:()=>{S.tb.q=[{hit:true}]},hl:()=>[TH.card('slash'),$('#eplate')],id:'slash',w:'win'},
 ];
 /* 전투 2 — 적이 나를 때리는 방법 */

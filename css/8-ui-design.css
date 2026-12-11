@@ -346,3 +346,24 @@
 #stage.land #dockR.fight{right:24px;bottom:236px}
 /* 세로 화면: 아래 줄 그대로 — 뽑을 카드 · 버린 카드 · (도망치기 / 계산 로그) · 턴 종료 */
 #stage.port #piles .pcol{flex-direction:row}
+/* V3.7.0.3 상태 목록 — 캐릭터 상태창 안 (상태 칩을 눌러도 같은 창) */
+.st-list{display:flex;flex-direction:column;margin:8px 0 10px;border-block:1px solid #2a2f36}
+.st-list>div{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid #2a2f36}
+.st-list>div:last-child{border-bottom:0}
+.st-list b{flex:0 0 auto;min-width:64px;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:12px;background:#0d1014e6;border:1px solid #3b434d;color:#e7e0d2;font-size:14px;font-weight:700;white-space:nowrap}
+.st-list b svg{width:1.25em;height:1.25em;flex:0 0 auto}
+.st-list>div.on b{border-color:#b8925a;color:#f3e3c0}
+.st-list span{font-size:14px;color:#cfc8ba;line-height:1.55}
+/* 대상 적의 이름판(이름 · 체력 · 상태)도 눌러서 상태창 — #enemy 안에 있어 같은 창이 열림 */
+#eplate{pointer-events:auto;cursor:pointer}
+/* 세로 화면: 상태창 글이 휴대폰에서 읽히게 */
+#stage.port .st-list b{font-size:24px;padding:5px 14px 5px 10px;border-radius:18px}
+#stage.port .st-list span{font-size:24px}
+#stage.port .fp-grid span{font-size:20px}
+#stage.port .fp-grid b{font-size:28px}
+#stage.port .fp-tabs button{font-size:24px;padding:12px 0}
+#stage.port .fp-grid div[data-st="hit"] span{font-size:22px}
+#stage.port .fp-grid div[data-st="hit"] b{font-size:34px!important}
+#stage.port #stsheet b{font-size:22px!important}
+#stage.port #stsheet span{font-size:22px!important}
+#stage.port .fpanel .hint{font-size:22px}

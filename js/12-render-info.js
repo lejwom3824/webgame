@@ -29,10 +29,13 @@ function foeCardZoom(n){const a=ACT[n];if(!a)return;const t=actType(n),ty=t==='s
   </div></div></div>`;z.hidden=false;
   const cd=z.firstChild;cd.onclick=e=>{e.stopPropagation();cd.classList.toggle('flipped')};z.onclick=e=>{e.stopPropagation();z.hidden=true;z.innerHTML=''};
   cd.animate([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1)'});tbEv('foeZoom')}
-function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key];if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
+/* 상태 목록 — 캐릭터 창 안에서 봄: 상태 칩을 눌러도 캐릭터를 눌러도 같은 창이 열림 (작은 칩을 정확히 누를 필요 없음) */
+function stRows(box,first){const all=box?[...box.querySelectorAll('.chip')]:[];if(!all.length)return'';const hit=first!=null&&all.find(x=>chipText(x)===first),sorted=hit?[hit,...all.filter(x=>x!==hit)]:all;
+  return`<div class="st-list">${sorted.map(x=>{const t=chipText(x),sv=x.classList.contains('kw')&&x.querySelector('svg');return`<div${x===hit?' class="on"':''}><b>${sv?sv.outerHTML:''}${t}</b><span>${statusRule(t)||'설명이 아직 없습니다.'}</span></div>`}).join('')}</div>`}
+function openFoePanel(f,tab,first){const C=S.C;if(!C||drag||!f||!alive(f))return;const d=ENEMY[f.key];if(C.refFoe!==f){C.refFoe=f;if(C.hand)renderHand()}
   document.querySelectorAll('.aside').forEach(x=>x.classList.remove('aside'));
   const all=figFoes(),i=all.indexOf(f),fig=f===C.E?$('#enemy'):document.querySelector(`#foefigs .ufoe[data-foe="${i}"]`);if(fig)fig.classList.add('aside');
-  tab=tab||C.foeTab||'card';C.foeTab=tab;
+  tab=tab||C.foeTab||'card';C.foeTab=tab;const stBox=f===C.E?$('#echips'):fig&&fig.querySelector('.chips');
   const m=$('#modal');m.hidden=false;m.classList.add('side');
   const pas=[...(d.passives||[]).map(([n,t])=>`<div data-pas="${n}"><b>${n}</b>${t}</div>`),...(f.traits||[]).map(t=>`<div><b>특성 · ${t}</b>${TRAITS[t]?TRAITS[t].text:''}</div>`)];
   const cardTab=`<div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,f.hp)} / ${f.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${f.block||0}</b></div>
@@ -43,7 +46,7 @@ function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const
     ${f.noAct?'':`<div class="fp-hand" data-st="hand"><span>패</span><div>${(f.hand||[]).map(n=>`<button class="fh" data-n="${n}" style="--fk:${FK_COL[actType(n)]}"><i data-c="${actCost(n,f)}">${actCost(n,f)}</i>${n}</button>`).join('')||'<em>없음</em>'}</div></div>`}
     ${f.ultArmed?`<div class="ult-prev"><small>궁극기 준비</small><b>${f.ultArmed}</b><span>불씨 ${actCost(f.ultArmed,f)} · ${actText(f.ultArmed)}</span></div>`:''}`;
   m.innerHTML=`<div class="panel fpanel"><div class="maphead"><div><div class="psub">${({normal:'일반',elite:'정예',boss:'보스'})[f.tier]||''} · Lv ${f.lv}</div><div class="ptitle">${f.name}</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    <div class="fp-tabs"><button class="${tab==='card'?'on':''}" data-tab="card">카드</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>
+    ${stRows(stBox,first)}<div class="fp-tabs"><button class="${tab==='card'?'on':''}" data-tab="card">카드</button><button class="${tab==='pas'?'on':''}" data-tab="pas">패시브</button></div>
     ${tab==='card'?cardTab:`<div class="plist">${pas.join('')||'<div class="hint">패시브가 없다</div>'}</div>`}</div>`;
   m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=e=>{e.stopPropagation();openFoePanel(f,b.dataset.tab)});
   /* 패의 카드를 누르면 그 카드가 가운데에 크게 — 한 번 더 누르면 뒷면, 바깥을 누르면 닫힘 */
@@ -51,10 +54,10 @@ function openFoePanel(f,tab){const C=S.C;if(!C||drag||!f||!alive(f))return;const
   const up=m.querySelector('.ult-prev');if(up)up.onclick=e=>{e.stopPropagation();foeCardZoom(f.ultArmed)};
   $('#mClose').onclick=closeModal;tbEv('foePanel')}
 /* 내 상태창 — 내 캐릭터(왼쪽 아래)를 누르면 열림, 공격레벨·방어레벨·명중률·회피는 여기서 봄 */
-function openMePanel(){const C=S.C,r=S.run;if(!C||drag)return;
+function openMePanel(first){const C=S.C,r=S.run;if(!C||drag)return;if(typeof first!=='string')first=null;
   const m=$('#modal');m.hidden=false;m.classList.add('side');
   m.innerHTML=`<div class="panel fpanel mepanel"><div class="maphead"><div><div class="psub">Lv ${r.lvl}</div><div class="ptitle">일반인</div></div><button class="btn-ghost" id="mClose">닫기</button></div>
-    <div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,r.hp)} / ${r.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${C.block||0}</b></div>
+    ${stRows($('#ppanel'),first)}<div class="fp-grid"><div data-st="hp"><span>체력</span><b>${Math.max(0,r.hp)} / ${r.maxHp}</b></div><div data-st="block"><span>방어도</span><b>${C.block||0}</b></div>
       <div data-st="atk"><span>공격레벨</span><b>${pAtk()}</b></div><div data-st="def"><span>방어레벨</span><b>${pDef()}</b></div>
       <div data-st="acc"><span>명중률</span><b>${pAcc()}%</b></div><div data-st="eva"><span>회피</span><b>${pEva()+(C.evaB||0)}%</b></div></div>
     </div>`;
