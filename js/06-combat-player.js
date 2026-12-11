@@ -33,7 +33,7 @@ async function startPlayerTurn(){
 function drawOne(){
   const C=S.C;
   if(!C.draw.length){if(!C.disc.length)return null;C.draw=shuffle(C.disc);C.disc=[];}
-  const c=C.draw.pop();C.hand.push(c);return c;
+  const c=C.draw.pop();C.hand.push(c);try{sfx('draw')}catch(e){}return c;
 }
 function drawTurn(){const C=S.C;let got=0,guard=0;while(got<(C.drawN||5)&&guard++<40){if(!drawOne())break;got++}}
 function drawN(n){n=Math.max(0,n);for(let i=0;i<n;i++)drawOne()}
