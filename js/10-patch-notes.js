@@ -1,6 +1,7 @@
 "use strict";
 /* ================= 패치 내역 (v1부터 통산 번호) ================= */
 const PATCH=[
+  ['V3.2.3.0','12/11','설정에는 설정 항목만 — 누르면 바로 UI 크기 · 음량 · 연출 · 도움말 스위치가 나옴, 패치 내역 · 저장 기록 · 개발자 모드는 시작 화면 「게임 외」로 / 게임 중 메뉴(Esc)를 돌아가기 · 설정 · 저장하기 · 저장하고 나가기 · 개발자 모드 다섯 줄로, 중단하기는 저장하고 나가기와 합침, 연계 · 보관함은 「게임 외」에서 / 문서에 없고 게임에도 나오지 않던 옛 사건 57개의 글을 코드에서 지움'],
   ['V3.2.2.0','12/11','1장 사건 돌아간 고향 추가 — 1~9막 중 무작위 한 막, 고아원에서 핀터를 만남, 잠시 쉬면 최대 체력의 35% 회복'],
   ['V3.2.1.1','12/11','성직자 제압 뒤 대사를 세 번 나눠 한 줄씩'],
   ['V3.2.1.0','12/11','1장 장면 더 넣음 (예시안 v5) — 전투 앞 컷: 노르드교 단원 첫 칸, 5막 · 10막 은빛기사, 11막 노르드교 이행자, 15막 출격 (봉인된 망치) / 이긴 뒤 컷: 두 번째 은빛기사 → 성역구 긴급 회의, 이행자 → 회상 / 처단에 맞으면 지문 띠 한 줄 / 사히테가 부른 은빛기사 체력이 절반 이하가 되면 "다치지 말랬잖아!" / 오프닝 뒤 바로 1막 전투 / 지도 독백은 2~4막, 다음 칸까지 남음 / 보스 이름표 순수유물주의자 사히테'],
@@ -178,26 +179,17 @@ function openPatch(back){
 /* 설정 */
 /* 설정 (V2.39.83.23 시안) — 깎은 모서리 판, 목록 줄 · 아이콘 닫기 · 뒤로 */
 const I_X='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg>',I_BACK='<svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>',I_GO='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
-function openSettings(){
-  const m=$('#modal');m.hidden=false;
-  const row=(id,n,sub)=>`<li><button class="srow" id="${id}"><b>${n}${sub?`<small>${sub}</small>`:''}</b>${I_GO}</button></li>`;
-  m.innerHTML=`<div class="spanel"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
-    <ul class="slist">${row('sEnv','환경 설정')}${row('sPatch','패치 내역',PATCH[0][0])}${S.setBack?'':row('sSlots','저장 기록',`세계선 ${slotCount()} / ${SLOT_MAX}`)}${row('sDev','개발자 모드','2장 건너뛰기 · 카드 넣기 · 적 고르기')}</ul></div>`;
-  $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
-  $('#sEnv').onclick=openEnvSettings;
-  $('#sDev').onclick=openDevMenu;
-  $('#sPatch').onclick=()=>openPatch(openSettings);
-  if($('#sSlots'))$('#sSlots').onclick=()=>openSlots('manage',openSettings);
-}
+/* 설정 = 환경 설정만 (소유자 12월 11일: 설정에는 설정과 관련된 항목만). 패치 내역 · 저장 기록 · 개발자 모드는 「게임 외」와 게임 중 메뉴로 옮김 */
+function openSettings(){openEnvSettings()}
 /* 환경 설정 — UI 크기는 세 칸 중 고르기, 나머지는 켬/끔 스위치 */
 function openEnvSettings(){
   const m=$('#modal');m.hidden=false;
   const sw=(id,n,on,sub)=>`<div class="sopt"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${n}"></button><i>${on?'켬':'끔'}</i></div>`;
-  m.innerHTML=`<div class="spanel"><div class="shead"><button class="ibtn" id="mClose" aria-label="설정으로">${I_BACK}</button><h2>환경 설정</h2></div>
+  m.innerHTML=`<div class="spanel"><div class="shead"><h2>설정</h2><button class="ibtn" id="mClose" aria-label="${S.setBack?'메뉴로':'닫기'}">${S.setBack?I_BACK:I_X}</button></div>
     <div class="sopt"><span>UI 크기</span><div class="seg" role="radiogroup" aria-label="UI 크기">${Object.keys(UI_SIZE).map(k=>`<button role="radio" data-ui="${k}" aria-checked="${(SET.ui||'s')===k}">${UI_SIZE[k].n}</button>`).join('')}</div></div>
     <div class="sopt"><span>음량</span><div class="svol"><input type="range" id="sVol" min="0" max="100" step="5" value="${SET.vol==null?100:SET.vol}" aria-label="음량"${SET.sound?'':' disabled'}><b id="sVolN">${SET.vol==null?100:SET.vol}</b></div></div>
     ${sw('sSound','효과음',!!SET.sound)}${sw('sShake','화면 흔들림',!!SET.shake)}${sw('sFlash','번쩍임 연출',!!SET.flash,'눈 조심 · 큰 공격 때 화면이 순간 반전됨 · 치명타 때 적이 번쩍임')}${sw('sDfocus','주사위 연출',SET.dfocus!==false)}${sw('sMinVis','시각적 정보 최소화',!!SET.minVis,'2장 지도 · 공방 기송관만 남기고 선을 숨김')}${sw('sSit','상황 튜토리얼',SET.sitTut!==false,'처음 겪는 상황마다 짧은 설명')}${sw('sTips','전환 팁',!!SET.tips)}</div>`;
-  $('#mClose').onclick=openSettings;
+  $('#mClose').onclick=()=>{const b=S.setBack;S.setBack=null;if(b)b();else closeModal()};
   m.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{SET.ui=b.dataset.ui;saveSet();applyUI();openEnvSettings()});
   $('#sMinVis').onclick=()=>{SET.minVis=!SET.minVis;saveSet();applyMinVis();openEnvSettings()};
   $('#sDfocus').onclick=()=>{SET.dfocus=SET.dfocus===false;saveSet();openEnvSettings()};

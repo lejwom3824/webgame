@@ -25,8 +25,8 @@ function showTitle(o={}){setTimeout(guideShow,0);
       ${slotCount()?`<button class="mbtn" id="mCont">${mItem('이어하기',`세계선 ${slotCount()} / ${SLOT_MAX}`)}</button>`:''}
       ${false&&cs?`<button class="mbtn" id="mContC">이어하기 · 세계수 등반<small>${(CDIFF[cs.diff]||CDIFF.easy).n} · ${cs.act===2?`2장 니다벨리르 · ${cs.floor||0}막`:`${cs.floor} / ${ROWS}막`} · ${cs.mode==='dain'?'다인모드':`Lv ${cs.lvl}`}</small></button>`:''}
       <button class="mbtn pri" id="mClimb">${mItem('세계수 등반')}</button>
-      <button class="mbtn" id="mOut">${mItem('게임 외','튜토리얼 · 훈련장 · 보관함')}</button>
-      <button class="mbtn" id="mSet">${mItem('설정',PATCH[0][0])}</button></div>`:`<div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div>`}</div>`,{full:true});
+      <button class="mbtn" id="mOut">${mItem('게임 외','튜토리얼 · 훈련장 · 보관함 · 저장 기록 · 패치 내역')}</button>
+      <button class="mbtn" id="mSet">${mItem('설정')}</button></div>`:`<div class="ttl-tap" id="ttlTap"><i></i><em></em><b>게임 시작</b><em></em><i></i></div>`}</div>`,{full:true});
   if(!menu){
     const el=$('#ttl');el.focus({preventScroll:true});
     const go=()=>{if(S.screen!=='title')return;showTitle({menu:true,animate:true})};

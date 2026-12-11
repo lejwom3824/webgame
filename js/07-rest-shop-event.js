@@ -152,63 +152,6 @@ function d36SVG(n,state){
 /* ================= 일반 이벤트 (웹게임 문서: 일반 이벤트) ================= */
 const PLACE={midgard:'미드가르드',nidavellir:'니다벨리르',asgard:'아스가르드'};
 const GEV={
-  dole:{place:'midgard',title:'자선 배급소',text:'성직자들이 묽은 죽을 나눠 준다. 줄은 길고 그릇은 작다.',choices:[
-    {b:'줄을 선다',s:'체력 +15',fx:[['hp',15]]},
-    {b:'두 번 받는다',chk:{s:'acc',d:'normal'},ok:{s:'레미 공방의 건빵 2장',fx:[['card','hardtack',2]]},ng:{s:'실링 -30',fx:[['gold',-30]]}},
-    {b:'배급을 돕는다',s:'아무 일도 없다',fx:[]}]},
-  counsel:{place:'midgard',title:'목회 상담',text:'상담실의 성직자가 무엇이 외로운지 묻는다.',choices:[
-    {b:'털어놓는다',s:'최대 체력 -3',fx:[['maxHp',-3]]},
-    {b:'거짓으로 고백한다',s:'실링 +40',fx:[['gold',40]]},
-    {b:'그냥 나온다',s:'아무 일도 없다',fx:[]}]},
-  barracks:{place:'midgard',title:'무너진 군사 기지',text:'라그나로크 때 지어진 병영이 반쯤 무너져 있다.',choices:[
-    {b:'잔해를 뒤진다',chk:{s:'def',d:'normal'},ok:{s:'희귀 기본 장비 1개',fx:[['gear','rare']]},ng:{s:'체력 -15',fx:[['hp',-15]]}},
-    {b:'녹슨 표식만 챙긴다',s:'실링 +40',fx:[['gold',40]]}]},
-  bread:{place:'midgard',title:'빵을 섬기는 사람들',text:'골목 안쪽에서 갓 구운 빵 앞에 모여 기도하는 무리가 있다. 모이는 날은 그들끼리만 안다. 이것도 종교다.',choices:[
-    {b:'빵을 나눠 먹는다',s:'체력 +10, 최대 체력 +3',fx:[['hp',10],['maxHp',3]]},
-    {b:'빵을 훔친다',chk:{s:'acc',d:'normal'},ok:{s:'레미 공방의 건빵 3장',fx:[['card','hardtack',3]]},ng:{s:'아무 일도 없다',fx:[]}},
-    {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
-  shard:{place:'midgard',title:'떨어진 유물 조각',text:'오래전 떨어진 유물의 파편이 흙 속에서 빛난다. 미드가르드에서 유물은 유산이다.',choices:[
-    {b:'성전에 바친다',s:'실링 +60',fx:[['gold',60]]},
-    {b:'갈아서 무기에 덧댄다',s:'이번 장 동안 노른교 성직자 공격레벨 +5',fx:[['act','priestAtk',5]]},
-    {b:'그대로 둔다',s:'아무 일도 없다',fx:[]}]},
-  quarry:{place:'midgard',title:'하루 일감',text:'채석장에 일자리가 하나 났다. 기다리는 사람은 열 명이다.',choices:[
-    {b:'일한다',s:'실링 +50, 체력 -10',fx:[['gold',50],['hp',-10]]},
-    {b:'일자리를 빼앗는다',chk:{s:'atk',d:'normal'},ok:{s:'실링 +100',fx:[['gold',100]]},ng:{s:'체력 -20',fx:[['hp',-20]]}},
-    {b:'양보한다',s:'아무 일도 없다',fx:[]}]},
-  knighthunt:{place:'midgard',title:'은빛 기사의 사냥',text:'에인헤랴르가 숲으로 들어간다. 시킨 만큼만 잡을 것이다.',choices:[
-    {b:'뒤를 따른다',chk:{s:'acc',d:'normal'},ok:{s:'실링 +60, 체력 +10',fx:[['gold',60],['hp',10]]},ng:{s:'체력 -15',fx:[['hp',-15]]}},
-    {b:'사냥감을 가로챈다',chk:{s:'atk',d:'hard'},ok:{s:'실링 +120',fx:[['gold',120]]},ng:{s:'이단심문관과 전투',fx:[['fight','inquisitor']]}},
-    {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
-  manifesto:{place:'midgard',title:'벽에 붙은 선언문',text:'"세계수에 공양을 멈춰라." 밤사이 누군가 붙이고 사라졌다. 노르드교의 글이다.',choices:[
-    {b:'떼어서 성직자에게 가져간다',s:'실링 +40',fx:[['gold',40]]},
-    {b:'끝까지 읽는다',s:'아무 일도 없다',fx:[]},
-    {b:'그대로 둔다',s:'아무 일도 없다',fx:[]}]},
-  bonfire:{place:'midgard',title:'모닥불가의 사람들',text:'날은 덥지만 사람들은 알 수 없는 추위에 작은 불가로 바짝 붙어 앉아 있다.',choices:[
-    {b:'곁에 앉는다',s:'체력 +20',fx:[['hp',20]]},
-    {b:'장작을 보탠다',s:'실링 -20, 최대 체력 +5',cost:20,fx:[['gold',-20],['maxHp',5]]},
-    {b:'불씨를 훔친다',chk:{s:'acc',d:'easy'},ok:{s:'다음 전투 첫 턴 불씨 +1',fx:[['next','cost1',1]]},ng:{s:'체력 -10',fx:[['hp',-10]]}}]},
-  pickpocket:{place:'midgard',title:'소매치기',text:'아이 하나가 주머니를 스치고 달아난다.',choices:[
-    {b:'붙잡는다',chk:{s:'acc',d:'normal'},ok:{s:'실링 +50',fx:[['gold',50]]},ng:{s:'실링 -50',fx:[['gold',-50]]}},
-    {b:'놓아준다',s:'실링 -30',cost:30,fx:[['gold',-30]]}]},
-  sweep:{place:'midgard',title:'성전 청소',text:'에인헤랴르가 바닥을 닦고 있다. 제단 옆에는 헌금함이 놓여 있다.',choices:[
-    {b:'청소를 돕는다',s:'노른교의 기도 획득',fx:[['card','prayer']]},
-    {b:'헌금함을 터는다',chk:{s:'acc',d:'hard'},ok:{s:'실링 +120',fx:[['gold',120]]},ng:{s:'이단심문관과 전투',fx:[['fight','inquisitor']]}},
-    {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
-  peddler:{place:'midgard',title:'떠돌이 행상',text:'낡은 물건을 짊어진 행상이 손짓한다.',choices:[
-    {b:'산다',s:'실링 -50, 일반 기본 장비 1개',cost:50,fx:[['gold',-50],['gear','common']]},
-    {b:'흥정한다',cost:20,chk:{s:'acc',d:'normal'},ok:{s:'실링 -20, 일반 기본 장비 1개',fx:[['gold',-20],['gear','common']]},ng:{s:'행상이 떠난다',fx:[]}},
-    {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
-  bonefence:{place:'midgard',title:'거인의 뼈 울타리',text:'라그나로크 때 쓰러진 거인의 뼈로 마을 울타리를 세웠다.',choices:[
-    {b:'뼈를 깎아 날을 만든다',chk:{s:'atk',d:'normal'},ok:{s:'아무 일도 없다',fx:[]},ng:{s:'체력 -15',fx:[['hp',-15]]}},
-    {b:'뼈 사이로 지나간다',s:'아무 일도 없다',fx:[]}]},
-  pyreash:{place:'midgard',title:'번제터의 재',text:'아이들이 번제터에서 재를 줍는다. 무엇에 쓰는지는 묻지 않는다.',choices:[
-    {b:'함께 줍는다',s:'실링 +30',fx:[['gold',30]]},
-    {b:'아이들을 쫓아낸다',s:'실링 +60',fx:[['gold',60]]},
-    {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
-  smileless:{place:'midgard',title:'웃는 법을 잊은 사람',text:'가장 소중했던 감정을 잃었다. 무엇을 잃었는지는 그 자신도 모른다.',choices:[
-    {b:'말을 건다',chk:{s:'acc',d:'easy'},ok:{s:'아무 일도 없다',fx:[]},ng:{s:'아무 일도 없다',fx:[]}},
-    {b:'실링을 건넨다',s:'실링 -40, 최대 체력 +5',cost:40,fx:[['gold',-40],['maxHp',5]]},
-    {b:'지나친다',s:'아무 일도 없다',fx:[]}]},
   membrane:{place:'nidavellir',title:'막을 통과하다',text:'철제 돔 위로 투명한 막이 감싸고 있다. 한 점으로 곧게 지나가면 아무 일도 없다.',choices:[
     {b:'곧게 뛰어든다',chk:{s:'acc',d:'normal'},ok:{s:'무사히 통과, 다음 전투 첫 턴 불씨 +1',fx:[['next','cost1',1]]},ng:{s:'속도가 모자라 튕겨남, 어디로 떨어질지 모른다, 체력 -20%',fx:[['hpPct',-20]]}},
     {b:'천천히 미끄러져 내려간다',s:'떨어지는 힘을 그대로 받는다, 체력 -10%',fx:[['hpPct',-10]]}]},

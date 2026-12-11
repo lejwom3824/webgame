@@ -11,7 +11,7 @@ function devAct2Foes(tier){return Object.keys(ENEMY).filter(k=>ENEMY[k].act2&&EN
 function openDevMenu(){
   const m=$('#modal');m.hidden=false;const r=S.run,C=S.C,inC=!!(C&&!C.over);
   const btn=(id,b,s)=>`<button class="choice" id="${id}"><b>${b}</b>${s?`<span>${s}</span>`:''}</button>`;
-  m.innerHTML=`<div class="spanel"><div class="shead"><button class="ibtn" id="mClose" aria-label="설정으로">${I_BACK}</button><h2>개발자 모드</h2></div>
+  m.innerHTML=`<div class="spanel"><div class="shead"><button class="ibtn" id="mClose" aria-label="뒤로">${I_BACK}</button><h2>개발자 모드</h2></div>
     <div class="psub" style="margin:4px 0 8px">${r&&r.deck?`지금: ${r.act}장 · 체력 ${Math.round(r.hp)}/${Math.round(r.maxHp)} · 덱 ${r.deck.length}장`:'진행 중인 등반 없음'}</div>
     <div class="choices" style="display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto">
       ${btn('dvSkip','2장으로 건너뛰기','1장을 건너뛰고 낙하 장면부터 시작 (등반이 없으면 새로 만듦)')}
@@ -22,7 +22,7 @@ function openDevMenu(){
       ${inC?btn('dvEnergy','불씨 99','이번 전투, 지금 턴만'):''}
       ${inC?btn('dvFoe1','적 체력 1','지금 전투의 모든 적'):''}
     </div></div>`;
-  $('#mClose').onclick=openSettings;
+  $('#mClose').onclick=()=>{const b=S.devBack;S.devBack=null;if(b)b();else closeModal()};
   $('#dvSkip').onclick=()=>{S.setBack=null;skipToA2();if(S.run&&S.run.flags){S.run.flags.dev=1;save()}};
   $('#dvCards').onclick=()=>{if(devRunOk())openDevCards()};
   $('#dvFight').onclick=()=>{if(devRunOk(true))openDevFight()};
