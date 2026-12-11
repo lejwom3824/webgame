@@ -327,3 +327,11 @@
 .gb-slot.want,.gb-wslot.want{border:2px solid #ffd76a;box-shadow:0 0 14px #ffd76a99}
 .gb-c[data-duid],.gb-slot[data-duid]{cursor:grab}
 .port .gb-fig{min-height:560px}
+/* V3.7.0.0 사건 판정 — 덱에서 뽑은 3장 중 1장을 냄 */
+.evchk{width:min(980px,100%);align-items:center;text-align:center;gap:14px}
+.evchk-t{font-size:18px;color:#f1e6cc}.evchk-t b{color:#e4c48e;font-size:24px}
+.evchk-g{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.evchk-c{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border:1px solid transparent;border-radius:8px}
+.evchk-c.off{opacity:.45}.evchk-c.on{border-color:#e4c48e;background:#232a3288}
+.evchk-v{font-size:15px;color:var(--bone-dim);min-height:22px}.evchk-v b{color:#f1e6cc;font-size:18px}
+.evchk-v.ok b{color:#8ed3a8}.evchk-v.ng b{color:#ee8a7c}
