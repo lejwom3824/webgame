@@ -90,7 +90,8 @@ function ev1Pick(at,c){const r=S.run;
    roll 50 이면 그 종류의 평균적인 카드로 절반쯤 성공
    굴린 값이 기준값 이상이면 성공. 선택지에 great 가 있으면 기준값의 1.1배 이상일 때 대성공 (1.25배는 시작 카드로 닿지 않아 낮춤)(세 번째 선택지가 있는 칸으로)
    뽑힌 3장과 기준값은 저장해 둠 — 다시 불러와도 같은 3장 */
-const ev1Val=id=>{const d=CARDS[id]&&CARDS[id].d&&CARDS[id].d.find(x=>x.t==='atk'||x.t==='def');return d?[d.a,d.b,d.t]:null};
+const ev1Val=id=>{const d=CARDS[id]&&CARDS[id].d&&CARDS[id].d.find(x=>x.t==='atk'||x.t==='def');if(!d)return null;const c=CARDS[id].cost||0,k=c<=0?1.5:1/c;return[Math.round(d.a*k),Math.round(d.b*k),d.t,c]};
+/* V3.7.3.0 (소유자 12월 11일) 판정에서는 코스트에 따라 수치를 다르게 침: 0코스트 150% · 1코스트 100% · 2코스트 50% · 3코스트 33% · 4코스트 25% (1 ÷ 코스트) */
 const ev1Pct=(v,T)=>v?Math.max(0,Math.min(100,Math.round((v[1]-Math.max(v[0],T)+1)/(v[1]-v[0]+1)*100))):0;
 function ev1Check(at,c){const r=S.run,ci=EV1[at.ev].nodes[at.node].C.indexOf(c);
   if(!at.chk||at.chk.node!==at.node||at.chk.ci!==ci){const vals=r.deck.map(x=>ev1Val(x.id)).filter(Boolean),avg=t=>c.roll;
@@ -102,7 +103,7 @@ function ev1Check(at,c){const r=S.run,ci=EV1[at.ev].nodes[at.node].C.indexOf(c);
   const any=cards.some(x=>ev1Val(x.id));
   sc.innerHTML=`<div class="panel evchk"><div><div class="psub">${EV1[at.ev].title} · ${c.b}</div><div class="ptitle">판정</div></div>
     <div class="evchk-t">굴린 값이 기준 이상이면 성공합니다.</div>
-    <div class="evchk-g">${cards.map((x,i)=>{const v=ev1Val(x.id);return`<div class="evchk-c${v?'':' off'}">${staticCard(x.id,false,x)}<div class="evchk-v">${v?`${v[2]==='def'?'방어':'위력'} <b>${v[0]}~${v[1]}</b> · 기준 <b>${K.T[v[2]]}</b> · 성공 ${ev1Pct(v,K.T[v[2]])}%${c.great?` · 대성공 ${ev1Pct(v,K.T[v[2]]*2)}%`:''}`:'굴릴 값이 없습니다.'}</div><button class="plate-btn" data-k="${i}" ${v?'':'disabled'}>이 카드를 낸다</button></div>`}).join('')}</div>
+    <div class="evchk-g">${cards.map((x,i)=>{const v=ev1Val(x.id);return`<div class="evchk-c${v?'':' off'}">${staticCard(x.id,false,x)}<div class="evchk-v">${v?`${v[3]===1?'':`코스트 ${v[3]} · ${v[3]<=0?150:Math.round(100/v[3])}% · `}${v[2]==='def'?'방어':'위력'} <b>${v[0]}~${v[1]}</b> · 기준 <b>${K.T[v[2]]}</b> · 성공 ${ev1Pct(v,K.T[v[2]])}%${c.great?` · 대성공 ${ev1Pct(v,K.T[v[2]]*2)}%`:''}`:'굴릴 값이 없습니다.'}</div><button class="plate-btn" data-k="${i}" ${v?'':'disabled'}>이 카드를 낸다</button></div>`}).join('')}</div>
     ${any?'':'<button class="btn-main" id="evchkNo">낼 카드가 없다</button>'}</div>`;
   sc.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const x=cards[+b.dataset.k],v=ev1Val(x.id);if(!v)return;sc.querySelectorAll('button').forEach(q=>q.disabled=true);b.closest('.evchk-c').classList.add('on');
     const roll=ri(v[0],v[1]),T=K.T[v[2]],nm=v[2]==='def'?'방어':'위력',el=b.closest('.evchk-c').querySelector('.evchk-v');let n=0;
