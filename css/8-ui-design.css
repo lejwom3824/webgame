@@ -317,3 +317,13 @@
 .dkrow.g-common{border-left-color:#e9e5dc}.dkrow.g-rare{border-left-color:#58c46a}.dkrow.g-adv{border-left-color:#5a9be6}.dkrow.g-hero{border-left-color:#a86ce4}.dkrow.g-legend{border-left-color:#f2c94c}.dkrow.g-unique{border-left-color:#f08a3c}
 .eqcard.g-adv,.gslot.g-adv{border-color:#5a9be6aa;box-shadow:inset 0 0 0 1px #5a9be622}.g-adv .eqtag,.eqcard.g-adv b,.gslot.g-adv b{color:#8dbbf0}
 .eqcard.g-unique,.gslot.g-unique{border-color:#f08a3cbb;box-shadow:inset 0 0 0 1px #f08a3c33}.g-unique .eqtag,.eqcard.g-unique b,.gslot.g-unique b{color:#f6a866}
+/* V3.6.2.0 장비 칸을 사람 그림의 제 몸 자리에 */
+.gb-body{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:92%;aspect-ratio:150/430}
+.gb-fig .gb-body svg{position:absolute;left:0;top:0;width:100%;height:100%;transform:none;fill:#d9d3c6;opacity:.55}
+.gb-body .gb-slot{width:58%;height:13%;transform:translate(-50%,-50%);align-items:center;justify-content:center;text-align:center;padding:3px 5px;background:#171b20ee;overflow:hidden}
+.gb-body .gb-slot[data-gs="rh"],.gb-body .gb-slot[data-gs="lh"]{width:48%}
+.gb-body .gb-slot em{font-size:13px;margin-top:1px;line-height:1.15}
+.gb-body .gb-wslot{left:-6%;top:71%;bottom:auto;transform:translate(-50%,-50%);min-width:0;width:48%;padding:4px 5px;font-size:13px;cursor:pointer}
+.gb-slot.want,.gb-wslot.want{border:2px solid #ffd76a;box-shadow:0 0 14px #ffd76a99}
+.gb-c[data-duid],.gb-slot[data-duid]{cursor:grab}
+.port .gb-fig{min-height:560px}
