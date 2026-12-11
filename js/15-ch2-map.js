@@ -287,7 +287,7 @@ function enterNode2(id){
   if(L===M){
     if(n.kind==='center'&&!jmS().open){const J=jmS(),nw=!J.ticket;J.ticket=true;if(nw){J.noteNew=true;renderTop()}save();toast('중앙정부','이곳으로 갈 수 없습니다');if(nw)setTimeout(()=>toast('번호표','노트에 끼워졌다'),900);return}
     {const dn=jmMoveDeny(from,id);if(dn)return toast('안내',dn)}
-    if(n.kind==='center')return confirmBox('중앙정부','중앙정부 안으로 들어간다 — 문을 넘으면 바깥 고리로 돌아올 수 없다.','들어간다',()=>{const a=Math.min(from,id),b=Math.max(from,id);M.walked.push(a+'-'+b);M.cur=id;M.G=genGov();M.layer='gov';M.inside={layer:'gov'};timeAdd(T2.move);save();transition(()=>showMap());a2Guide('gov','krim')})}
+    if(n.kind==='center')return confirmBox('중앙정부','중앙정부 안으로 들어간다 — 문을 넘으면 바깥 고리로 돌아올 수 없다.','들어간다',()=>{const a=Math.min(from,id),b=Math.max(from,id);M.walked.push(a+'-'+b);M.cur=id;M.G=genGov();M.layer='gov';M.inside={layer:'gov'};timeAdd(T2.move);save();transition(()=>showMap())})}
   const a=Math.min(from,id),b=Math.max(from,id);L.walked=L.walked||[];if(!L.walked.includes(a+'-'+b))L.walked.push(a+'-'+b);
   L.cur=id;const first=!n.vis;n.vis=true;r.floor=(r.floor||0)+1;timeAdd(T2.move);if(L===M){m3Reveal(M,id);jmDoor()}
   if(L===M&&patrolStep(n))return;

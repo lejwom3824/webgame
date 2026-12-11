@@ -46,7 +46,6 @@ function showShop2(){
   $('#sLeave').onclick=()=>{const q=S.shopLook&&!S.shopBought;showMap();};
   $('#sFight').onclick=()=>confirmBox('전투','이 버튼을 누르면 전투가 시작됩니다. 모든 공방이 적대하고 상점이 닫힙니다.','전투한다',()=>{r.hostile=true;toast('적대','모든 공방이 플레이어를 적대한다');r.at={kind:'combat',enemies:a2Group(sh.ws),node:n.id,noFlee:true,shopFight:true};save();transition(resumeAt)});
   shopOnEnter(n);
-  a2Guide('shop')
 }
 /* 주식은 삭제 (소유자 결정 12월 10일). r.stock은 2장 시간(시) 세는 데만 씀 — 예전 저장에 남은 주식은 그때 값으로 실링으로 돌려줌 */
 function eqToggle(root){root.querySelectorAll('.shoppanel .eqcard').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-expanded','false');const t=e=>{if(e.target.closest('button'))return;const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o)};c.addEventListener('click',t);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t(e)}})})}
