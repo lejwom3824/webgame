@@ -77,6 +77,7 @@ function stSheet(items,anchor){let b=$('#stsheet');if(!items){if(b)b.hidden=true
   b.innerHTML=items.map(([n,x])=>`<div><b>${n}</b><span>${x||'설명이 아직 없습니다.'}</span></div>`).join('');b.hidden=false;b.scrollTop=0;setTimeout(()=>tbEv('sheet'),0);
   const o=stage.getBoundingClientRect(),a=anchor.getBoundingClientRect(),sc=S.scale||1,w=440,h=Math.min(260,b.offsetHeight||260),W=o.width/sc,H=o.height/sc;let x=clamp((a.left-o.left)/sc+(a.width/sc)/2-w/2,12,W-w-12),y=(a.bottom-o.top)/sc+8;if(y+h>H-12)y=Math.max(60,(a.top-o.top)/sc-h-8);b.style.left=x+'px';b.style.top=y+'px';b.style.width=w+'px'}
 stage.addEventListener('click',e=>{const kfg=e.target.closest('.knfig');if(kfg&&S.C){e.stopPropagation();stSheet([['명령-보호',statusRule('명령-보호')]],kfg);return}const sh=$('#stsheet');if(sh&&!sh.hidden&&!e.target.closest('#stsheet')){sh.hidden=true}
+  const kwE=e.target.closest('.kwt[data-kw]');if(kwE&&!kwE.closest('#hand')){e.stopPropagation();e.preventDefault();stSheet([[kwE.dataset.kw,kwE.dataset.kx||statusRule(kwE.dataset.kw)]],kwE);return}
   const ch=e.target.closest('.chip');
   /* 상태 칩 — 따로 뜨던 작은 설명 창 대신 그 캐릭터의 상태창을 엶 (칩과 캐릭터의 누를 자리가 겹쳐 엉뚱한 창이 열리던 것) */
   if(ch&&S.C&&!S.C.over&&S.screen==='combat'&&ch.closest('#echips,#ppanel,#foefigs')){const t=chipText(ch),uf=ch.closest('.ufoe'),me=!!ch.closest('#ppanel'),f=me?null:uf?figFoes()[+uf.dataset.foe]:S.C.E;

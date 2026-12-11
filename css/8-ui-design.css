@@ -367,3 +367,6 @@
 #stage.port #stsheet b{font-size:22px!important}
 #stage.port #stsheet span{font-size:22px!important}
 #stage.port .fpanel .hint{font-size:22px}
+/* V3.7.5.0 카드 글의 키워드 — 누르면 설명창 */
+.kwt[data-kw]{cursor:help;text-decoration:underline dotted;text-underline-offset:.18em;text-decoration-thickness:1px}
+#hand .kwt[data-kw]{text-decoration:none;cursor:inherit}

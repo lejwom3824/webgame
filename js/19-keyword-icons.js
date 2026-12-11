@@ -78,7 +78,14 @@ function kwMark(side,lv,full){lv=Math.max(1,Math.min(5,lv|0));const was=KW_MARK_
 function kwMarkReset(){for(const k in KW_MARK_SEEN)delete KW_MARK_SEEN[k]}
 /* 카드 글 — 키워드 앞에 아이콘, 단어는 그대로 */
 const KW_RE=new RegExp('(^|[^가-힣])('+Object.values(KW_NAME).filter(n=>n!=='실').sort((a,b)=>b.length-a.length).map(s=>s.replace(/[-]/g,'\\-')).join('|')+')','g');
-function kwDeco(html){return String(html).split(/(<[^>]*>)/).map(p=>p.startsWith('<')?p:p.replace(KW_RE,(m,a,n)=>`${a}<span class="kwt">${kwIcon(KW_KEY[n])}</span>${n}`)).join('')}
+/* V3.7.5.0 (소유자 12월 11일) 카드에는 설명을 적지 않음 — 키워드만 적고, 키워드를 누르면 설명창이 뜸.
+   KW_MORE: 아이콘 없는 키워드 (적힌 말 → 설명을 찾을 이름). ex: 그 카드에서만 뜻이 다른 키워드 {말: 설명} (CARDS[id].kw) */
+const KW_MORE={'격노':'격노','묶음':'묶임','묶인':'묶임','묶임':'묶임'};
+function kwDeco(html,ex){const more={...KW_MORE};if(ex)for(const k in ex)more[k]=k;
+  const re2=new RegExp('(^|[^가-힣])('+Object.keys(more).sort((a,b)=>b.length-a.length).join('|')+')','g');
+  const one=String(html).split(/(<[^>]*>)/).map(p=>p.startsWith('<')?p:p.replace(KW_RE,(m,a,n)=>`${a}<span class="kwt" data-kw="${n}">${kwIcon(KW_KEY[n])}${n}</span>`)).join('');
+  let dep=0;return one.split(/(<[^>]*>)/).map(p=>{if(p.startsWith('<')){if(/^<span class="kwt"/.test(p))dep=1;else if(dep&&p==='</span>')dep=0;return p}
+    return dep?p:p.replace(re2,(m,a,n)=>`${a}<span class="kwt" data-kw="${more[n]}"${ex&&ex[n]?` data-kx="${kwEsc(ex[n])}"`:''}>${n}</span>`)}).join('')}
 const chipText=c=>c.dataset.full||c.textContent.trim();
 /* ================= 상태 아이콘 (V2.39.83.23) — 키워드가 아닌 내 상태(특성 중첩 · 고유 패시브 · 단련 등)를 글 대신 그림 + 숫자로
    이름과 설명은 칩을 누르면 뜨는 설명창 (data-full) */
